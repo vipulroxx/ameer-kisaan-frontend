@@ -21,11 +21,10 @@ import img3 from '../auth/farmer.png';
 
 const useStyles = makeStyles((theme) => ({
   card: {
-    margin: theme.spacing(2),
     width: '100%', // Ensure cards take full width
   },
   media: {
-    height: 400,
+    height: 'clamp(180px, 45vw, 400px)',
     width: '100%', // Ensure it takes full width
     objectFit: 'contain', // Ensure the entire image is visible
   },
@@ -124,21 +123,21 @@ const JharkhandInfo = () => {
   ];
 
   return (
-    <Box sx={{ p: 2, mt: 3 }}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h4" gutterBottom align="center">Jharkhand State Agricultural Overview</Typography>
+    <Box sx={{ p: { xs: 0, sm: 2 }, mt: 3 }}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" gap={1} mb={2}>
+        <Typography variant="h4" component="h2" sx={{ fontSize: { xs: '1.35rem', sm: '1.9rem', md: '2.125rem' } }}>Jharkhand State Agricultural Overview</Typography>
         <IconButton onClick={handleInfoOpen} icon={<InfoIcon />} />
       </Box>
       
-      <Grid container spacing={3} justifyContent="center">
+      <Grid container spacing={{ xs: 1.5, sm: 3 }} justifyContent="center">
         {infoData.map((item, index) => (
           <Grid item xs={12} sm={6} md={4} key={index}>
-            <Card sx={{ height: '100%', boxShadow: 2, borderRadius: 2, fontWeight: 'bold' }}>
+            <Card sx={{ height: '100%', boxShadow: 1, borderRadius: 2, fontWeight: 'bold' }}>
               <CardContent>
                 <Typography variant="subtitle1" fontWeight="bold" align="center" gutterBottom>
                   {item.title}
                 </Typography>
-                <Typography variant="h6" fontWeight="bold" align="center" sx={{ marginBottom: 1, color: 'gold' }}>
+                <Typography variant="h6" fontWeight="bold" align="center" sx={{ marginBottom: 1, color: 'secondary.dark', fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>
                   {item.value}
                 </Typography>
                 {item.description && (
@@ -157,11 +156,6 @@ const JharkhandInfo = () => {
         onClose={handleDialogClose} 
         maxWidth="md" 
         fullWidth 
-        PaperProps={{
-          style: {
-            minWidth: '600px', // Adjust as necessary
-          },
-        }}
       >
         <DialogTitle>Information</DialogTitle>
         <DialogContent>

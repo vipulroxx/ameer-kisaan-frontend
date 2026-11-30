@@ -57,11 +57,11 @@ const CropSelection = () => {
         videoUrl={videoUrl}
       />
 
-      <Box sx={{ padding: 2 }}>
+      <Box sx={{ padding: { xs: 0, sm: 2 } }}>
         <Typography variant="h5" gutterBottom>Categories:</Typography>
-        <Grid container spacing={2}>
+        <Grid container spacing={{ xs: 1.5, sm: 2 }}>
           {crops.map((category) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={category.name}>
+            <Grid item xs={6} sm={4} md={3} key={category.name}>
               <motion.div
                 whileHover={{ scale: 1.05 }}
                 transition={{ duration: 0.2 }}
@@ -71,8 +71,9 @@ const CropSelection = () => {
                   style={{
                     textAlign: 'center',
                     cursor: 'pointer',
-                    padding: '16px',
+                    padding: '16px 8px',
                     backgroundColor: category.color,
+                    height: '100%',
                     overflow: 'hidden', // Prevent overflow
                     wordWrap: 'break-word', // Ensure text wraps
                   }}
@@ -89,12 +90,14 @@ const CropSelection = () => {
 
       {/* Show CropDetails in a modal when a category is selected */}
       <Dialog open={modalOpen} onClose={handleClose} fullWidth maxWidth="lg">
-        <div style={{ padding: '20px' }}>
-          <IconButton onClick={handleClose} style={{ float: 'right' }}>
-            <CloseIcon />
-          </IconButton>
+        <Box sx={{ p: { xs: 1, sm: 2.5 } }}>
+          <Box display="flex" justifyContent="flex-end">
+            <IconButton onClick={handleClose} aria-label="Close">
+              <CloseIcon />
+            </IconButton>
+          </Box>
           {selectedCrop && <CropDetails crop={selectedCrop} onClose={handleClose} />}
-        </div>
+        </Box>
       </Dialog>
     </div>
   );

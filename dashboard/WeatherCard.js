@@ -13,34 +13,16 @@ import {
   DialogTitle,
   DialogActions,
   DialogContent,
+  Box,
+  useMediaQuery,
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import HelpIcon from '@mui/icons-material/Help';
-import {
-  ArcElement,
-  CategoryScale,
-  Chart as ChartJS,
-  Legend,
-  LinearScale,
-  LineElement,
-  PointElement,
-  Title,
-  Tooltip,
-} from 'chart.js';
 import { Bar, Pie, Line } from 'react-chartjs-2';
+import '../../chartSetup';
 import { FaLocationArrow, FaCloudSunRain, FaSeedling, FaRadiation, FaThermometerHalf, FaWind, FaTint, FaCloudRain, FaSun, FaUmbrella } from 'react-icons/fa';
 
 
-// Register the components
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  ArcElement
-);
 
 
 const data = [
@@ -263,7 +245,56 @@ const helpTexts = {
                    "Metrics: Average prices are computed from the minimum and maximum price ranges for each crop."
 };
 
+// "2026-11-28" -> "28 Nov"; "2026-11-28T14:00" -> "28 Nov 14:00".
+const formatTime = (iso) => {
+  if (!iso) return '';
+  const [date, time] = iso.split('T');
+  const d = new Date(`${date}T00:00:00`);
+  const day = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return time ? `${day} ${time.slice(0, 5)}` : day;
+};
+
+const average = (rows) => rows.reduce((sum, r) => sum + r.avgPrice, 0) / rows.length;
+
+export const groupAverage = (rows, key) => {
+  const groups = {};
+  rows.forEach((r) => { (groups[r[key]] = groups[r[key]] || []).push(r); });
+  return Object.entries(groups).map(([name, items]) => ({ name, value: Math.round(average(items)) }));
+};
+
+// The price table has the same crop in many states; one slice per crop
+// (averaged) keeps the pie readable, and the long tail is folded into "Other".
+const PIE_SLICES = 10;
+export const topWithOther = (rows, n = PIE_SLICES) => {
+  const sorted = [...rows].sort((a, b) => b.value - a.value);
+  if (sorted.length <= n + 1) return sorted;
+  const rest = sorted.slice(n);
+  return [...sorted.slice(0, n), { name: 'Other', value: Math.round(rest.reduce((s, c) => s + c.value, 0) / rest.length) }];
+};
+const pieSlices = topWithOther(groupAverage(cropPrices, 'commodity'));
+const stateAverages = groupAverage(cropPrices, 'state');
+
+// A card with a title, a help button that never overlaps the title, and a
+// chart that fills a fixed-height box at every screen size.
+const ChartCard = ({ title, onHelp, height, children }) => (
+  <Card sx={{ height: '100%' }}>
+    <CardContent>
+      <Box display="flex" alignItems="flex-start" justifyContent="space-between" gap={1} mb={1.5}>
+        <Typography variant="h5" component="h2" sx={{ fontSize: { xs: '1.1rem', sm: '1.3rem' } }}>{title}</Typography>
+        <IconButton size="small" aria-label={`About ${title}`} onClick={onHelp} sx={{ color: 'error.main', mt: -0.5, flexShrink: 0 }}>
+          <HelpIcon />
+        </IconButton>
+      </Box>
+      <Box className="chart-box" sx={{ height }}>
+        {children}
+      </Box>
+    </CardContent>
+  </Card>
+);
+
 const WeatherDashboard = () => {
+  const theme = useTheme();
+  const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
   const [currentWeather, setCurrentWeather] = useState(null);
   const [hourlyForecast, setHourlyForecast] = useState([]);
   const [historicalData, setHistoricalData] = useState([]);
@@ -350,13 +381,15 @@ const WeatherDashboard = () => {
   }, []);
 
   const pieChartData = useMemo(() => ({
-    labels: cropPrices.map(item => item.commodity),
+    labels: pieSlices.map(item => item.name),
     datasets: [{
-      label: 'Average Prices',
-      data: cropPrices.map(item => item.avgPrice),
-      backgroundColor: cropPrices.map(item => cropColors[item.commodity] || 'rgba(200, 200, 200, 0.6)'),
+      label: 'Average price (INR/quintal)',
+      data: pieSlices.map(item => item.value),
+      backgroundColor: pieSlices.map(item => cropColors[item.name] || 'rgba(200, 200, 200, 0.6)'),
+      borderColor: '#fff',
+      borderWidth: 1,
     }],
-  }), [cropPrices]);
+  }), []);
 
 
   const getColorByValue = (value, type) => {
@@ -378,7 +411,7 @@ const WeatherDashboard = () => {
 
   // Bar chart data for forecast
   const forecastChartData = {
-    labels: forecastData.time,
+    labels: (forecastData.time || []).map(formatTime),
     datasets: [
       {
         label: 'Max Temperature (°C)',
@@ -395,23 +428,25 @@ const WeatherDashboard = () => {
 
   // Bar chart data for historical weather
   const historicalChartData = {
-    labels: historicalData.time,
+    labels: (historicalData.time || []).map(formatTime),
     datasets: [
       {
         label: 'Temperature (°C)',
         data: historicalData.temperature_2m,
         backgroundColor: 'rgba(75, 192, 192, 0.6)',
+        barPercentage: 1,
+        categoryPercentage: 1,
       },
     ],
   };
 
   // Bar chart data for crop prices by state
   const barChartData = {
-    labels: cropPrices.map(item => item.state),
+    labels: stateAverages.map(item => item.name),
     datasets: [
       {
-        label: 'Crop Prices',
-        data: cropPrices.map(item => item.avgPrice),
+        label: 'Average crop price (INR/quintal)',
+        data: stateAverages.map(item => item.value),
         backgroundColor: 'rgba(75, 192, 192, 0.6)',
       },
     ],
@@ -419,7 +454,7 @@ const WeatherDashboard = () => {
 
   // Line chart data for hourly forecast
   const hourlyForecastChartData = {
-    labels: hourlyForecast.time,
+    labels: (hourlyForecast.time || []).map(formatTime),
     datasets: [
       {
         label: 'Hourly Temperature (°C)',
@@ -427,6 +462,9 @@ const WeatherDashboard = () => {
         borderColor: 'rgba(255, 99, 132, 1)',
         backgroundColor: 'rgba(255, 99, 132, 0.2)',
         fill: true,
+        pointRadius: 0,
+        borderWidth: 2,
+        tension: 0.3,
       },
       {
         label: 'Hourly Humidity (%)',
@@ -434,9 +472,34 @@ const WeatherDashboard = () => {
         borderColor: 'rgba(54, 162, 235, 1)',
         backgroundColor: 'rgba(54, 162, 235, 0.2)',
         fill: true,
+        pointRadius: 0,
+        borderWidth: 2,
+        tension: 0.3,
       },
     ],
   };
+
+  // Shared options: every chart fills its box, and long time axes show only
+  // as many labels as fit on the screen.
+  const timeAxis = { ticks: { maxTicksLimit: isPhone ? 4 : 7, maxRotation: 0, autoSkipPadding: 16 } };
+  const baseOptions = { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false } };
+  const forecastOptions = { ...baseOptions, scales: { x: { ticks: { maxRotation: isPhone ? 45 : 0 } } } };
+  const timeSeriesOptions = { ...baseOptions, scales: { x: timeAxis } };
+  const pieOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: isPhone ? 'bottom' : 'right' } },
+  };
+  // Many states: horizontal bars on phones so every name is readable.
+  const stateBarOptions = {
+    ...baseOptions,
+    indexAxis: isPhone ? 'y' : 'x',
+    plugins: { legend: { display: false } },
+    scales: isPhone
+      ? { y: { ticks: { autoSkip: false, font: { size: 10 } } } }
+      : { x: { ticks: { autoSkip: false, maxRotation: 60, minRotation: 45 } } },
+  };
+  const stateChartHeight = isPhone ? stateAverages.length * 20 + 60 : 380;
 
   const handleInfoOpen = () => {
     setDialogOpen(true);
@@ -448,14 +511,16 @@ const WeatherDashboard = () => {
 
   return (
     <Container>
-      <Grid container spacing={4}>
+      <Grid container spacing={{ xs: 2, md: 3 }}>
         {/* Current Weather Card */}
-        <Grid item xs={12} sm={6}>
-          <Card style={{ height: '600px' }}>
+        <Grid item xs={12} md={6}>
+          <Card sx={{ height: '100%' }}>
             <CardContent>
-              <Typography variant="h4">Current Weather</Typography>
+              <Typography variant="h4" component="h2" sx={{ fontSize: { xs: '1.5rem', sm: '1.9rem' }, mb: 1.5 }}>Current Weather</Typography>
+              {!currentWeather && loading && <Typography color="text.secondary">Loading weather…</Typography>}
+              {!currentWeather && error && <Typography color="error">Could not load weather: {error}</Typography>}
               {currentWeather && (
-                <>
+                <Box sx={{ '& p': { display: 'flex', alignItems: 'center', gap: 1, mb: 1, fontSize: { xs: '0.95rem', sm: '1rem' } }, '& p svg': { flexShrink: 0, color: 'primary.light' } }}>
                   <p><FaLocationArrow/> Location: Raydih, Adityapur, Jamshedpur</p>
                   <p><FaThermometerHalf /> Temperature: {currentWeather.temperature_2m} °C</p>
                   <p><FaWind /> Wind Speed: {currentWeather.wind_speed_10m} kph</p>
@@ -467,16 +532,16 @@ const WeatherDashboard = () => {
                   <p><FaCloudRain /> Atmospheric Pressure: ↑ 29.76 in</p>
                   <p><FaSeedling/> Soil Type: Red gravelly</p>
                   <p><FaRadiation/> Soil pH: 6.8</p>
-                  <div style={{ width: '100%', background: '#ddd', borderRadius: '5px', marginTop: '5px' }}>
+                  <div style={{ width: '100%', background: '#ddd', borderRadius: '5px', margin: '-2px 0 12px' }}>
                     <div style={{
                       width: `${(6.8 / 14) * 100}%`,
                       height: '10px',
-                      background: getColorByValue(currentWeather.phLevel, 'ph'),
+                      background: getColorByValue(6.8, 'ph'),
                       borderRadius: '5px'
                     }} />
                   </div>
                   <p><FaThermometerHalf/> Soil Temperature: {currentWeather.temperature_2m} °C</p>
-                  <div style={{ width: '100%', background: '#ddd', borderRadius: '5px', marginTop: '5px' }}>
+                  <div style={{ width: '100%', background: '#ddd', borderRadius: '5px', marginTop: '-2px' }}>
                     <div style={{
                       width: `${Math.min(currentWeather.temperature_2m, 40) / 40 * 100}%`,
                       height: '10px',
@@ -484,104 +549,57 @@ const WeatherDashboard = () => {
                       borderRadius: '5px'
                     }} />
                   </div>
-                </>
+                </Box>
               )}
             </CardContent>
           </Card>
         </Grid>
-        
+
         {/* Pie Chart of Average Prices */}
-        <Grid item xs={12} sm={6}>
-          <Card style={{ height: '600px', position: 'relative' }}>
-            <CardContent>
-              <Typography variant="h5">Pie Chart of Average Prices</Typography>
-              <IconButton 
-                style={{ position: 'absolute', top: 16, right: 16, color: 'red' }} 
-                onClick={() => handleHelpOpen(helpTexts.pieChart)}
-              >
-                <HelpIcon />
-              </IconButton>
-              <Pie data={pieChartData} options={{ responsive: true }} />
-            </CardContent>
-          </Card>
+        <Grid item xs={12} md={6}>
+          <ChartCard title="Average Crop Prices" onHelp={() => handleHelpOpen(helpTexts.pieChart)} height={{ xs: 380, sm: 360, md: 440 }}>
+            <Pie data={pieChartData} options={pieOptions} />
+          </ChartCard>
         </Grid>
 
         {/* Bar Chart for 10-Day Forecast */}
-        <Grid item xs={12} sm={6}>
-          <Card style={{ height: '400px', position: 'relative' }}>
-            <CardContent>
-              <Typography variant="h5">10-Day Temperature Forecast</Typography>
-              <IconButton 
-                style={{ position: 'absolute', top: 16, right: 16, color: 'red' }} 
-                onClick={() => handleHelpOpen(helpTexts.forecastChart)}
-              >
-                <HelpIcon />
-              </IconButton>
-              <Bar data={forecastChartData} options={{ responsive: true }} />
-            </CardContent>
-          </Card>
+        <Grid item xs={12} md={6}>
+          <ChartCard title="10-Day Temperature Forecast" onHelp={() => handleHelpOpen(helpTexts.forecastChart)} height={{ xs: 300, sm: 320 }}>
+            <Bar data={forecastChartData} options={forecastOptions} />
+          </ChartCard>
         </Grid>
 
         {/* Hourly Forecast Line Chart */}
-        <Grid item xs={12} sm={6}>
-          <Card style={{ height: '400px', position: 'relative' }}>
-            <CardContent>
-              <Typography variant="h5">Hourly Forecast</Typography>
-              <IconButton 
-                style={{ position: 'absolute', top: 16, right: 16, color: 'red' }} 
-                onClick={() => handleHelpOpen(helpTexts.hourlyForecastChart)}
-              >
-                <HelpIcon />
-              </IconButton>
-              <Line data={hourlyForecastChartData} options={{ responsive: true }} />
-            </CardContent>
-          </Card>
+        <Grid item xs={12} md={6}>
+          <ChartCard title="Hourly Forecast" onHelp={() => handleHelpOpen(helpTexts.hourlyForecastChart)} height={{ xs: 300, sm: 320 }}>
+            <Line data={hourlyForecastChartData} options={timeSeriesOptions} />
+          </ChartCard>
         </Grid>
 
         {/* Bar Chart for Historical Weather Data */}
-        <Grid item xs={12} sm={6}>
-          <Card style={{ height: '400px', position: 'relative' }}>
-            <CardContent>
-              <Typography variant="h5">Historical Temperature Data</Typography>
-              <IconButton 
-                style={{ position: 'absolute', top: 16, right: 16, color: 'red' }} 
-                onClick={() => handleHelpOpen(helpTexts.historicalChart)}
-              >
-                <HelpIcon />
-              </IconButton>
-              <Bar data={historicalChartData} options={{ responsive: true }} />
-            </CardContent>
-          </Card>
+        <Grid item xs={12} md={6}>
+          <ChartCard title="Historical Temperature" onHelp={() => handleHelpOpen(helpTexts.historicalChart)} height={{ xs: 280, sm: 320 }}>
+            <Bar data={historicalChartData} options={timeSeriesOptions} />
+          </ChartCard>
         </Grid>
 
         {/* Bar Chart of Crop Prices by State */}
-        <Grid item xs={12} sm={6}>
-          <Card style={{ height: '400px', position: 'relative' }}>
-            <CardContent>
-              <Typography variant="h5">Bar Chart of Crop Prices by State</Typography>
-              <IconButton 
-                style={{ position: 'absolute', top: 16, right: 16, color: 'red' }} 
-                onClick={() => handleHelpOpen(helpTexts.cropPricesChart)}
-              >
-                <HelpIcon />
-              </IconButton>
-              <Bar data={barChartData} options={{ responsive: true }} />
-            </CardContent>
-          </Card>
+        <Grid item xs={12} md={6}>
+          <ChartCard title="Crop Prices by State" onHelp={() => handleHelpOpen(helpTexts.cropPricesChart)} height={stateChartHeight}>
+            <Bar data={barChartData} options={stateBarOptions} />
+          </ChartCard>
         </Grid>
       </Grid>
       
 
     <>
       {/* Help Dialog */}
-      <Dialog open={dialogOpen} onClose={handleHelpClose}>
+      <Dialog open={dialogOpen} onClose={handleHelpClose} maxWidth="sm" fullWidth>
         <DialogTitle>Help</DialogTitle>
         <DialogContent>
-          <Card>
-            <CardContent>
-              {formatHelpText(currentHelpText)}
-            </CardContent>
-          </Card>
+          <Box sx={{ display: 'grid', gap: 1 }}>
+            {formatHelpText(currentHelpText)}
+          </Box>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleHelpClose} color="primary">Close</Button>

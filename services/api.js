@@ -124,7 +124,13 @@ export const authApi = {
     }
   },
   me: () => request('/users/me'),
-  updateMe: (changes) => request('/users/me', { method: 'PATCH', json: changes }),
+  // Push the saved profile into the session so the menu and every screen
+  // show the new name/crops straight away.
+  async updateMe(changes) {
+    const user = await request('/users/me', { method: 'PATCH', json: changes });
+    setSession(accessToken, user);
+    return user;
+  },
   async changePassword(currentPassword, newPassword) {
     const data = await request('/users/me/password', { method: 'POST', json: { currentPassword, newPassword } });
     setSession(data.accessToken, data.user);

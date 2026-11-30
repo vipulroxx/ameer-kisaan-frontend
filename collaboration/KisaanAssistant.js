@@ -3,6 +3,7 @@ import {
   Box, Typography, TextField, Button, Paper, Chip, ToggleButton, ToggleButtonGroup, Alert, CircularProgress,
 } from '@mui/material';
 import { assistantApi } from '../services/api';
+import { getPreferences } from '../services/preferences';
 
 const SUGGESTIONS = [
   'What soil and watering does wheat need?',
@@ -14,7 +15,7 @@ const SUGGESTIONS = [
 const KisaanAssistant = () => {
   const [messages, setMessages] = useState([]);
   const [question, setQuestion] = useState('');
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState(() => getPreferences().assistantLanguage);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const endRef = useRef(null);
@@ -48,7 +49,7 @@ const KisaanAssistant = () => {
   };
 
   return (
-    <Box sx={{ p: 3, backgroundColor: '#fff', borderRadius: 2, boxShadow: 2 }}>
+    <Box sx={{ p: { xs: 2, sm: 3 }, backgroundColor: '#fff', borderRadius: 2, boxShadow: 2 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
         <Typography variant="h5">Kisaan AI</Typography>
         <ToggleButtonGroup size="small" exclusive value={language} onChange={(e, v) => v && setLanguage(v)}>
@@ -61,7 +62,7 @@ const KisaanAssistant = () => {
         Always confirm chemical use with your local agriculture officer.
       </Typography>
 
-      <Paper variant="outlined" sx={{ p: 2, height: 380, overflowY: 'auto', backgroundColor: '#fafafa' }}>
+      <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, height: { xs: 'min(60vh, 460px)', sm: 420 }, minHeight: 260, overflowY: 'auto', backgroundColor: '#fafafa' }}>
         {messages.length === 0 && (
           <Box display="flex" gap={1} flexWrap="wrap">
             {SUGGESTIONS.map((s) => <Chip key={s} label={s} onClick={() => ask(s)} clickable />)}
@@ -70,7 +71,7 @@ const KisaanAssistant = () => {
         {messages.map((m, i) => (
           <Box key={i} display="flex" justifyContent={m.role === 'user' ? 'flex-end' : 'flex-start'} mb={1.5}>
             <Box sx={{
-              maxWidth: '80%', p: 1.5, borderRadius: 2, whiteSpace: 'pre-wrap',
+              maxWidth: { xs: '90%', sm: '80%' }, p: 1.5, borderRadius: 2, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
               backgroundColor: m.role === 'user' ? 'primary.main' : '#fff', color: m.role === 'user' ? '#fff' : 'inherit',
               border: m.role === 'user' ? 'none' : '1px solid #e0e0e0',
             }}>

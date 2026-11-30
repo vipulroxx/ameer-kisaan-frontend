@@ -60,7 +60,7 @@ const SoilClimateIssues = () => {
   };
 
   return (
-    <div style={{ padding: '20px' }}>
+    <div className="risk-page">
       <Typography variant="h4" gutterBottom>Soil Climate Issues</Typography>
 
       {/* Cards Displaying Soil Climate Issues */}
@@ -97,9 +97,9 @@ const SoilClimateIssues = () => {
       {/* Data Visualization */}
       <div style={{ marginTop: '20px' }}>
         <Typography variant="h6">Impact Trends</Typography>
-        <div style={{ display: 'flex', gap: '20px' }}>
-          <Bar data={chartData.severity} />
-          <Line data={chartData.impact} />
+        <div className="chart-pair">
+          <div><Bar data={chartData.severity} /></div>
+          <div><Line data={chartData.impact} /></div>
         </div>
       </div>
 
@@ -109,13 +109,13 @@ const SoilClimateIssues = () => {
       </Button>
 
       {/* Help Chat Button */}
-      <Button variant="contained" color="primary" startIcon={<Chat />} style={{ marginTop: '20px', marginLeft: '10px' }} onClick={toggleHelpChat}>
+      <Button variant="contained" color="primary" startIcon={<Chat />} style={{ marginTop: '20px', marginLeft: '10px', marginRight: 0 }} onClick={toggleHelpChat}>
         Get Help
       </Button>
 
       {/* Help Chat Popup */}
       <Dialog open={openHelpChat} onClose={toggleHelpChat}>
-        <div style={{ padding: '20px', width: '300px' }}>
+        <div style={{ padding: '20px', width: 'min(300px, calc(100vw - 24px))', maxWidth: '100%' }}>
           <Typography variant="h6">Help Chat</Typography>
           <IconButton style={{ position: 'absolute', top: '10px', right: '10px' }} onClick={toggleHelpChat}><Close /></IconButton>
           <Typography variant="body2">Ask us anything about soil climate issues!</Typography>
@@ -124,7 +124,7 @@ const SoilClimateIssues = () => {
 
       {/* Remediation Dialog */}
       <Dialog open={openRemediationDialog} onClose={toggleRemediationDialog}>
-        <div style={{ padding: '20px', width: '400px' }}>
+        <div style={{ padding: '20px', width: 'min(400px, calc(100vw - 24px))', maxWidth: '100%' }}>
           <Typography variant="h6">Add Soil Climate Issue Data</Typography>
           <IconButton style={{ position: 'absolute', top: '10px', right: '10px' }} onClick={toggleRemediationDialog}><Close /></IconButton>
           <TextField label="Issue Type" fullWidth style={{ marginTop: '10px' }} value={newIssueData.type} onChange={(e) => handleInputChange('type', e.target.value)} />

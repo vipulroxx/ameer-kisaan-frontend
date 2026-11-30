@@ -36,7 +36,7 @@ function ReportCard({ report, onSaved }) {
       <CardContent>
         <Box display="flex" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
           <Typography variant="subtitle1"><b>{report.crop}</b> · {label(report.category)}</Typography>
-          <Box display="flex" gap={0.5}>
+          <Box display="flex" gap={0.5} flexWrap="wrap">
             <Chip size="small" label={`${report.severity} severity`} color={SEVERITY_COLOR[report.severity] || 'default'} />
             <Chip size="small" variant="outlined" label={label(report.status)} color={STATUS_COLOR[report.status] || 'default'} />
           </Box>
@@ -55,7 +55,7 @@ function ReportCard({ report, onSaved }) {
             {report.photoUrls.map((u) => (
               <a key={u} href={u} target="_blank" rel="noreferrer">
                 <img src={u} alt="Reported crop" referrerPolicy="no-referrer"
-                  style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: 4 }} />
+                  style={{ width: 'clamp(72px, 22vw, 96px)', height: 'clamp(72px, 22vw, 96px)', objectFit: 'cover', borderRadius: 4 }} />
               </a>
             ))}
           </Box>
@@ -171,7 +171,7 @@ function UserList() {
     <Box>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       <TableContainer>
-        <Table size="small">
+        <Table size="small" sx={{ minWidth: 760 }}>
           <TableHead>
             <TableRow>
               <TableCell>Name</TableCell>
@@ -235,9 +235,9 @@ function UserList() {
 const AdminPanel = () => {
   const [section, setSection] = useState(0);
   return (
-    <Box sx={{ p: 3, backgroundColor: '#fff', borderRadius: 2, boxShadow: 2 }}>
+    <Box sx={{ p: { xs: 2, sm: 3 }, backgroundColor: '#fff', borderRadius: 2, boxShadow: 2 }}>
       <Typography variant="h6" gutterBottom>Admin</Typography>
-      <Tabs value={section} onChange={(e, i) => setSection(i)} sx={{ mb: 2 }}>
+      <Tabs value={section} onChange={(e, i) => setSection(i)} variant="fullWidth" sx={{ mb: 2, maxWidth: 420 }}>
         <Tab label="Issue reports" />
         <Tab label="Users" />
       </Tabs>

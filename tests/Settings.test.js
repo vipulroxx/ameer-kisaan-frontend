@@ -1,0 +1,86 @@
+import React from 'react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
+import theme from '../../theme';
+import Settings from '../auth/Settings';
+import { authApi } from '../services/api';
+import { getPreferences } from '../services/preferences';
+
+jest.mock('../services/api', () => ({ authApi: { changePassword: jest.fn() } }));
+
+const TABS = [{ key: 'weather', label: 'Weather' }, { key: 'forum', label: 'Community Forum' }];
+const USER = { email: 'ramesh@example.com' };
+
+beforeEach(() => { jest.clearAllMocks(); window.localStorage.clear(); });
+
+const renderSettings = (props = {}) => render(
+  <ThemeProvider theme={theme}>
+    <MemoryRouter><Settings user={USER} tabs={TABS} onLogout={jest.fn()} {...props} /></MemoryRouter>
+  </ThemeProvider>,
+);
+
+const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const submit = () => screen.getByRole('button', { name: 'Change password' });
+
+it('keeps the button disabled until every rule passes', () => {
+  renderSettings();
+  fill(/Current password/, 'old-pass-1');
+  fill(/^New password/, 'short1');
+  fill(/Confirm new password/, 'short1');
+  expect(submit()).toBeDisabled();
+  fill(/^New password/, 'ramesh-farm-2026');          // contains email name
+  fill(/Confirm new password/, 'ramesh-farm-2026');
+  expect(submit()).toBeDisabled();
+  fill(/^New password/, 'green-fields-2026');
+  expect(submit()).toBeDisabled();                     // confirm doesn't match
+  fill(/Confirm new password/, 'green-fields-2026');
+  expect(submit()).toBeEnabled();
+});
+
+it('changes the password and clears the form', async () => {
+  authApi.changePassword.mockResolvedValue({});
+  renderSettings();
+  fill(/Current password/, 'old-pass-1');
+  fill(/^New password/, 'green-fields-2026');
+  fill(/Confirm new password/, 'green-fields-2026');
+  fireEvent.click(submit());
+  await waitFor(() => expect(authApi.changePassword).toHaveBeenCalledWith('old-pass-1', 'green-fields-2026'));
+  expect(await screen.findByText(/Every other device has been signed out/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/Current password/)).toHaveValue('');
+});
+
+it('shows the server error', async () => {
+  authApi.changePassword.mockRejectedValue(new Error('Current password is incorrect.'));
+  renderSettings();
+  fill(/Current password/, 'wrong-pass-1');
+  fill(/^New password/, 'green-fields-2026');
+  fill(/Confirm new password/, 'green-fields-2026');
+  fireEvent.click(submit());
+  expect(await screen.findByText('Current password is incorrect.')).toBeInTheDocument();
+});
+
+it('show/hide toggles password visibility', () => {
+  renderSettings();
+  const field = screen.getByLabelText(/Current password/);
+  expect(field).toHaveAttribute('type', 'password');
+  fireEvent.click(screen.getAllByLabelText('Show password')[0]);
+  expect(field).toHaveAttribute('type', 'text');
+});
+
+it('saves the start screen and assistant language', () => {
+  renderSettings();
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Start screen' }));
+  fireEvent.click(within(screen.getByRole('listbox')).getByText('Community Forum'));
+  fireEvent.click(screen.getByRole('button', { name: 'हिन्दी' }));
+  expect(getPreferences()).toEqual({ startTab: 'forum', assistantLanguage: 'hi' });
+  fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+  expect(getPreferences()).toEqual({ startTab: 'weather', assistantLanguage: 'en' });
+});
+
+it('sign out calls onLogout', () => {
+  const onLogout = jest.fn();
+  renderSettings({ onLogout });
+  fireEvent.click(screen.getByRole('button', { name: /Sign out of this device/ }));
+  expect(onLogout).toHaveBeenCalled();
+});

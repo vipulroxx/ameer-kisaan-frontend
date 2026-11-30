@@ -637,14 +637,15 @@ const CropDetails = ({ crop, onClose }) => {
           <Typography className="chart-title" variant="h5">
             Pie Chart of Average Prices
           </Typography>
-          <Pie
-            data={pieChartData}
-            options={{
-              responsive: true,
-              maintainAspectRatio: false, // Allow the chart to resize dynamically
-            }}
-            className="chart"
-          />
+          <div className="chart-box">
+            <Pie
+              data={pieChartData}
+              options={{
+                responsive: true,
+                maintainAspectRatio: false, // fill the chart box at every screen size
+              }}
+            />
+          </div>
         </CardContent>
       </Card>
 
@@ -676,26 +677,26 @@ const CropDetails = ({ crop, onClose }) => {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            maxHeight: '400px',
+            maxHeight: '60vh',
             overflowY: 'auto',
           }}
         >
-          <Timeline style={{ width: '100%' }}>
+          <Timeline sx={{ width: '100%', px: { xs: 0, sm: 2 } }}>
             {cropInfo.subcategories[helpSubcategory]?.timeline?.map((event, index) => (
               <TimelineItem key={index}>
-                <TimelineOppositeContent style={{ textAlign: 'right' }}>
+                <TimelineOppositeContent sx={{ textAlign: 'right', flex: { xs: 0.35, sm: 1 }, px: { xs: 1, sm: 2 }, fontSize: { xs: '0.8rem', sm: '1rem' } }}>
                   {event.time}
                 </TimelineOppositeContent>
                 <TimelineSeparator>
                   <TimelineDot>{event.icon}</TimelineDot>
                 </TimelineSeparator>
                 <TimelineContent>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', flexWrap: 'wrap', gap: '8px' }}>
                     {event.image && (
                       <img
                         src={event.image}
                         alt={event.description}
-                        style={{ width: '100px', height: 'auto', marginRight: '8px' }}
+                        style={{ width: '100px', maxWidth: '100%', height: 'auto' }}
                       />
                     )}
                     <span>{event.description}</span>
@@ -703,7 +704,7 @@ const CropDetails = ({ crop, onClose }) => {
                       type="file"
                       accept="image/*"
                       onChange={() => handleFileUpload(index)}
-                      style={{ marginLeft: '8px' }}
+                      style={{ maxWidth: '100%', fontSize: '0.85rem' }}
                     />
                     {uploadStatus[index] === 'success' ? (
                       <span style={{ marginLeft: '8px', color: 'green' }}>✔️</span>

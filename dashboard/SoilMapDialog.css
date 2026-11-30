@@ -181,3 +181,28 @@
     padding: 16px;
   }
 }
+@media (max-width: 480px) {
+  .popup-content h2 {
+    font-size: 1.6rem;
+  }
+
+  .popup-content p,
+  .soil-details p {
+    font-size: 0.95rem;
+  }
+
+  .soil-chip {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    min-height: 36px;
+  }
+
+  .soil-details {
+    margin-top: 18px;
+    padding: 14px;
+  }
+
+  .soil-details h3 {
+    font-size: 1.2rem;
+  }
+}

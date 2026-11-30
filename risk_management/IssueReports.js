@@ -61,7 +61,7 @@ const IssueReports = () => {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   return (
-    <Box sx={{ p: 3, backgroundColor: '#fff', borderRadius: 2, boxShadow: 2 }}>
+    <Box sx={{ p: { xs: 2, sm: 3 }, backgroundColor: '#fff', borderRadius: 2, boxShadow: 2 }}>
       <Typography variant="h6" gutterBottom>Report a crop issue</Typography>
       <Typography variant="body2" color="text.secondary" gutterBottom>
         Photos are checked, stripped of location data and stored privately. Only you and agriculture officers can see them.
@@ -90,12 +90,12 @@ const IssueReports = () => {
             <TextField label="District (optional)" value={form.district} onChange={set('district')} fullWidth
               inputProps={{ maxLength: 60 }} />
           </Grid>
-          <Grid item xs={12}>
-            <Button variant="outlined" component="label">
+          <Grid item xs={12} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+            <Button variant="outlined" component="label" sx={{ flex: { xs: '1 1 100%', sm: '0 0 auto' } }}>
               Add photos ({photos.length}/{MAX_PHOTOS})
               <input hidden type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={pickPhotos} />
             </Button>
-            <Button type="submit" variant="contained" sx={{ ml: 2 }} disabled={busy}>
+            <Button type="submit" variant="contained" sx={{ flex: { xs: '1 1 100%', sm: '0 0 auto' } }} disabled={busy}>
               {busy ? 'Submitting...' : 'Submit report'}
             </Button>
           </Grid>
@@ -110,7 +110,7 @@ const IssueReports = () => {
           <Grid item xs={12} md={6} key={r.id}>
             <Card variant="outlined">
               <CardContent>
-                <Box display="flex" justifyContent="space-between" alignItems="center">
+                <Box display="flex" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
                   <Typography variant="subtitle1"><b>{r.crop}</b> · {r.category.replace('_', ' ')} · {r.severity}</Typography>
                   <Chip size="small" label={r.status.replace('_', ' ')} color={STATUS_COLOR[r.status] || 'default'} />
                 </Box>
@@ -119,7 +119,7 @@ const IssueReports = () => {
                 <Box display="flex" gap={1} flexWrap="wrap">
                   {r.photoUrls.map((u) => (
                     <img key={u} src={u} alt="Reported crop" referrerPolicy="no-referrer"
-                      style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: 4 }} />
+                      style={{ width: 'clamp(72px, 22vw, 96px)', height: 'clamp(72px, 22vw, 96px)', objectFit: 'cover', borderRadius: 4 }} />
                   ))}
                 </Box>
                 <Typography variant="caption" color="text.secondary">{new Date(r.createdAt).toLocaleString()}</Typography>
