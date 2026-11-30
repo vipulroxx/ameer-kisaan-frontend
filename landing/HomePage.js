@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   AppBar, Toolbar, Box, Container, Typography, Button, Card, CardContent, Chip, Stack, Link,
+  Dialog, DialogTitle, DialogContent, DialogActions,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
   FaCloudSun, FaSeedling, FaRobot, FaCamera, FaLandmark, FaUsers,
-  FaUserPlus, FaClipboardList, FaTractor, FaCheckCircle,
+  FaUserPlus, FaClipboardList, FaTractor, FaCheckCircle, FaWhatsapp, FaMobileAlt,
 } from 'react-icons/fa';
 import heroImage from './images/hero-wheat.jpg';
 import harvestImage from './images/harvest-rice.jpg';
@@ -60,6 +61,19 @@ const COPY = {
     ctaText: 'Join today. It is free.',
     haveAccount: 'Already have an account?',
     rights: 'All Rights Reserved.',
+    spreadTitle: 'Keep it on your phone, share it with your village',
+    spreadSub: 'No app store needed. It works in your phone browser and is free.',
+    install: 'Add to home screen',
+    installed: 'Already on your home screen',
+    share: 'Share on WhatsApp',
+    shareText: 'Ameer Kisaan: a free app for Jharkhand farmers. Weather, crop advice, government schemes and Kisaan AI in Hindi. Open it here:',
+    installHelpTitle: 'Add Ameer Kisaan to your home screen',
+    installHelp: [
+      'Android (Chrome): tap the ⋮ menu at the top right, then "Add to Home screen" or "Install app".',
+      'iPhone (Safari): tap the Share button, then "Add to Home Screen".',
+      'The Ameer Kisaan icon then appears with your other apps.',
+    ],
+    close: 'OK',
   },
   hi: {
     langToggle: 'English',
@@ -106,6 +120,19 @@ const COPY = {
     ctaText: 'आज ही जुड़ें। यह मुफ़्त है।',
     haveAccount: 'पहले से खाता है?',
     rights: 'सर्वाधिकार सुरक्षित।',
+    spreadTitle: 'फ़ोन में रखें, गांव में बांटें',
+    spreadSub: 'किसी ऐप स्टोर की ज़रूरत नहीं। यह आपके फ़ोन के ब्राउज़र में चलता है और मुफ़्त है।',
+    install: 'होम स्क्रीन पर जोड़ें',
+    installed: 'आपकी होम स्क्रीन पर पहले से है',
+    share: 'WhatsApp पर भेजें',
+    shareText: 'अमीर किसान: झारखंड के किसानों के लिए मुफ़्त ऐप। मौसम, फसल सलाह, सरकारी योजनाएं और हिंदी में किसान AI। यहां खोलें:',
+    installHelpTitle: 'अमीर किसान को होम स्क्रीन पर जोड़ें',
+    installHelp: [
+      'Android (Chrome): ऊपर दाईं ओर ⋮ मेनू दबाएं, फिर "होम स्क्रीन में जोड़ें" या "ऐप इंस्टॉल करें" चुनें।',
+      'iPhone (Safari): शेयर बटन दबाएं, फिर "होम स्क्रीन में जोड़ें" चुनें।',
+      'इसके बाद अमीर किसान का आइकन आपके बाकी ऐप्स के साथ दिखेगा।',
+    ],
+    close: 'ठीक है',
   },
 };
 
@@ -126,9 +153,60 @@ function Reveal({ children, delay = 0, style }) {
 
 const sectionTitle = { textAlign: 'center', color: 'primary.main', mb: { xs: 3, md: 5 }, fontSize: { xs: '1.6rem', md: '2.2rem' } };
 
+// Hindi first: most visitors are Jharkhand farmers. A visitor's own choice is
+// remembered on the device (a display preference only, no personal data).
+const LANG_KEY = 'ak-home-lang';
+
+function initialLang() {
+  try {
+    const saved = window.localStorage.getItem(LANG_KEY);
+    if (saved === 'en' || saved === 'hi') return saved;
+  } catch {
+    // storage blocked: fall through to the default
+  }
+  return 'hi';
+}
+
+// "Add to home screen": uses the browser's install prompt when it offers one
+// (Android Chrome), otherwise shows short manual steps.
+function useInstallPrompt() {
+  const [promptEvent, setPromptEvent] = useState(null);
+  const [installed, setInstalled] = useState(
+    () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(display-mode: standalone)').matches,
+  );
+  useEffect(() => {
+    const onPrompt = (e) => { e.preventDefault(); setPromptEvent(e); };
+    const onInstalled = () => { setInstalled(true); setPromptEvent(null); };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+  return { promptEvent, setPromptEvent, installed };
+}
+
 const HomePage = ({ isAuthenticated }) => {
-  const [lang, setLang] = useState('en');
+  const [lang, setLangState] = useState(initialLang);
   const t = COPY[lang];
+  const setLang = (next) => {
+    setLangState(next);
+    try { window.localStorage.setItem(LANG_KEY, next); } catch { /* ignore */ }
+  };
+
+  const { promptEvent, setPromptEvent, installed } = useInstallPrompt();
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const install = async () => {
+    if (!promptEvent) { setInstallHelpOpen(true); return; }
+    promptEvent.prompt();
+    try { await promptEvent.userChoice; } catch { /* dismissed */ }
+    setPromptEvent(null);
+  };
+
+  // wa.me is WhatsApp's free public share link: no API, no account, no cost.
+  const appUrl = `${window.location.origin}${process.env.PUBLIC_URL || ''}/`;
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${t.shareText} ${appUrl}`)}`;
 
   // Logged-in users see "Open dashboard" instead of the sign-up/log-in pair.
   const primaryCta = isAuthenticated
@@ -209,6 +287,37 @@ const HomePage = ({ isAuthenticated }) => {
           </Reveal>
         </Container>
       </Box>
+
+      {/* Install + share */}
+      <Box component="section" aria-labelledby="spread-title" sx={{ bgcolor: 'primary.dark', color: '#fff', py: { xs: 4, md: 5 }, px: 2, textAlign: 'center' }}>
+        <Typography id="spread-title" variant="h2" sx={{ color: 'secondary.main', fontSize: { xs: '1.35rem', md: '1.8rem' }, textWrap: 'balance' }}>
+          {t.spreadTitle}
+        </Typography>
+        <Typography sx={{ mt: 1, color: alpha('#fff', 0.85) }}>{t.spreadSub}</Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="center" alignItems="center" sx={{ mt: 2.5 }}>
+          <Button onClick={install} disabled={installed} variant="contained" color="secondary" size="large" startIcon={<FaMobileAlt />}>
+            {installed ? t.installed : t.install}
+          </Button>
+          <Button component="a" href={whatsappHref} target="_blank" rel="noopener noreferrer" variant="contained" size="large" startIcon={<FaWhatsapp />}
+            sx={{ bgcolor: '#1f7a3d', '&:hover': { bgcolor: '#196632' } }}>
+            {t.share}
+          </Button>
+        </Stack>
+      </Box>
+
+      <Dialog open={installHelpOpen} onClose={() => setInstallHelpOpen(false)} lang={lang}>
+        <DialogTitle sx={{ color: 'primary.main' }}>{t.installHelpTitle}</DialogTitle>
+        <DialogContent>
+          <Box component="ol" sx={{ pl: 2.5, m: 0 }}>
+            {t.installHelp.map((line) => (
+              <Typography component="li" key={line} sx={{ mb: 1 }}>{line}</Typography>
+            ))}
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setInstallHelpOpen(false)} variant="contained">{t.close}</Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Videos */}
       <Box component="section" aria-labelledby="videos-title" sx={{ bgcolor: '#f1ead6', py: { xs: 6, md: 8 } }}>

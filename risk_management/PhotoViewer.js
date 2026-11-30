@@ -45,7 +45,7 @@ const PhotoViewer = () => {
         style={{ width: '100%' }}
       >
         {images.map((img, i) => (
-          <Card key={i} sx={{ height: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Card key={i} sx={{ height: { xs: 220, sm: 320, md: 400 }, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <CardMedia
               component="img"
               image={img}

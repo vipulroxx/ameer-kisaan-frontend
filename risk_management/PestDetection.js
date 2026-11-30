@@ -157,11 +157,11 @@ const PestDetection = ({ onClose }) => {
   const highestPrediction = getHighestPrediction();
 
   return (
-    <Container style={styles.container}>
+    <Container sx={styles.container}>
       <Button variant="outlined" onClick={onClose} style={{ marginBottom: '20px' }}>Close</Button>
-      <Typography variant="h4" style={styles.title}>Pest Detection</Typography>
+      <Typography variant="h4" sx={styles.title}>Pest Detection</Typography>
 
-      <Box style={styles.uploadContainer}>
+      <Box sx={styles.uploadContainer}>
         <Input
           type="file"
           accept="image/*"
@@ -182,14 +182,13 @@ const PestDetection = ({ onClose }) => {
           color="primary"
           onClick={identifyOnServer}
           disabled={!file || serverBusy}
-          style={{ marginLeft: 8 }}
         >
           {serverBusy ? 'Identifying...' : 'Identify crop (Ameer Kisaan model)'}
         </Button>
       </Box>
 
       {imgSrc && (
-        <Box style={styles.imagePredictionContainer}>
+        <Box sx={styles.imagePredictionContainer}>
           <Card style={styles.imageCard}>
             <CardContent>
               <img id="uploaded-image" src={imgSrc} alt="Uploaded" style={styles.image} />
@@ -264,7 +263,7 @@ const PestDetection = ({ onClose }) => {
 // Inline styles
 const styles = {
   container: {
-    padding: '20px',
+    padding: { xs: '16px !important', sm: '20px !important' },
     maxWidth: '1200px',
     margin: '0 auto',
     backgroundColor: '#ffffff',
@@ -273,21 +272,20 @@ const styles = {
   },
   uploadContainer: {
     display: 'flex',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     alignItems: 'center',
+    gap: '10px',
     marginBottom: '20px',
   },
   uploadInput: {
-    marginRight: '10px',
+    maxWidth: '100%',
   },
-  detectButton: {
-    height: '56px',
-    marginLeft: '10px',
-  },
+  detectButton: {},
   imagePredictionContainer: {
     display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '30px',
+    gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+    gap: { xs: '16px', sm: '30px' },
     marginTop: '20px',
   },
   imageCard: {
@@ -306,19 +304,19 @@ const styles = {
     height: 'auto',
   },
   title: {
-    fontSize: '2em',
+    fontSize: { xs: '1.6rem', sm: '2em' },
     fontWeight: '600',
     marginBottom: '20px',
     textAlign: 'center',
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))',
     gap: '20px',
     marginTop: '20px',
   },
   categoryTitle: {
-    marginTop: '40px',
+    marginTop: '32px',
     marginBottom: '10px',
     fontWeight: '600',
     color: '#333',

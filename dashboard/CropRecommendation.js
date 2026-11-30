@@ -523,6 +523,7 @@ const DistrictCheckboxSelect = ({ selectedDistricts, handleDistrictChange, selec
       {selectedState && states.find(state => state.name === selectedState).districts.map((district) => (
         <FormControlLabel
           key={district}
+          sx={{ width: { xs: '100%', sm: '48%' }, mr: 0 }}
           control={
             <Checkbox
               checked={selectedDistricts.indexOf(district) !== -1}
@@ -572,24 +573,24 @@ const CropRecommendation = () => {
 
   return (
     <Container>
-      <Typography variant="h4" gutterBottom>
+      <Typography variant="h4" gutterBottom sx={{ fontSize: { xs: '1.6rem', sm: '2.125rem' } }}>
         Crop Recommendation
       </Typography>
 
-      <Grid container spacing={2} marginBottom={2}>
-        <Grid item>
-          <Button variant="contained" onClick={() => setFormOpen(true)}>
+      <Grid container spacing={{ xs: 1.5, sm: 2 }} marginBottom={2}>
+        <Grid item xs={12} sm="auto">
+          <Button variant="contained" fullWidth onClick={() => setFormOpen(true)}>
             Open Crop Recommendation Form
           </Button>
         </Grid>
-        <Grid item>
-          <Button variant="outlined" color="info" onClick={() => setSoilMapOpen(true)}>
+        <Grid item xs={12} sm="auto">
+          <Button variant="outlined" color="info" fullWidth onClick={() => setSoilMapOpen(true)}>
             Show Soil Types
           </Button>
         </Grid>
       </Grid>
       
-      <Dialog open={formOpen} onClose={() => setFormOpen(false)}>
+      <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="sm" fullWidth scroll="paper">
         <DialogTitle>Crop Recommendation Form</DialogTitle>
         <DialogContent>
           <Grid container spacing={2}>
@@ -733,21 +734,22 @@ const CropRecommendation = () => {
             ))}
 
             <Grid item xs={12}>
-              <Grid container spacing={2} justifyContent="space-between" marginTop={2}>
-                <Grid item>
-                  <Button variant="contained" startIcon={<UploadFileIcon />}>
+              <Grid container spacing={1.5} justifyContent="space-between" marginTop={2}>
+                <Grid item xs={12} sm="auto">
+                  <Button variant="contained" fullWidth startIcon={<UploadFileIcon />}>
                     Upload Media
                   </Button>
                 </Grid>
-                <Grid item>
-                  <Button variant="contained" startIcon={<QrCodeIcon />}>
+                <Grid item xs={12} sm="auto">
+                  <Button variant="contained" fullWidth startIcon={<QrCodeIcon />}>
                     Scan Code
                   </Button>
                 </Grid>
-                <Grid item>
+                <Grid item xs={12} sm="auto">
                   <Button
                     color="warning"
                     variant="outlined"
+                    fullWidth
                     onClick={handleAddCrop}
                   >
                     Add Another Crop

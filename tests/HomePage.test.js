@@ -1,0 +1,54 @@
+import React from 'react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
+import theme from '../../theme';
+import HomePage from '../landing/HomePage';
+
+beforeEach(() => window.localStorage.clear());
+
+const renderHome = (props = {}) => render(
+  <ThemeProvider theme={theme}><MemoryRouter><HomePage {...props} /></MemoryRouter></ThemeProvider>,
+);
+
+it('opens in Hindi by default', () => {
+  renderHome();
+  expect(screen.getAllByText('स्मार्ट खेती, अमीर किसान').length).toBeGreaterThan(0);
+});
+
+it('switches to English and remembers it', () => {
+  renderHome();
+  fireEvent.click(screen.getAllByRole('button', { name: /English/ })[0]);
+  expect(window.localStorage.getItem('ak-home-lang')).toBe('en');
+  expect(screen.queryByText('स्मार्ट खेती, अमीर किसान')).toBeNull();
+});
+
+it('starts in the saved language', () => {
+  window.localStorage.setItem('ak-home-lang', 'en');
+  renderHome();
+  expect(screen.queryByText('स्मार्ट खेती, अमीर किसान')).toBeNull();
+});
+
+it('builds a WhatsApp share link with this site address', () => {
+  renderHome();
+  const link = screen.getAllByRole('link').find((a) => a.getAttribute('href')?.startsWith('https://wa.me/?text='));
+  expect(link).toBeTruthy();
+  expect(decodeURIComponent(link.getAttribute('href'))).toContain(window.location.origin);
+});
+
+it('shows manual install steps when the browser has no install prompt', () => {
+  renderHome();
+  fireEvent.click(screen.getAllByRole('button', { name: 'होम स्क्रीन पर जोड़ें' })[0]);
+  expect(screen.getByText('अमीर किसान को होम स्क्रीन पर जोड़ें')).toBeInTheDocument();
+});
+
+it('uses the browser install prompt when one is offered', async () => {
+  renderHome();
+  const event = new Event('beforeinstallprompt');
+  event.prompt = jest.fn();
+  event.userChoice = Promise.resolve({ outcome: 'accepted' });
+  act(() => { window.dispatchEvent(event); });
+  await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: 'होम स्क्रीन पर जोड़ें' })[0]); });
+  expect(event.prompt).toHaveBeenCalled();
+  expect(screen.queryByText('अमीर किसान को होम स्क्रीन पर जोड़ें')).toBeNull();
+});

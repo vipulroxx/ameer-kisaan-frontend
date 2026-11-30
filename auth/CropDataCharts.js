@@ -23,7 +23,7 @@ const HelpDialog = ({ dialogOpen, handleHelpClose, graphDetails }) => {
 
   return (
     <>
-      <Dialog open={dialogOpen} onClose={handleHelpClose}>
+      <Dialog open={dialogOpen} onClose={handleHelpClose} maxWidth="sm" fullWidth>
         <DialogTitle>Help</DialogTitle>
         <DialogContent>
           <Card>
@@ -94,18 +94,22 @@ const CropDataCharts = ({ data, selectedState, selectedDistricts }) => {
   });
 
   return (
-    <Grid container spacing={2} style={{ maxWidth: '1200px', margin: 'auto' }}>
-      <Button variant="outlined" color="primary" onClick={handleHelpOpen}>
-        Help
-      </Button>
+    <Grid container spacing={2} sx={{ maxWidth: '1200px', mx: 'auto', mb: 2 }}>
+      <Grid item xs={12}>
+        <Button variant="outlined" color="primary" onClick={handleHelpOpen}>
+          Help
+        </Button>
+      </Grid>
       {filteredData.length > 0 ? (
         filteredData.map((districtData) => (
           <Grid item xs={12} sm={6} md={4} key={districtData.district}>
             <Typography variant="h6" align="center">{districtData.district}</Typography>
+            <div className="chart-box" style={{ height: 280 }}>
             <Bar
               data={chartData([districtData])}
               options={{
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                   legend: {
                     position: 'top',
@@ -122,6 +126,7 @@ const CropDataCharts = ({ data, selectedState, selectedDistricts }) => {
                 },
               }}
             />
+            </div>
           </Grid>
         ))
       ) : (

@@ -93,7 +93,7 @@ const ForestManagementIssues = () => {
   };
 
   return (
-    <div style={{ padding: '20px' }}>
+    <div className="risk-page">
       <Typography variant="h4" gutterBottom>Forest Management Issues</Typography>
 
       {/* Cards Displaying Forest Management Issues */}
@@ -132,9 +132,9 @@ const ForestManagementIssues = () => {
       {/* Data Visualization */}
       <div style={{ marginTop: '20px' }}>
         <Typography variant="h6">Impact Trends</Typography>
-        <div style={{ display: 'flex', gap: '20px' }}>
-          <Bar data={forestChartData.severity} />
-          <Line data={forestChartData.impact} />
+        <div className="chart-pair">
+          <div><Bar data={forestChartData.severity} /></div>
+          <div><Line data={forestChartData.impact} /></div>
         </div>
       </div>
 
@@ -144,13 +144,13 @@ const ForestManagementIssues = () => {
       </Button>
 
       {/* Help Chat Button */}
-      <Button variant="contained" color="primary" startIcon={<Chat />} style={{ marginTop: '20px', marginLeft: '10px' }} onClick={toggleHelpChat}>
+      <Button variant="contained" color="primary" startIcon={<Chat />} style={{ marginTop: '20px', marginLeft: '10px', marginRight: 0 }} onClick={toggleHelpChat}>
         Get Help
       </Button>
 
       {/* Help Chat Popup */}
       <Dialog open={openHelpChat} onClose={toggleHelpChat}>
-        <div style={{ padding: '20px', width: '300px' }}>
+        <div style={{ padding: '20px', width: 'min(300px, calc(100vw - 24px))', maxWidth: '100%' }}>
           <Typography variant="h6">Help Chat</Typography>
           <IconButton style={{ position: 'absolute', top: '10px', right: '10px' }} onClick={toggleHelpChat}><Close /></IconButton>
           <Typography variant="body2">Ask us anything about forest management issues!</Typography>
@@ -159,7 +159,7 @@ const ForestManagementIssues = () => {
 
       {/* Remediation Dialog */}
       <Dialog open={openRemediationDialog} onClose={toggleRemediationDialog}>
-        <div style={{ padding: '20px', width: '400px' }}>
+        <div style={{ padding: '20px', width: 'min(400px, calc(100vw - 24px))', maxWidth: '100%' }}>
           <Typography variant="h6">Add Forest Management Data</Typography>
           <IconButton style={{ position: 'absolute', top: '10px', right: '10px' }} onClick={toggleRemediationDialog}><Close /></IconButton>
           <TextField label="Issue Type" fullWidth style={{ marginTop: '10px' }} value={newIssueData.type} onChange={(e) => handleInputChange('type', e.target.value)} />

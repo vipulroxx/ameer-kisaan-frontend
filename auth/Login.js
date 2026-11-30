@@ -35,14 +35,12 @@ const Login = ({ onLogin, error, toggleForm }) => {
   };
 
   return (
-    <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" sx={{ height: '100vh', p: 2 }}>
+    <Box display="flex" flexDirection="column" alignItems="center" sx={{ py: { xs: 1, sm: 4 } }}>
       <Box
         sx={{
-          position: 'absolute',
-          top: '0',
           width: '100%',
           maxWidth: 500,
-          padding: 3,
+          padding: { xs: 2.5, sm: 3 },
           borderRadius: 2,
           boxShadow: 3,
           backgroundColor: '#ffffff',

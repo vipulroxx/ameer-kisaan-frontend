@@ -19,15 +19,30 @@ import {
   DialogContent,
   DialogTitle,
   TablePagination,
-  Tooltip
+  Tooltip,
+  Card,
+  CardContent,
+  useMediaQuery,
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 
 
 
+const FIELDS = [
+  ['variety', 'Variety'],
+  ['quantity', 'Quantity (kg)'],
+  ['price', 'Price (INR/kg)'],
+  ['harvestDate', 'Harvest date'],
+  ['qualityGrade', 'Quality grade'],
+  ['packagingType', 'Packaging'],
+];
+
 const InventoryManagement = () => {
+  const theme = useTheme();
+  const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
   const [inventoryData, setInventoryData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -114,16 +129,41 @@ const InventoryManagement = () => {
       <Typography variant="h5" gutterBottom>
         Inventory Management
       </Typography>
-      <IconButton color="primary" onClick={() => handleClickOpen()} sx={{ mb: 2 }}>
-        <AddIcon /> Add Product
-      </IconButton>
+      <Button variant="contained" startIcon={<AddIcon />} onClick={() => handleClickOpen()} sx={{ mb: 2 }}>
+        Add Product
+      </Button>
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
       {loading && <CircularProgress size={24} sx={{ ml: 2 }} />}
       {!loading && inventoryData.length === 0 && (
         <Typography color="text.secondary">No items yet. Use "Add Product" to record your seeds, produce, fertiliser and equipment.</Typography>
       )}
-      <TableContainer component={Paper} sx={{ marginTop: 2, borderRadius: 2, overflow: 'hidden' }}>
-        <Table>
+      {isPhone ? (
+        <Box sx={{ display: 'grid', gap: 1.5, mt: 2 }}>
+          {inventoryData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((product) => (
+            <Card key={product.id} variant="outlined">
+              <CardContent>
+                <Box display="flex" alignItems="flex-start" justifyContent="space-between" gap={1}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{product.productName}</Typography>
+                  <Box sx={{ display: 'flex', flexShrink: 0, mt: -1, mr: -1 }}>
+                    <IconButton color="primary" aria-label="Edit" onClick={() => handleClickOpen(product)}><EditIcon /></IconButton>
+                    <IconButton color="secondary" aria-label="Delete" onClick={() => handleDelete(product.id)}><DeleteIcon /></IconButton>
+                  </Box>
+                </Box>
+                <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 2, rowGap: 0.5, m: 0, fontSize: '0.9rem' }}>
+                  {FIELDS.map(([key, label]) => (
+                    <React.Fragment key={key}>
+                      <Box component="dt" sx={{ color: 'text.secondary' }}>{label}</Box>
+                      <Box component="dd" sx={{ m: 0, overflowWrap: 'anywhere' }}>{product[key] || '-'}</Box>
+                    </React.Fragment>
+                  ))}
+                </Box>
+              </CardContent>
+            </Card>
+          ))}
+        </Box>
+      ) : (
+      <TableContainer component={Paper} sx={{ marginTop: 2, borderRadius: 2 }}>
+        <Table sx={{ minWidth: 720 }}>
           <TableHead>
             <TableRow sx={{ backgroundColor: '#4caf50', color: '#fff' }}>
               <TableCell sx={{ color: '#fff' }}><strong>Product Name</strong></TableCell>
@@ -170,6 +210,7 @@ const InventoryManagement = () => {
           </TableBody>
         </Table>
       </TableContainer>
+      )}
 
       <TablePagination
         rowsPerPageOptions={[5, 10, 25]}
@@ -181,7 +222,7 @@ const InventoryManagement = () => {
         onRowsPerPageChange={handleChangeRowsPerPage}
       />
 
-      <Dialog open={open} onClose={handleClose}>
+      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle>{currentProduct ? 'Edit Product' : 'Add Product'}</DialogTitle>
         <DialogContent>
           <form onSubmit={handleSubmit}>

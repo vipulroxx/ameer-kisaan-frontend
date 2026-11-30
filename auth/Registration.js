@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button, TextField, Container, Typography, Grid, Tooltip, IconButton, MenuItem, Autocomplete } from '@mui/material';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import { CROP_OPTIONS } from './userDisplay';
 
 
 const Registration = ({ onRegister, error, toggleForm }) => {
@@ -19,11 +20,7 @@ const Registration = ({ onRegister, error, toggleForm }) => {
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
-  const cropOptions = [
-    "Wheat", "Rice", "Maize", "Barley", "Cotton", "Sugarcane", "Soybean", "Mustard", "Groundnut",
-    "Pigeon Pea", "Chickpea", "Lentil", "Potato", "Tomato", "Onion", "Chilli", "Banana", "Papaya",
-    "Mango", "Apple", "Grapes", "Pomegranate", "Guava", "Coconut", "Coffee", "Tea"
-  ];
+  const cropOptions = CROP_OPTIONS;
 
   // Regex patterns (no continuous values like 12345 or ABCDE1234F)
   const regexPatterns = {

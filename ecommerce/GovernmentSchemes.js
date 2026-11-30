@@ -36,7 +36,7 @@ const schemes = [
 
 const GovernmentSchemes = () => {
   return (
-    <Container sx={{ backgroundColor: '#f9f9f9', padding: 4, borderRadius: 2, boxShadow: 2 }}>
+    <Container sx={{ backgroundColor: '#f9f9f9', padding: { xs: '16px !important', sm: '32px !important' }, borderRadius: 2, boxShadow: 2 }}>
       <Typography variant="h5" align="center" gutterBottom>
         Government Schemes & Resources
       </Typography>
@@ -49,9 +49,8 @@ const GovernmentSchemes = () => {
                 flexDirection: 'column',
                 height: '100%',
                 transition: 'transform 0.2s',
-                '&:hover': {
-                  transform: 'scale(1.05)',
-                  boxShadow: 3,
+                '@media (hover: hover)': {
+                  '&:hover': { transform: 'scale(1.03)', boxShadow: 3 },
                 },
               }}
             >
@@ -61,7 +60,7 @@ const GovernmentSchemes = () => {
                   {scheme.description}
                 </Typography>
               </CardContent>
-              <Button variant="contained" color="primary" href={scheme.link} target="_blank" sx={{ marginBottom: 2 }}>
+              <Button variant="contained" color="primary" href={scheme.link} target="_blank" rel="noopener noreferrer" sx={{ mx: 2, mb: 2 }}>
                 Learn More
               </Button>
             </Card>
