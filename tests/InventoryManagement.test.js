@@ -38,7 +38,7 @@ it('shows cards instead of a table on phones', async () => {
   renderInventory();
   expect(await screen.findByText('Basmati Rice')).toBeInTheDocument();
   expect(screen.queryByRole('table')).toBeNull();
-  expect(screen.getByText('Jute bag')).toBeInTheDocument();
+  expect(screen.getByText(/Jute bag/)).toBeInTheDocument();
   expect(screen.getByLabelText('Edit')).toBeInTheDocument();
 });
 
@@ -46,5 +46,26 @@ it('explains the empty state', async () => {
   setWidth(1280);
   inventoryApi.list.mockResolvedValue([]);
   renderInventory();
-  expect(await screen.findByText(/No items yet/)).toBeInTheDocument();
+  expect(await screen.findByText(/Nothing recorded yet/)).toBeInTheDocument();
+});
+
+it('validates the add-item form before saving', async () => {
+  const { fireEvent } = require('@testing-library/react');
+  setWidth(1280);
+  inventoryApi.list.mockResolvedValue([]);
+  inventoryApi.create.mockResolvedValue({ ...ITEMS[0], id: '2', productName: 'Paddy', category: 'produce', unit: 'quintal' });
+  renderInventory();
+  await screen.findByText(/Nothing recorded yet/);
+  fireEvent.click(screen.getByRole('button', { name: /Add item/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByText('Enter a name.')).toBeInTheDocument();
+  expect(screen.getByText('Enter a quantity above 0.')).toBeInTheDocument();
+  expect(inventoryApi.create).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Paddy' } });
+  fireEvent.change(screen.getByLabelText(/^Variety/), { target: { value: 'MTU 7029' } });
+  fireEvent.change(screen.getByLabelText(/^Quantity/), { target: { value: '12' } });
+  fireEvent.change(screen.getByLabelText(/^Price per/), { target: { value: '2300' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await screen.findByText('Paddy');
+  expect(inventoryApi.create).toHaveBeenCalledWith(expect.objectContaining({ productName: 'Paddy', category: 'produce', unit: 'quintal', quantity: 12, price: 2300 }));
 });

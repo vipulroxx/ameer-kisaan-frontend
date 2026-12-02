@@ -4,11 +4,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from '../../theme';
 import HomePage from '../landing/HomePage';
+import { LanguageProvider } from '../i18n';
 
 beforeEach(() => window.localStorage.clear());
 
 const renderHome = (props = {}) => render(
-  <ThemeProvider theme={theme}><MemoryRouter><HomePage {...props} /></MemoryRouter></ThemeProvider>,
+  <LanguageProvider><ThemeProvider theme={theme}><MemoryRouter><HomePage {...props} /></MemoryRouter></ThemeProvider></LanguageProvider>,
 );
 
 it('opens in Hindi by default', () => {
@@ -19,7 +20,7 @@ it('opens in Hindi by default', () => {
 it('switches to English and remembers it', () => {
   renderHome();
   fireEvent.click(screen.getAllByRole('button', { name: /English/ })[0]);
-  expect(window.localStorage.getItem('ak-home-lang')).toBe('en');
+  expect(window.localStorage.getItem('ak-lang')).toBe('en');
   expect(screen.queryByText('स्मार्ट खेती, अमीर किसान')).toBeNull();
 });
 

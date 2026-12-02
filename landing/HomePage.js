@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLang } from '../i18n';
 import { Link as RouterLink } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -153,19 +154,7 @@ function Reveal({ children, delay = 0, style }) {
 
 const sectionTitle = { textAlign: 'center', color: 'primary.main', mb: { xs: 3, md: 5 }, fontSize: { xs: '1.6rem', md: '2.2rem' } };
 
-// Hindi first: most visitors are Jharkhand farmers. A visitor's own choice is
-// remembered on the device (a display preference only, no personal data).
-const LANG_KEY = 'ak-home-lang';
-
-function initialLang() {
-  try {
-    const saved = window.localStorage.getItem(LANG_KEY);
-    if (saved === 'en' || saved === 'hi') return saved;
-  } catch {
-    // storage blocked: fall through to the default
-  }
-  return 'hi';
-}
+// Language comes from the app-wide LanguageProvider (Hindi first; the choice is saved on the device).
 
 // "Add to home screen": uses the browser's install prompt when it offers one
 // (Android Chrome), otherwise shows short manual steps.
@@ -188,12 +177,8 @@ function useInstallPrompt() {
 }
 
 const HomePage = ({ isAuthenticated }) => {
-  const [lang, setLangState] = useState(initialLang);
+  const { lang, setLang } = useLang();
   const t = COPY[lang];
-  const setLang = (next) => {
-    setLangState(next);
-    try { window.localStorage.setItem(LANG_KEY, next); } catch { /* ignore */ }
-  };
 
   const { promptEvent, setPromptEvent, installed } = useInstallPrompt();
   const [installHelpOpen, setInstallHelpOpen] = useState(false);

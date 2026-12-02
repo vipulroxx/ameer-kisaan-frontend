@@ -22,8 +22,23 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PersonIcon from '@mui/icons-material/Person';
 import ReplyIcon from '@mui/icons-material/Reply';
 import { forumApi, getCurrentUser, onSessionChange } from '../services/api';
+import { useCopy } from '../i18n';
+
+const COPY = {
+  en: {
+    title: 'Community Forum', intro: 'Ask other farmers, share what worked in your field. Be respectful; do not share phone or Aadhaar numbers.',
+    edit: 'Edit your post', add: 'Write a post', post: 'Post', reply: 'Reply', edited: 'edited', none: 'No posts yet. Start the conversation!',
+    more: 'Load more', sort: 'Sort', liked: 'Most liked', recent: 'Most recent', like: 'Like', menu: 'More options', confirmDelete: 'Delete this post?',
+  },
+  hi: {
+    title: 'किसान चौपाल', intro: 'दूसरे किसानों से पूछें, अपने खेत में जो काम आया वह बताएँ। सम्मान से बात करें; फ़ोन या आधार नंबर न डालें।',
+    edit: 'अपनी पोस्ट बदलें', add: 'पोस्ट लिखें', post: 'पोस्ट करें', reply: 'जवाब दें', edited: 'बदली गई', none: 'अभी कोई पोस्ट नहीं। बातचीत शुरू करें!',
+    more: 'और देखें', sort: 'क्रम', liked: 'सबसे पसंद', recent: 'सबसे नई', like: 'पसंद', menu: 'और विकल्प', confirmDelete: 'यह पोस्ट हटाएँ?',
+  },
+};
 
 const Forum = () => {
+  const { t, lang } = useCopy(COPY);
   const [posts, setPosts] = useState([]);
   const [cursor, setCursor] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -108,6 +123,7 @@ const Forum = () => {
   };
 
   const handleDelete = () => {
+    if (!window.confirm(t('confirmDelete'))) { closeMenu(); return; }
     const post = selected;
     closeMenu();
     run(async () => {
@@ -124,15 +140,15 @@ const Forum = () => {
   const canModify = (post) => me && (post.authorId === me.id || me.role === 'admin');
 
   return (
-    <Box sx={{ padding: { xs: 2, sm: 3 }, backgroundColor: '#fff', borderRadius: 2, boxShadow: 2 }}>
-      <Typography variant="h5" sx={{ fontWeight: 'bold', marginBottom: 2 }}>Community Forum</Typography>
-      <Typography variant="body1" sx={{ marginBottom: 2 }}>Join the discussion and share your experiences!</Typography>
+    <Box sx={{ padding: { xs: 2, sm: 3 }, backgroundColor: '#fff', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <Typography variant="h5" sx={{ fontWeight: 'bold', marginBottom: 1 }}>{t('title')}</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ marginBottom: 2 }}>{t('intro')}</Typography>
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
 
       <form onSubmit={handleCommentSubmit} style={{ marginBottom: '20px' }}>
         <TextField
           fullWidth
-          label={editingId ? 'Edit your post' : 'Add a comment'}
+          label={editingId ? t('edit') : t('add')}
           variant="outlined"
           value={commentText}
           onChange={(e) => setCommentText(e.target.value)}
@@ -141,10 +157,10 @@ const Forum = () => {
           required
         />
         <Button type="submit" variant="contained" color="primary" sx={{ marginTop: 1 }}>
-          {editingId ? 'Save' : 'Post'}
+          {editingId ? t('save') : t('post')}
         </Button>
         {editingId && (
-          <Button sx={{ marginTop: 1, ml: 1 }} onClick={() => { setEditingId(null); setCommentText(''); }}>Cancel</Button>
+          <Button sx={{ marginTop: 1, ml: 1 }} onClick={() => { setEditingId(null); setCommentText(''); }}>{t('cancel')}</Button>
         )}
       </form>
 
@@ -157,20 +173,20 @@ const Forum = () => {
               <ListItemText
                 sx={{ flex: '1 1 0', minWidth: 0, overflowWrap: 'anywhere' }}
                 primary={`${post.authorName}: ${post.text}`}
-                secondary={`${new Date(post.createdAt).toLocaleString()}${post.editedAt ? ' (edited)' : ''}`}
+                secondary={`${new Date(post.createdAt).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN')}${post.editedAt ? ` (${t('edited')})` : ''}`}
               />
               {/* On phones the actions drop to their own row under the post. */}
               <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, width: { xs: '100%', sm: 'auto' }, justifyContent: { xs: 'flex-end', sm: 'flex-start' } }}>
-              <IconButton onClick={() => toggleLike(post)} color="primary" aria-label="like">
+              <IconButton onClick={() => toggleLike(post)} color="primary" aria-label={t('like')}>
                 {post.likedByMe ? <ThumbUpIcon /> : <ThumbUpOutlinedIcon />}
               </IconButton>
               <Typography variant="body2" sx={{ marginLeft: 1 }}>{post.likes}</Typography>
               {canModify(post) && (
-                <IconButton onClick={(e) => { setAnchorEl(e.currentTarget); setSelected(post); }} aria-label="more">
+                <IconButton onClick={(e) => { setAnchorEl(e.currentTarget); setSelected(post); }} aria-label={t('menu')}>
                   <MoreVertIcon />
                 </IconButton>
               )}
-              <IconButton onClick={() => setExpanded(expanded === post.id ? null : post.id)} aria-label="reply">
+              <IconButton onClick={() => setExpanded(expanded === post.id ? null : post.id)} aria-label={t('reply')}>
                 <ReplyIcon />
               </IconButton>
               <Typography variant="body2">{post.replyCount}</Typography>
@@ -180,7 +196,7 @@ const Forum = () => {
               <Box sx={{ paddingLeft: { xs: 1, sm: 4 } }}>
                 <form onSubmit={(e) => handleReplySubmit(e, post)} style={{ display: 'flex', marginBottom: '10px' }}>
                   <TextField
-                    label="Reply"
+                    label={t('reply')}
                     variant="outlined"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
@@ -189,7 +205,7 @@ const Forum = () => {
                     size="small"
                     sx={{ flexGrow: 1, marginRight: 1 }}
                   />
-                  <Button type="submit" variant="contained" color="primary" size="small">Reply</Button>
+                  <Button type="submit" variant="contained" color="primary" size="small">{t('reply')}</Button>
                 </form>
                 {post.replies.map((reply) => (
                   <Box key={reply.id} sx={{ display: 'flex', alignItems: 'flex-start', padding: '5px 0' }}>
@@ -205,22 +221,22 @@ const Forum = () => {
         ))}
       </List>
       {loading && <CircularProgress size={24} />}
-      {!loading && posts.length === 0 && <Typography color="text.secondary">No posts yet. Start the conversation!</Typography>}
-      {cursor && !loading && <Button onClick={() => load(cursor)}>Load more</Button>}
+      {!loading && posts.length === 0 && <Typography color="text.secondary">{t('none')}</Typography>}
+      {cursor && !loading && <Button onClick={() => load(cursor)}>{t('more')}</Button>}
 
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={closeMenu}>
-        {selected && me && selected.authorId === me.id && <MenuItem onClick={handleEdit}>Edit</MenuItem>}
-        <MenuItem onClick={handleDelete}>Delete</MenuItem>
+        {selected && me && selected.authorId === me.id && <MenuItem onClick={handleEdit}>{t('edit')}</MenuItem>}
+        <MenuItem onClick={handleDelete}>{t('delete')}</MenuItem>
       </Menu>
 
       <Divider sx={{ margin: '20px 0' }} />
 
-      <Typography variant="h6" sx={{ fontWeight: 'bold' }}>Comment Sorting:</Typography>
+      <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>{t('sort')}</Typography>
       <Button variant="outlined" onClick={() => setPosts([...posts].sort((a, b) => b.likes - a.likes))} sx={{ marginRight: 1, mt: 1 }}>
-        Most Liked
+        {t('liked')}
       </Button>
       <Button variant="outlined" sx={{ mt: 1 }} onClick={() => setPosts([...posts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))}>
-        Most Recent
+        {t('recent')}
       </Button>
     </Box>
   );

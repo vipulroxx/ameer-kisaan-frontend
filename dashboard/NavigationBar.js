@@ -10,21 +10,42 @@ import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettin
 import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined';
 import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
+import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
+import TranslateIcon from '@mui/icons-material/Translate';
 import { useTheme } from '@mui/material/styles';
 import { initials } from '../auth/userDisplay';
+import { useCopy, LANGUAGES } from '../i18n';
+
+const COPY = {
+  en: {
+    home: 'Home', open: 'Open account menu', farmer: 'Farmer', gardener: 'Home gardener', admin: 'Admin', quick: 'Quick actions', signOut: 'Sign out',
+    switchLang: 'Switch language',
+    items: { Profile: ['My profile', 'Farm details and activity'], Settings: ['Settings', 'Password, language, start screen'], admin: ['Admin panel', 'Reports and users'] },
+    shortcuts: { assistant: 'Ask Kisaan AI', issues: 'Report a crop issue', crops: 'Record crop progress' },
+  },
+  hi: {
+    home: 'होम', open: 'खाता मेन्यू खोलें', farmer: 'किसान', gardener: 'घर का बागवान', admin: 'एडमिन', quick: 'जल्दी के काम', signOut: 'लॉग आउट',
+    switchLang: 'भाषा बदलें',
+    items: { Profile: ['मेरी प्रोफ़ाइल', 'खेत का विवरण और गतिविधि'], Settings: ['सेटिंग्स', 'पासवर्ड, भाषा, शुरुआती स्क्रीन'], admin: ['एडमिन पैनल', 'रिपोर्ट और उपयोगकर्ता'] },
+    shortcuts: { assistant: 'किसान AI से पूछें', issues: 'फसल की समस्या बताएँ', crops: 'फसल की प्रगति दर्ज करें' },
+  },
+};
 
 // Account menu entries. `key` is what App's onMenuSelect receives.
 const ACCOUNT_ITEMS = [
-  { key: 'Profile', label: 'My profile', hint: 'Farm details and activity', icon: <PersonOutlineIcon fontSize="small" /> },
-  { key: 'Settings', label: 'Settings', hint: 'Password, language, start screen', icon: <SettingsOutlinedIcon fontSize="small" /> },
+  { key: 'Profile', icon: <PersonOutlineIcon fontSize="small" /> },
+  { key: 'Settings', icon: <SettingsOutlinedIcon fontSize="small" /> },
 ];
 const SHORTCUTS = [
-  { key: 'assistant', label: 'Ask Kisaan AI', icon: <SmartToyOutlinedIcon fontSize="small" /> },
-  { key: 'issues', label: 'Report a crop issue', icon: <ReportProblemOutlinedIcon fontSize="small" /> },
+  { key: 'assistant', icon: <SmartToyOutlinedIcon fontSize="small" /> },
+  { key: 'crops', icon: <SpaOutlinedIcon fontSize="small" /> },
+  { key: 'issues', icon: <ReportProblemOutlinedIcon fontSize="small" /> },
 ];
 
 const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, user }) => {
   const theme = useTheme();
+  const { t, lang, setLang } = useCopy(COPY);
+  const other = LANGUAGES.find((l) => l.code !== lang);
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
   const isAdmin = user?.role === 'admin';
@@ -38,8 +59,8 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
     <AppBar position="static" style={{ backgroundColor: theme.palette.primary.main, boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.2)' }}>
       <Toolbar sx={{ px: { xs: 1, sm: 2 } }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" width="100%" gap={1}>
-          <Tooltip title="Home">
-            <IconButton onClick={onHomeClick} aria-label="Home" sx={{ color: 'secondary.main' }}>
+          <Tooltip title={t('home')}>
+            <IconButton onClick={onHomeClick} aria-label={t('home')} sx={{ color: 'secondary.main' }}>
               <FaHome style={{ fontSize: '1.4rem' }} />
             </IconButton>
           </Tooltip>
@@ -51,12 +72,19 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
           </Box>
 
           {/* Keep the title centred when signed out by reserving the same width. */}
-          <Box sx={{ minWidth: 48, display: 'flex', justifyContent: 'flex-end' }}>
+          <Box sx={{ minWidth: 48, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: { xs: 0, sm: 0.5 } }}>
+            <Tooltip title={t('switchLang')}>
+              <Button onClick={() => setLang(other.code)} aria-label={`${t('switchLang')}: ${other.label}`} size="small"
+                startIcon={<TranslateIcon sx={{ display: { xs: 'none', sm: 'block' } }} />}
+                sx={{ color: 'primary.contrastText', minWidth: 0, px: 1, fontWeight: 700, whiteSpace: 'nowrap' }}>
+                {other.code === 'hi' ? 'हिं' : 'EN'}
+              </Button>
+            </Tooltip>
             {isAuthenticated && (
               <>
                 <Button
                   onClick={(e) => setAnchorEl(e.currentTarget)}
-                  aria-label="Open account menu"
+                  aria-label={t('open')}
                   aria-haspopup="menu"
                   aria-expanded={open ? 'true' : undefined}
                   sx={{
@@ -87,8 +115,8 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
                       <Typography variant="subtitle1" noWrap sx={{ fontWeight: 700, lineHeight: 1.2 }}>{user?.username}</Typography>
                       <Typography variant="body2" color="text.secondary" noWrap>{user?.email}</Typography>
                       <Box display="flex" gap={0.5} mt={0.5}>
-                        <Chip size="small" label={user?.userType || 'Farmer'} color="primary" variant="outlined" />
-                        {isAdmin && <Chip size="small" label="Admin" color="secondary" />}
+                        <Chip size="small" label={user?.userType === 'Home Gardener' ? t('gardener') : t('farmer')} color="primary" variant="outlined" />
+                        {isAdmin && <Chip size="small" label={t('admin')} color="secondary" />}
                       </Box>
                     </Box>
                   </Box>
@@ -96,27 +124,27 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
                   {ACCOUNT_ITEMS.map((item) => (
                     <MenuItem key={item.key} onClick={() => choose(item.key)} sx={{ py: 1.2 }}>
                       <ListItemIcon>{item.icon}</ListItemIcon>
-                      <ListItemText primary={item.label} secondary={item.hint} secondaryTypographyProps={{ variant: 'caption' }} />
+                      <ListItemText primary={t('items')[item.key][0]} secondary={t('items')[item.key][1]} secondaryTypographyProps={{ variant: 'caption' }} />
                     </MenuItem>
                   ))}
                   {isAdmin && (
                     <MenuItem onClick={() => choose('admin')} sx={{ py: 1.2 }}>
                       <ListItemIcon><AdminPanelSettingsOutlinedIcon fontSize="small" /></ListItemIcon>
-                      <ListItemText primary="Admin panel" secondary="Reports and users" secondaryTypographyProps={{ variant: 'caption' }} />
+                      <ListItemText primary={t('items').admin[0]} secondary={t('items').admin[1]} secondaryTypographyProps={{ variant: 'caption' }} />
                     </MenuItem>
                   )}
                   <Divider />
-                  <Typography variant="overline" color="text.secondary" sx={{ px: 2, display: 'block' }}>Quick actions</Typography>
+                  <Typography variant="overline" color="text.secondary" sx={{ px: 2, display: 'block' }}>{t('quick')}</Typography>
                   {SHORTCUTS.map((item) => (
                     <MenuItem key={item.key} onClick={() => choose(item.key)}>
                       <ListItemIcon>{item.icon}</ListItemIcon>
-                      <ListItemText primary={item.label} />
+                      <ListItemText primary={t(`shortcuts.${item.key}`)} />
                     </MenuItem>
                   ))}
                   <Divider />
                   <MenuItem onClick={() => choose('Logout')} sx={{ color: 'error.main' }}>
                     <ListItemIcon sx={{ color: 'inherit' }}><LogoutIcon fontSize="small" /></ListItemIcon>
-                    <ListItemText primary="Sign out" />
+                    <ListItemText primary={t('signOut')} />
                   </MenuItem>
                 </Menu>
               </>

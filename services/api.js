@@ -184,8 +184,32 @@ export const adminApi = {
 };
 
 export const assistantApi = {
-  ask: (question, language = 'en') => request('/assistant/ask', { method: 'POST', json: { question, language } }),
+  ask: (question, language = 'en', district = null) => request('/assistant/ask', {
+    method: 'POST', json: district ? { question, language, district } : { question, language },
+  }),
   history: () => request('/assistant/history'),
+  clear: () => request('/assistant/history', { method: 'DELETE' }),
+};
+
+// Crop seasons tracked stage by stage (rules live in the API: app/services/crop_calendar.py).
+let calendarCache = null;
+export const cropsApi = {
+  calendar: () => {
+    if (!calendarCache) calendarCache = request('/crops/calendar', { auth: false }).catch((e) => { calendarCache = null; throw e; });
+    return calendarCache;
+  },
+  list: () => request('/crops/cycles'),
+  create: (cycle) => request('/crops/cycles', { method: 'POST', json: cycle }),
+  recordStage: (id, stage, { observedOn, photo, note }) => {
+    const form = new FormData();
+    form.append('observed_on', observedOn);
+    form.append('photo', photo);
+    if (note) form.append('note', note);
+    return request(`/crops/cycles/${encodeURIComponent(id)}/stages/${encodeURIComponent(stage)}`, { method: 'POST', form });
+  },
+  removeStage: (id, stage) => request(`/crops/cycles/${encodeURIComponent(id)}/stages/${encodeURIComponent(stage)}`, { method: 'DELETE' }),
+  submit: (id) => request(`/crops/cycles/${encodeURIComponent(id)}/submit`, { method: 'POST' }),
+  remove: (id) => request(`/crops/cycles/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };
 
 export const visionApi = {

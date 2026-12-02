@@ -6,6 +6,7 @@ import theme from '../../theme';
 import Settings from '../auth/Settings';
 import { authApi } from '../services/api';
 import { getPreferences } from '../services/preferences';
+import { LanguageProvider } from '../i18n';
 
 jest.mock('../services/api', () => ({ authApi: { changePassword: jest.fn() } }));
 
@@ -68,14 +69,31 @@ it('show/hide toggles password visibility', () => {
   expect(field).toHaveAttribute('type', 'text');
 });
 
-it('saves the start screen and assistant language', () => {
+it('saves the start screen and district', () => {
   renderSettings();
   fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Start screen' }));
   fireEvent.click(within(screen.getByRole('listbox')).getByText('Community Forum'));
-  fireEvent.click(screen.getByRole('button', { name: 'हिन्दी' }));
-  expect(getPreferences()).toEqual({ startTab: 'forum', assistantLanguage: 'hi' });
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Your district' }));
+  fireEvent.click(within(screen.getByRole('listbox')).getByText('Gumla'));
+  expect(getPreferences()).toEqual({ startTab: 'forum', district: 'Gumla' });
   fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
-  expect(getPreferences()).toEqual({ startTab: 'weather', assistantLanguage: 'en' });
+  expect(getPreferences()).toEqual({ startTab: 'weather', district: '' });
+});
+
+it('switches the whole app to Hindi', () => {
+  render(
+    <LanguageProvider>
+      <ThemeProvider theme={theme}>
+        <MemoryRouter><Settings user={USER} tabs={TABS} onLogout={jest.fn()} /></MemoryRouter>
+      </ThemeProvider>
+    </LanguageProvider>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'English' }));
+  expect(screen.getByRole('button', { name: 'Change password' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'हिन्दी' }));
+  expect(screen.getByRole('button', { name: 'पासवर्ड बदलें' })).toBeInTheDocument();
+  expect(window.localStorage.getItem('ak-lang')).toBe('hi');
+  expect(document.documentElement.lang).toBe('hi');
 });
 
 it('sign out calls onLogout', () => {

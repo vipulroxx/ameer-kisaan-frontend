@@ -1,105 +1,119 @@
-import React, { useState } from 'react';
-import { Grid, Paper, Typography, Box } from '@mui/material';
-import { FaSeedling, FaAppleAlt, FaCarrot, FaTree, FaPepperHot, FaOilCan } from 'react-icons/fa';
-import CropDetails from '../risk_management/CropDetails.js';
-import InfoDialog from './InfoDialog';
-import { Dialog, IconButton } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import { motion } from 'framer-motion';
-import PhotoViewer from '../risk_management/PhotoViewer.js';
+import React, { useEffect, useState } from 'react';
+import {
+  Box, Typography, Tabs, Tab, Grid, Card, CardContent, Chip, Button, Alert, CircularProgress, ToggleButton,
+  ToggleButtonGroup, Tooltip,
+} from '@mui/material';
+import { cropsApi } from '../services/api';
+import { useCopy, pick } from '../i18n';
+import CropTracker from './CropTracker';
+import { GROUPS } from './cropCopy';
 
-const crops = [
-  { name: 'Vegetables', icon: <FaCarrot />, color: '#FF9800', description: ['Tomatoes', 'Onions', 'Carrots'] },
-  { name: 'Fruits', icon: <FaAppleAlt />, color: '#F44336', description: ['Apples', 'Bananas', 'Mangoes'] },
-  { name: 'Grains', icon: <FaSeedling />, color: '#8BC34A', description: ['Wheat', 'Rice', 'Maize'] },
-  { name: 'Legumes', icon: <FaSeedling />, color: '#FFC107', description: ['Lentils', 'Chickpeas', 'Peas'] },
-  { name: 'Herbs', icon: <FaTree />, color: '#4CAF50', description: ['Basil', 'Mint', 'Cilantro'] },
-  { name: 'Root Crops', icon: <FaCarrot />, color: '#FF5722', description: ['Potatoes', 'Sweet Potatoes'] },
-  { name: 'Spices', icon: <FaPepperHot />, color: '#FFEB3B', description: ['Chili', 'Turmeric'] },
-  { name: 'Oilseeds', icon: <FaOilCan />, color: '#795548', description: ['Sunflower Seeds', 'Mustard Seeds'] },
-];
+const COPY = {
+  en: {
+    myCrops: 'My crops', guide: 'Crop guide', all: 'All',
+    guideIntro: 'Crops suited to Jharkhand, with sowing time, land, seed rate, varieties and the usual growth stages.',
+    sowing: 'Sowing', soil: 'Land & soil', seed: 'Seed & spacing', varieties: 'Varieties', stages: 'Growth stages (days after sowing)',
+    track: 'Track this crop', photoCheck: 'Photo check available',
+    source: 'Timings follow ICAR / Birsa Agricultural University packages of practice for common varieties. Confirm with your KVK.',
+  },
+  hi: {
+    myCrops: 'मेरी फसलें', guide: 'फसल गाइड', all: 'सभी',
+    guideIntro: 'झारखंड के लिए उपयुक्त फसलें: बुवाई का समय, ज़मीन, बीज दर, किस्में और बढ़वार के चरण।',
+    sowing: 'बुवाई', soil: 'ज़मीन और मिट्टी', seed: 'बीज और दूरी', varieties: 'किस्में', stages: 'बढ़वार के चरण (बुवाई के बाद दिन)',
+    track: 'यह फसल दर्ज करें', photoCheck: 'फ़ोटो जाँच उपलब्ध',
+    source: 'समय ICAR / बिरसा कृषि विश्वविद्यालय की सामान्य किस्मों की सिफ़ारिशों पर आधारित है। KVK से पुष्टि करें।',
+  },
+};
 
-const CropSelection = () => {
-  const [selectedCrop, setSelectedCrop] = useState(null);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [infoDialogOpen, setInfoDialogOpen] = useState(true);
+const STAGE_COLORS = { germination: '#8bc34a', transplant: '#4caf50', vegetative: '#2e7d32', flowering: '#f9a825', fruiting: '#ef6c00', harvest: '#795548' };
 
-  const handleCategorySelect = (category) => {
-    setSelectedCrop(category);
-    setModalOpen(true);
-  };
-
-  const handleClose = () => {
-    setSelectedCrop(null);
-    setModalOpen(false);
-  };
-
-  const handleInfoDialogClose = () => {
-    setInfoDialogOpen(false);
-  };
-
-  const tutorialSteps = [
-    "Select a crop category from the list.",
-    "Click on the specific crop to see its details.",
-    "Follow the care instructions provided for successful harvesting."
-  ];
-
-  const videoUrl = "https://www.youtube.com/embed/example";
-
+// A horizontal bar showing where each stage falls in the season.
+function StageBar({ stages, lang }) {
+  const total = stages[stages.length - 1].end;
   return (
-    <div>
-      {/* Info Dialog */}
-      <InfoDialog 
-        open={infoDialogOpen} 
-        onClose={handleInfoDialogClose} 
-        title="Welcome to Crop Selection!" 
-        steps={tutorialSteps} 
-        videoUrl={videoUrl}
-      />
-
-      <Box sx={{ padding: { xs: 0, sm: 2 } }}>
-        <Typography variant="h5" gutterBottom>Categories:</Typography>
-        <Grid container spacing={{ xs: 1.5, sm: 2 }}>
-          {crops.map((category) => (
-            <Grid item xs={6} sm={4} md={3} key={category.name}>
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                transition={{ duration: 0.2 }}
-              >
-                <Paper
-                  onClick={() => handleCategorySelect(category.name)}
-                  style={{
-                    textAlign: 'center',
-                    cursor: 'pointer',
-                    padding: '16px 8px',
-                    backgroundColor: category.color,
-                    height: '100%',
-                    overflow: 'hidden', // Prevent overflow
-                    wordWrap: 'break-word', // Ensure text wraps
-                  }}
-                  elevation={3}
-                >
-                  <div style={{ fontSize: '40px', marginBottom: '8px' }}>{category.icon}</div>
-                  <Typography variant="h6" style={{ fontSize: '1rem' }}>{category.name}</Typography>
-                </Paper>
-              </motion.div>
-            </Grid>
-          ))}
-        </Grid>
+    <Box>
+      <Box sx={{ position: 'relative', height: 14, bgcolor: 'grey.100', borderRadius: 7, overflow: 'hidden', my: 1 }}>
+        {stages.map((s) => (
+          <Tooltip key={s.key} title={`${pick(s.name, lang)}: ${s.start}–${s.end}`}>
+            <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: `${(s.start / total) * 100}%`, width: `${Math.max(((s.end - s.start) / total) * 100, 2)}%`, bgcolor: STAGE_COLORS[s.kind], opacity: 0.85 }} />
+          </Tooltip>
+        ))}
       </Box>
+      <Box component="ol" sx={{ m: 0, pl: 2.5, '& li': { fontSize: '0.85rem', mb: 0.25 } }}>
+        {stages.map((s) => (
+          <li key={s.key}>
+            <Box component="span" sx={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', bgcolor: STAGE_COLORS[s.kind], mr: 0.75 }} />
+            {pick(s.name, lang)} — {s.start}–{s.end}
+          </li>
+        ))}
+      </Box>
+    </Box>
+  );
+}
 
-      {/* Show CropDetails in a modal when a category is selected */}
-      <Dialog open={modalOpen} onClose={handleClose} fullWidth maxWidth="lg">
-        <Box sx={{ p: { xs: 1, sm: 2.5 } }}>
-          <Box display="flex" justifyContent="flex-end">
-            <IconButton onClick={handleClose} aria-label="Close">
-              <CloseIcon />
-            </IconButton>
-          </Box>
-          {selectedCrop && <CropDetails crop={selectedCrop} onClose={handleClose} />}
-        </Box>
-      </Dialog>
-    </div>
+function CropGuide({ onTrack, t, lang }) {
+  const [crops, setCrops] = useState([]);
+  const [season, setSeason] = useState('all');
+  const [error, setError] = useState('');
+  useEffect(() => { cropsApi.calendar().then((c) => setCrops(c.crops)).catch((e) => setError(e.message)); }, []);
+  const shown = crops.filter((c) => season === 'all' || c.season === season);
+  return (
+    <Box>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('guideIntro')}</Typography>
+      <ToggleButtonGroup size="small" exclusive value={season} onChange={(e, v) => v && setSeason(v)} sx={{ mb: 2 }}>
+        <ToggleButton value="all">{t('all')}</ToggleButton>
+        <ToggleButton value="kharif">{t('kharif')}</ToggleButton>
+        <ToggleButton value="rabi">{t('rabi')}</ToggleButton>
+      </ToggleButtonGroup>
+      {error && <Alert severity="error">{error}</Alert>}
+      {!crops.length && !error && <CircularProgress size={24} />}
+      <Grid container spacing={2}>
+        {shown.map((c) => (
+          <Grid item xs={12} md={6} key={c.key}>
+            <Card variant="outlined" sx={{ height: '100%', borderRadius: 3, display: 'flex', flexDirection: 'column' }}>
+              <CardContent sx={{ flexGrow: 1 }}>
+                <Box display="flex" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>{pick(c.name, lang)}</Typography>
+                  <Box display="flex" gap={0.5}>
+                    <Chip size="small" label={t(c.season)} color={c.season === 'kharif' ? 'success' : 'info'} />
+                    <Chip size="small" variant="outlined" label={pick(GROUPS[c.group], lang)} />
+                  </Box>
+                </Box>
+                {[['sowing', c.sowing], ['soil', c.soil], ['seed', c.seed]].map(([k, v]) => (
+                  <Typography key={k} variant="body2" sx={{ mt: 1 }}><b>{t(k)}:</b> {pick(v, lang)}</Typography>
+                ))}
+                <Typography variant="body2" sx={{ mt: 1 }}><b>{t('varieties')}:</b> {c.varieties}</Typography>
+                <Typography variant="subtitle2" sx={{ mt: 1.5 }}>{t('stages')}</Typography>
+                <StageBar stages={c.stages} lang={lang} />
+              </CardContent>
+              <Box sx={{ px: 2, pb: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                {c.photoCheck ? <Chip size="small" variant="outlined" color="success" label={t('photoCheck')} /> : <span />}
+                <Button variant="contained" size="small" onClick={() => onTrack(c.key)}>{t('track')}</Button>
+              </Box>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>{t('source')}</Typography>
+    </Box>
+  );
+}
+
+// `trackCrop` (e.g. from Recommendations) opens the "start tracking" form for that crop.
+const CropSelection = ({ trackCrop }) => {
+  const { t, lang } = useCopy(COPY);
+  const [tab, setTab] = useState(0);
+  const [startCrop, setStartCrop] = useState(trackCrop || null);
+  useEffect(() => { if (trackCrop) { setStartCrop(trackCrop); setTab(0); } }, [trackCrop]);
+  return (
+    <Box sx={{ bgcolor: '#fff', borderRadius: 3, p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
+      <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 2 }} variant="fullWidth">
+        <Tab label={t('myCrops')} />
+        <Tab label={t('guide')} />
+      </Tabs>
+      {tab === 0 && <CropTracker startCrop={startCrop} onStarted={() => setStartCrop(null)} />}
+      {tab === 1 && <CropGuide t={t} lang={lang} onTrack={(key) => { setStartCrop(key); setTab(0); }} />}
+    </Box>
   );
 };
 

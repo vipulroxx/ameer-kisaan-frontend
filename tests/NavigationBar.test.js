@@ -40,6 +40,7 @@ it.each([
   [/Settings/, 'Settings'],
   [/Ask Kisaan AI/, 'assistant'],
   [/Report a crop issue/, 'issues'],
+  [/Record crop progress/, 'crops'],
   [/Sign out/, 'Logout'],
 ])('menu item %s sends %s', (name, key) => {
   const { onMenuSelect } = setup();
@@ -59,4 +60,19 @@ it('home button calls onHomeClick', () => {
   const { onHomeClick } = setup();
   fireEvent.click(screen.getByLabelText('Home'));
   expect(onHomeClick).toHaveBeenCalled();
+});
+
+it('language button switches the app between Hindi and English', () => {
+  const { LanguageProvider } = require('../i18n');
+  render(
+    <LanguageProvider>
+      <ThemeProvider theme={theme}>
+        <NavigationBar appName="Ameer Kisaan" isAuthenticated user={USER} onMenuSelect={jest.fn()} onHomeClick={jest.fn()} />
+      </ThemeProvider>
+    </LanguageProvider>,
+  );
+  expect(screen.getByLabelText('खाता मेन्यू खोलें')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /भाषा बदलें/ }));
+  expect(screen.getByLabelText('Open account menu')).toBeInTheDocument();
+  expect(window.localStorage.getItem('ak-lang')).toBe('en');
 });

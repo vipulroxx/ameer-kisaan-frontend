@@ -67,10 +67,10 @@ it('validates fields before saving', () => {
   renderProfile();
   fireEvent.click(screen.getByRole('button', { name: /Edit profile/ }));
   fireEvent.change(screen.getByLabelText(/Mobile number/), { target: { value: '12345' } });
-  fireEvent.change(screen.getByLabelText(/Registered farm ID/), { target: { value: 'bad id' } });
+  fireEvent.change(screen.getByLabelText(/Farmer ID \(AgriStack\)/), { target: { value: 'bad id' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   expect(screen.getByText(/10-digit Indian mobile number/)).toBeInTheDocument();
-  expect(screen.getByText(/Up to 4 capital letters/)).toBeInTheDocument();
+  expect(screen.getByText(/Farmer ID has 11 digits/)).toBeInTheDocument();
   expect(authApi.updateMe).not.toHaveBeenCalled();
 });
 
@@ -78,7 +78,7 @@ it('sends only changed fields and upper-cases the farm ID', async () => {
   authApi.updateMe.mockResolvedValue({});
   renderProfile();
   fireEvent.click(screen.getByRole('button', { name: /Edit profile/ }));
-  fireEvent.change(screen.getByLabelText(/Registered farm ID/), { target: { value: 'jh12345678' } });
+  fireEvent.change(screen.getByLabelText(/Farmer ID \(AgriStack\)/), { target: { value: 'jh12345678' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await waitFor(() => expect(authApi.updateMe).toHaveBeenCalledWith({ farmId: 'JH12345678' }));
   expect(await screen.findByText('Profile saved')).toBeInTheDocument();
