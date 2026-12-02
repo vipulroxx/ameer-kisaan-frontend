@@ -1,789 +1,162 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Button,
-  Container,
-  Typography,
-  Grid,
-  Snackbar,
-  Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Select,
-  MenuItem,
-  InputLabel,
-  FormControl,
-  Tooltip,
-  FormControlLabel,
-  Checkbox,
-  Grid2,
+  Box, Typography, Grid, Card, CardContent, Chip, Button, ToggleButton, ToggleButtonGroup, Alert, LinearProgress, Stack,
 } from '@mui/material';
-import UploadFileIcon from '@mui/icons-material/CloudUpload';
-import QrCodeIcon from '@mui/icons-material/QrCode';
-import LocalFloristIcon from '@mui/icons-material/LocalFlorist';
-import HelpIcon from '@mui/icons-material/Help';
-import CropDataCharts from '../auth/CropDataCharts';
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip as ChartTooltip, Legend } from 'chart.js';
-import SoilPopup from './SoilPopup';
-import JharkhandInfo from '../auth/JharkhandInfo';
+import CheckIcon from '@mui/icons-material/Check';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
+import { cropsApi } from '../services/api';
+import { useCopy, pick } from '../i18n';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, ChartTooltip, Legend);
-
-const cropData = [
-  {
-    id: "crop_001",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Ranchi",
-    sub_district: "Ranchi",
-    season: "Rabi",
-    crop: "Masoor",
-    crop_variety: "Local",
-    area: 2755,
-    production: 2204,
-    crop_yield: 0.8,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 2100, area: 2700 }],
-    description: "Masoor is a major pulse crop, rich in protein.",
-    note: ""
+const COPY = {
+  en: {
+    title: 'Which crop should I grow?', intro: 'Answer four questions about your field. Crops are ranked for Jharkhand using the state crop calendar; confirm varieties with your KVK.',
+    season: 'Season', land: 'Land type', water: 'Water', ph: 'Soil pH (from your Soil Health Card)', goal: 'What matters most?',
+    lands: { upland: 'Upland (tanr)', medium: 'Medium land', lowland: 'Low land (don)' },
+    waters: { rainfed: 'Rain only', limited: '1–2 irrigations', assured: 'Assured irrigation' },
+    phs: { unknown: "Don't know", acidic: 'Acidic (below 5.5)', slight: '5.5–6.5', neutral: '6.5–7.5' },
+    goals: { food: 'Food for the family', cash: 'Cash income', soil: 'Improve the soil' },
+    results: 'Best matches', none: 'No crop in the calendar fits these conditions well. Try another season or ask your KVK.',
+    fit: { good: 'Good fit', ok: 'Possible', risky: 'Risky' }, sowing: 'Sow', duration: '{n} days to harvest', varieties: 'Varieties', track: 'Track this crop',
+    phTip: 'Acidic soil: apply lime as per your Soil Health Card before pulses and wheat. Get a free card from the block office or KVK.',
+    why: {
+      land3: 'Well suited to this land', land1: 'Possible on this land with care', water3: 'Fits your water supply', water1: 'Needs more water than you have — irrigate at critical stages',
+      acid: 'Tolerates acidic soil', acidLow: 'Needs lime on acidic soil', goal: 'Matches your goal', pulse: 'A pulse: adds nitrogen to the soil',
+      short: 'Short duration — fits before the next crop',
+    },
   },
-  {
-    id: "crop_002",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "East Singhbhum",
-    sub_district: "Jamshedpur",
-    season: "Kharif",
-    crop: "Maize",
-    crop_variety: "Hybrid",
-    area: 5000,
-    production: 12500,
-    crop_yield: 2.5,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 12000, area: 4900 }],
-    description: "Maize is used for both food and fodder.",
-    note: ""
+  hi: {
+    title: 'कौन सी फसल लगाऊँ?', intro: 'अपने खेत के बारे में चार सवालों के जवाब दें। फसलें झारखंड फसल कैलेंडर के आधार पर क्रम में दिखेंगी; किस्म की पुष्टि KVK से करें।',
+    season: 'मौसम', land: 'ज़मीन का प्रकार', water: 'पानी', ph: 'मिट्टी का pH (मृदा स्वास्थ्य कार्ड से)', goal: 'सबसे ज़रूरी क्या है?',
+    lands: { upland: 'ऊपरी ज़मीन (टांड़)', medium: 'मध्यम ज़मीन', lowland: 'नीची ज़मीन (दोन)' },
+    waters: { rainfed: 'सिर्फ़ बारिश', limited: '1–2 सिंचाई', assured: 'पक्की सिंचाई' },
+    phs: { unknown: 'पता नहीं', acidic: 'अम्लीय (5.5 से कम)', slight: '5.5–6.5', neutral: '6.5–7.5' },
+    goals: { food: 'परिवार का अनाज', cash: 'नकद आमदनी', soil: 'मिट्टी सुधारना' },
+    results: 'सबसे अच्छी फसलें', none: 'इन हालात में कैलेंडर की कोई फसल ठीक नहीं बैठती। दूसरा मौसम चुनें या KVK से पूछें।',
+    fit: { good: 'अच्छा विकल्प', ok: 'हो सकती है', risky: 'जोखिम भरा' }, sowing: 'बुवाई', duration: 'कटाई तक {n} दिन', varieties: 'किस्में', track: 'यह फसल दर्ज करें',
+    phTip: 'अम्लीय मिट्टी: दलहन और गेहूँ से पहले मृदा स्वास्थ्य कार्ड के अनुसार चूना डालें। निःशुल्क कार्ड प्रखंड कार्यालय या KVK से बनवाएँ।',
+    why: {
+      land3: 'इस ज़मीन के लिए बहुत उपयुक्त', land1: 'इस ज़मीन पर ध्यान से हो सकती है', water3: 'आपके पानी के हिसाब से ठीक', water1: 'ज़्यादा पानी चाहिए — ज़रूरी चरणों पर सिंचाई करें',
+      acid: 'अम्लीय मिट्टी सह लेती है', acidLow: 'अम्लीय मिट्टी में चूना ज़रूरी', goal: 'आपके लक्ष्य से मेल', pulse: 'दलहन: मिट्टी में नाइट्रोजन बढ़ाती है',
+      short: 'कम अवधि — अगली फसल से पहले हो जाती है',
+    },
   },
-  {
-    id: "crop_003",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Hazaribagh",
-    sub_district: "Hazaribagh",
-    season: "Rabi",
-    crop: "Wheat",
-    crop_variety: "Durum",
-    area: 3000,
-    production: 9000,
-    crop_yield: 3.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 8500, area: 2900 }],
-    description: "Wheat is a staple food grain, important for food security.",
-    note: ""
-  },
-  {
-    id: "crop_004",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Dhanbad",
-    sub_district: "Dhanbad",
-    season: "Kharif",
-    crop: "Paddy",
-    crop_variety: "IR64",
-    area: 4000,
-    production: 8000,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 7800, area: 3900 }],
-    description: "Paddy is a major staple food crop in India.",
-    note: ""
-  },
-  {
-    id: "crop_005",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Bokaro",
-    sub_district: "Bokaro",
-    season: "Rabi",
-    crop: "Barley",
-    crop_variety: "Local",
-    area: 1500,
-    production: 2000,
-    crop_yield: 1.33,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 1900, area: 1450 }],
-    description: "Barley is used for food, fodder, and brewing.",
-    note: ""
-  },
-  {
-    id: "crop_006",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Dumka",
-    sub_district: "Dumka",
-    season: "Kharif",
-    crop: "Pulses",
-    crop_variety: "Moong",
-    area: 2000,
-    production: 1500,
-    crop_yield: 0.75,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 1400, area: 1900 }],
-    description: "Moong is a type of pulse, high in protein.",
-    note: ""
-  },
-  {
-    id: "crop_007",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Palamu",
-    sub_district: "Daltonganj",
-    season: "Kharif",
-    crop: "Sorghum",
-    crop_variety: "Local",
-    area: 3000,
-    production: 3600,
-    crop_yield: 1.2,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 3500, area: 2800 }],
-    description: "Sorghum is drought-resistant and a staple for many.",
-    note: ""
-  },
-  {
-    id: "crop_008",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Giridih",
-    sub_district: "Giridih",
-    season: "Rabi",
-    crop: "Potato",
-    crop_variety: "Kufri",
-    area: 1500,
-    production: 2500,
-    crop_yield: 1.67,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 2400, area: 1400 }],
-    description: "Potatoes are a versatile food crop.",
-    note: ""
-  },
-  {
-    id: "crop_009",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Deoghar",
-    sub_district: "Deoghar",
-    season: "Kharif",
-    crop: "Paddy",
-    crop_variety: "Swarna",
-    area: 2200,
-    production: 4400,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 4200, area: 2100 }],
-    description: "Swarna is a popular variety of paddy.",
-    note: ""
-  },
-  {
-    id: "crop_010",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Godda",
-    sub_district: "Godda",
-    season: "Kharif",
-    crop: "Maize",
-    crop_variety: "Local",
-    area: 1800,
-    production: 3600,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 3500, area: 1700 }],
-    description: "Maize is a major crop for food and livestock.",
-    note: ""
-  },
-  {
-    id: "crop_011",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Sahibganj",
-    sub_district: "Sahibganj",
-    season: "Kharif",
-    crop: "Paddy",
-    crop_variety: "Basmati",
-    area: 2500,
-    production: 5000,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 4800, area: 2400 }],
-    description: "Basmati rice is known for its fragrance and flavor.",
-    note: ""
-  },
-  {
-    id: "crop_012",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "West Singhbhum",
-    sub_district: "Chaibasa",
-    season: "Kharif",
-    crop: "Pulses",
-    crop_variety: "Black Gram",
-    area: 1200,
-    production: 800,
-    crop_yield: 0.67,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 750, area: 1100 }],
-    description: "Black Gram is high in protein and fiber.",
-    note: ""
-  },
-  {
-    id: "crop_013",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Chatra",
-    sub_district: "Chatra",
-    season: "Rabi",
-    crop: "Wheat",
-    crop_variety: "Local",
-    area: 2000,
-    production: 4000,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 3800, area: 1900 }],
-    description: "Wheat is essential for bread production.",
-    note: ""
-  },
-  {
-    id: "crop_014",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Latehar",
-    sub_district: "Latehar",
-    season: "Kharif",
-    crop: "Maize",
-    crop_variety: "Local",
-    area: 3500,
-    production: 8750,
-    crop_yield: 2.5,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 8400, area: 3400 }],
-    description: "Maize is a staple food and livestock feed.",
-    note: ""
-  },
-  {
-    id: "crop_015",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Jamtara",
-    sub_district: "Jamtara",
-    season: "Kharif",
-    crop: "Paddy",
-    crop_variety: "Local",
-    area: 1800,
-    production: 3600,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 3500, area: 1700 }],
-    description: "Paddy is essential for food security in India.",
-    note: ""
-  },
-  {
-    id: "crop_016",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Khunti",
-    sub_district: "Khunti",
-    season: "Kharif",
-    crop: "Pulses",
-    crop_variety: "Toor Dal",
-    area: 1500,
-    production: 1000,
-    crop_yield: 0.67,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 950, area: 1400 }],
-    description: "Toor Dal is a significant pulse crop in India.",
-    note: ""
-  },
-  {
-    id: "crop_017",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Gumla",
-    sub_district: "Gumla",
-    season: "Kharif",
-    crop: "Maize",
-    crop_variety: "Local",
-    area: 7577,
-    production: 18852,
-    crop_yield: 2.488,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 18000, area: 7400 }],
-    description: "Maize is a versatile crop used for food and fodder.",
-    note: ""
-  },
-  {
-    id: "crop_018",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Simdega",
-    sub_district: "Simdega",
-    season: "Rabi",
-    crop: "Wheat",
-    crop_variety: "Durum",
-    area: 2200,
-    production: 6600,
-    crop_yield: 3.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 6200, area: 2100 }],
-    description: "Durum wheat is primarily used for pasta.",
-    note: ""
-  },
-  {
-    id: "crop_019",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Lohardaga",
-    sub_district: "Lohardaga",
-    season: "Kharif",
-    crop: "Paddy",
-    crop_variety: "Swarna",
-    area: 3000,
-    production: 6000,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 5800, area: 2900 }],
-    description: "Swarna paddy is popular for its high yield.",
-    note: ""
-  },
-  {
-    id: "crop_020",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Pakur",
-    sub_district: "Pakur",
-    season: "Rabi",
-    crop: "Barley",
-    crop_variety: "Local",
-    area: 1300,
-    production: 2600,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 2400, area: 1200 }],
-    description: "Barley is used for food and animal feed.",
-    note: ""
-  },
-  {
-    id: "crop_021",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Saraikela-Kharsawan",
-    sub_district: "Saraikela",
-    season: "Kharif",
-    crop: "Groundnut",
-    crop_variety: "Local",
-    area: 2500,
-    production: 5000,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 4800, area: 2400 }],
-    description: "Groundnut is rich in oil and protein.",
-    note: ""
-  },
-  {
-    id: "crop_022",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Ramgarh",
-    sub_district: "Ramgarh",
-    season: "Rabi",
-    crop: "Mustard",
-    crop_variety: "Local",
-    area: 1800,
-    production: 3600,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 3400, area: 1700 }],
-    description: "Mustard is an important oilseed crop.",
-    note: ""
-  },
-  {
-    id: "crop_023",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Koderma",
-    sub_district: "Koderma",
-    season: "Kharif",
-    crop: "Paddy",
-    crop_variety: "IR64",
-    area: 2100,
-    production: 4200,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 4000, area: 2000 }],
-    description: "IR64 is a high-yielding paddy variety.",
-    note: ""
-  },
-  {
-    id: "crop_024",
-    fiscal_year: "2019-20",
-    state: "Jharkhand",
-    district: "Garhwa",
-    sub_district: "Garhwa",
-    season: "Kharif",
-    crop: "Paddy",
-    crop_variety: "Basmati",
-    area: 4000,
-    production: 8000,
-    crop_yield: 2.0,
-    unit: "area in Hectare, production in Tonne, crop_yield in Tonne per Hectare",
-    previous_years: [{ year: "2018-19", production: 7500, area: 3800 }],
-    description: "Basmati rice is known for its fragrance and flavor.",
-    note: ""
-  },
-];
-
-
-const states = [
-  { 
-    name: 'Jharkhand', 
-    districts: [
-      'Ranchi', 
-      'East Singhbhum', 
-      'Hazaribagh', 
-      'Dhanbad', 
-      'Bokaro', 
-      'Dumka', 
-      'Palamu', 
-      'Giridih', 
-      'Deoghar', 
-      'Godda', 
-      'Sahibganj', 
-      'West Singhbhum', 
-      'Chatra', 
-      'Latehar', 
-      'Jamtara', 
-      'Khunti', 
-      'Gumla', 
-      'Simdega', 
-      'Lohardaga', 
-      'Pakur', 
-      'Saraikela-Kharsawan', 
-      'Ramgarh', 
-      'Koderma', 
-      'Garhwa'
-    ] 
-  },
-];
-
-
-const soilTypes = ['Loamy', 'Sandy', 'Clay', 'Silt', 'Peaty', 'Saline'];
-
-const cropCategories = [
-  { type: 'Vegetable', crops: ['Tomato', 'Potato', 'Carrot'] },
-  { type: 'Fruits', crops: ['Apple', 'Banana', 'Mango'] },
-  { type: 'Cereal', crops: ['Wheat', 'Rice', 'Corn'] },
-  { type: 'Legume', crops: ['Lentils', 'Chickpeas', 'Beans'] },
-  { type: 'Nut', crops: ['Almond', 'Walnut', 'Peanut'] },
-  { type: 'Oilseed', crops: ['Sunflower', 'Canola', 'Soybean'] },
-  { type: 'Herb', crops: ['Basil', 'Parsley', 'Cilantro'] },
-  { type: 'Root', crops: ['Beetroot', 'Radish', 'Turnip'] },
-  { type: 'Grain', crops: ['Barley', 'Oats', 'Millet'] },
-];
-
-const createEmptyCrop = () => ({
-  category: '',
-  name: '',
-  soilType: '',
-  quantity: '',
-  price: '',
-  previousCrops: '',
-  resources: '',
-  cropImage: '',
-  quality: '',
-  weatherRecord: '',
-});
-
-const DistrictCheckboxSelect = ({ selectedDistricts, handleDistrictChange, selectedState, states }) => {
-  const handleToggle = (district) => {
-    const currentIndex = selectedDistricts.indexOf(district);
-    const newSelectedDistricts = [...selectedDistricts];
-
-    if (currentIndex === -1) {
-      newSelectedDistricts.push(district);
-    } else {
-      newSelectedDistricts.splice(currentIndex, 1);
-    }
-
-    handleDistrictChange(newSelectedDistricts);
-  };
-
-  return (
-    <Grid item xs={12}>
-      <InputLabel>Select Districts</InputLabel>
-      {selectedState && states.find(state => state.name === selectedState).districts.map((district) => (
-        <FormControlLabel
-          key={district}
-          sx={{ width: { xs: '100%', sm: '48%' }, mr: 0 }}
-          control={
-            <Checkbox
-              checked={selectedDistricts.indexOf(district) !== -1}
-              onChange={() => handleToggle(district)}
-            />
-          }
-          label={district}
-        />
-      ))}
-    </Grid>
-  );
 };
 
-const CropRecommendation = () => {
-  const [formOpen, setFormOpen] = useState(false);
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState('');
-  const [selectedState, setSelectedState] = useState('');
-  const [selectedDistricts, setSelectedDistricts] = useState([]);
-  const [crops, setCrops] = useState([createEmptyCrop()]);
-  const [soilMapOpen, setSoilMapOpen] = useState(false);
+// 0 = unsuitable, 1 = possible, 2 = good, 3 = best. Based on Jharkhand land situations
+// (tanr / medium / don), water needs and acid tolerance from the crop calendar notes.
+export const SUITABILITY = {
+  rice: { land: { upland: 1, medium: 3, lowland: 3 }, water: { rainfed: 2, limited: 3, assured: 3 }, acid: 2, goals: { food: 3, cash: 1, soil: 0 } },
+  maize: { land: { upland: 3, medium: 2, lowland: 0 }, water: { rainfed: 2, limited: 3, assured: 3 }, acid: 1, goals: { food: 2, cash: 2, soil: 0 } },
+  madua: { land: { upland: 3, medium: 1, lowland: 0 }, water: { rainfed: 3, limited: 3, assured: 2 }, acid: 3, goals: { food: 2, cash: 1, soil: 1 } },
+  arhar: { land: { upland: 3, medium: 2, lowland: 0 }, water: { rainfed: 3, limited: 3, assured: 2 }, acid: 1, goals: { food: 2, cash: 2, soil: 3 } },
+  urad: { land: { upland: 3, medium: 2, lowland: 0 }, water: { rainfed: 3, limited: 3, assured: 2 }, acid: 1, goals: { food: 1, cash: 1, soil: 3 } },
+  groundnut: { land: { upland: 3, medium: 1, lowland: 0 }, water: { rainfed: 2, limited: 3, assured: 3 }, acid: 1, goals: { food: 1, cash: 3, soil: 2 } },
+  wheat: { land: { upland: 1, medium: 3, lowland: 2 }, water: { rainfed: 0, limited: 1, assured: 3 }, acid: 1, goals: { food: 3, cash: 1, soil: 0 } },
+  chana: { land: { upland: 1, medium: 3, lowland: 2 }, water: { rainfed: 2, limited: 3, assured: 2 }, acid: 1, goals: { food: 2, cash: 2, soil: 3 } },
+  mustard: { land: { upland: 2, medium: 3, lowland: 2 }, water: { rainfed: 2, limited: 3, assured: 3 }, acid: 2, goals: { food: 1, cash: 2, soil: 0 } },
+  potato: { land: { upland: 2, medium: 3, lowland: 1 }, water: { rainfed: 0, limited: 1, assured: 3 }, acid: 3, goals: { food: 2, cash: 3, soil: 0 } },
+  tomato: { land: { upland: 2, medium: 3, lowland: 1 }, water: { rainfed: 0, limited: 2, assured: 3 }, acid: 1, goals: { food: 1, cash: 3, soil: 0 } },
+};
 
-  const handleFormSubmit = () => {
-    setSnackbarMessage('Form submitted successfully!');
-    setSnackbarOpen(true);
-    setFormOpen(false);
-  };
+export function recommend(crops, { season, land, water, ph, goal }) {
+  return crops
+    .filter((c) => c.season === season && SUITABILITY[c.key])
+    .map((c) => {
+      const s = SUITABILITY[c.key];
+      const l = s.land[land];
+      const w = s.water[water];
+      if (!l || !w) return null;
+      const acid = ph === 'acidic' ? s.acid : ph === 'slight' ? Math.min(3, s.acid + 1) : 2;
+      const g = s.goals[goal];
+      const score = l * 2 + w * 2 + acid + g * 1.5;
+      const why = [];
+      why.push({ ok: l >= 2, key: l >= 2 ? 'land3' : 'land1' });
+      why.push({ ok: w >= 2, key: w >= 2 ? 'water3' : 'water1' });
+      if (ph === 'acidic') why.push({ ok: s.acid >= 2, key: s.acid >= 2 ? 'acid' : 'acidLow' });
+      if (g >= 2) why.push({ ok: true, key: 'goal' });
+      if (c.group === 'pulse') why.push({ ok: true, key: 'pulse' });
+      if (c.stages[c.stages.length - 1].end <= 90) why.push({ ok: true, key: 'short' });
+      return { crop: c, score, pct: Math.round((score / 19.5) * 100), why };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score);
+}
 
-  const handleStateChange = (event) => {
-    setSelectedState(event.target.value);
-    setSelectedDistricts([]);
-  };
+// June-September: Kharif sowing; October-February: Rabi.
+const currentSeason = () => ([5, 6, 7, 8].includes(new Date().getMonth()) ? 'kharif' : 'rabi');
 
-  const handleDistrictChange = (value) => {
-    setSelectedDistricts(value);
-  };
+function Choice({ label, value, onChange, options }) {
+  return (
+    <Box>
+      <Typography variant="subtitle2" sx={{ mb: 0.75, fontWeight: 700 }}>{label}</Typography>
+      <ToggleButtonGroup exclusive size="small" value={value} onChange={(e, v) => v && onChange(v)}
+        sx={{ flexWrap: 'wrap', gap: 0.75,
+          '& .MuiToggleButton-root': {
+            border: '1px solid', borderColor: 'divider', borderRadius: '20px !important', ml: '0 !important', px: 1.75, textTransform: 'none', color: 'text.primary',
+            '&.Mui-selected, &.Mui-selected:hover': { bgcolor: 'primary.main', color: 'primary.contrastText', borderColor: 'primary.main' },
+          } }}>
+        {Object.entries(options).map(([k, l]) => <ToggleButton key={k} value={k}>{l}</ToggleButton>)}
+      </ToggleButtonGroup>
+    </Box>
+  );
+}
 
-  const handleCropChange = (index, field, value) => {
-    const updatedCrops = [...crops];
-    updatedCrops[index][field] = value;
-    setCrops(updatedCrops);
-  };
-
-  const handleAddCrop = () => {
-    setCrops([...crops, createEmptyCrop()]);
-  };
+const CropRecommendation = ({ onTrack }) => {
+  const { t, lang } = useCopy(COPY);
+  const [crops, setCrops] = useState([]);
+  const [error, setError] = useState('');
+  const [q, setQ] = useState({ season: currentSeason(), land: 'upland', water: 'rainfed', ph: 'unknown', goal: 'food' });
+  useEffect(() => { cropsApi.calendar().then((c) => setCrops(c.crops)).catch((e) => setError(e.message)); }, []);
+  const results = useMemo(() => recommend(crops, q).slice(0, 5), [crops, q]);
+  const set = (k) => (v) => setQ({ ...q, [k]: v });
 
   return (
-    <Container>
-      <Typography variant="h4" gutterBottom sx={{ fontSize: { xs: '1.6rem', sm: '2.125rem' } }}>
-        Crop Recommendation
-      </Typography>
-
-      <Grid container spacing={{ xs: 1.5, sm: 2 }} marginBottom={2}>
-        <Grid item xs={12} sm="auto">
-          <Button variant="contained" fullWidth onClick={() => setFormOpen(true)}>
-            Open Crop Recommendation Form
-          </Button>
+    <Box sx={{ bgcolor: '#fff', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
+      <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>{t('intro')}</Typography>
+      <Grid container spacing={2.5}>
+        <Grid item xs={12} md={5}>
+          <Stack spacing={2.25}>
+            <Choice label={t('season')} value={q.season} onChange={set('season')} options={{ kharif: t('kharif'), rabi: t('rabi') }} />
+            <Choice label={t('land')} value={q.land} onChange={set('land')} options={t('lands')} />
+            <Choice label={t('water')} value={q.water} onChange={set('water')} options={t('waters')} />
+            <Choice label={t('ph')} value={q.ph} onChange={set('ph')} options={t('phs')} />
+            <Choice label={t('goal')} value={q.goal} onChange={set('goal')} options={t('goals')} />
+            {q.ph !== 'neutral' && <Alert severity="info" sx={{ py: 0 }}>{t('phTip')}</Alert>}
+          </Stack>
         </Grid>
-        <Grid item xs={12} sm="auto">
-          <Button variant="outlined" color="info" fullWidth onClick={() => setSoilMapOpen(true)}>
-            Show Soil Types
-          </Button>
+        <Grid item xs={12} md={7}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>{t('results')}</Typography>
+          {error && <Alert severity="error">{error}</Alert>}
+          {!crops.length && !error && <LinearProgress />}
+          {crops.length > 0 && !results.length && <Alert severity="warning">{t('none')}</Alert>}
+          <Stack spacing={1.5}>
+            {results.map(({ crop, pct, why }, i) => (
+              <Card key={crop.key} variant="outlined" sx={{ borderRadius: 3, borderColor: i === 0 ? 'primary.main' : 'divider' }}>
+                <CardContent sx={{ pb: '12px !important' }}>
+                  <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+                    <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{i + 1}. {pick(crop.name, lang)}</Typography>
+                    <Chip size="small" color={pct >= 70 ? 'success' : pct >= 55 ? 'warning' : 'default'} label={t(`fit.${pct >= 70 ? 'good' : pct >= 55 ? 'ok' : 'risky'}`)} />
+                  </Box>
+                  <Typography variant="body2" sx={{ mt: 0.5 }}><b>{t('sowing')}:</b> {pick(crop.sowing, lang)}</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {t('duration', { n: `${crop.stages[crop.stages.length - 1].start}–${crop.stages[crop.stages.length - 1].end}` })} · {t('varieties')}: {crop.varieties}
+                  </Typography>
+                  <Box display="flex" flexWrap="wrap" gap={0.75} mt={1}>
+                    {why.map((w) => (
+                      <Chip key={w.key} size="small" variant="outlined" color={w.ok ? 'success' : 'warning'}
+                        icon={w.ok ? <CheckIcon /> : <WarningAmberIcon />} label={t(`why.${w.key}`)} />
+                    ))}
+                  </Box>
+                  {onTrack && <Button size="small" sx={{ mt: 1 }} onClick={() => onTrack(crop.key)}>{t('track')}</Button>}
+                </CardContent>
+              </Card>
+            ))}
+          </Stack>
         </Grid>
       </Grid>
-      
-      <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="sm" fullWidth scroll="paper">
-        <DialogTitle>Crop Recommendation Form</DialogTitle>
-        <DialogContent>
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <InputLabel>Select State</InputLabel>
-              <Select value={selectedState} onChange={handleStateChange} fullWidth>
-                <MenuItem value=""><em>None</em></MenuItem>
-                {states.map((state) => (
-                  <MenuItem key={state.name} value={state.name}>{state.name}</MenuItem>
-                ))}
-              </Select>
-            </Grid>
-
-            <DistrictCheckboxSelect
-              selectedDistricts={selectedDistricts}
-              handleDistrictChange={handleDistrictChange}
-              selectedState={selectedState}
-              states={states}
-            />
-
-            {crops.map((crop, index) => (
-              <Grid item xs={12} key={index}>
-                <InputLabel>Crop Category</InputLabel>
-                <Select
-                  value={crop.category}
-                  onChange={(e) => handleCropChange(index, 'category', e.target.value)}
-                  fullWidth
-                >
-                  <MenuItem value=""><em>Select Category</em></MenuItem>
-                  {cropCategories.map((cat) => (
-                    <MenuItem key={cat.type} value={cat.type}>{cat.type}</MenuItem>
-                  ))}
-                </Select>
-
-                <InputLabel>Crop Name</InputLabel>
-                <Select
-                  value={crop.name}
-                  onChange={(e) => handleCropChange(index, 'name', e.target.value)}
-                  fullWidth
-                  disabled={!crop.category}
-                >
-                  <MenuItem value=""><em>Select Crop</em></MenuItem>
-                  {cropCategories.find(cat => cat.type === crop.category)?.crops.map((cropName) => (
-                    <MenuItem key={cropName} value={cropName}>{cropName}</MenuItem>
-                  ))}
-                </Select>
-
-                <FormControl fullWidth margin="normal">
-                  <InputLabel>Soil Type</InputLabel>
-                  <Select
-                    value={crop.soilType}
-                    onChange={(e) => handleCropChange(index, 'soilType', e.target.value)}
-                    fullWidth
-                  >
-                    <MenuItem value=""><em>Select Soil Type</em></MenuItem>
-                    {soilTypes.map((soilType) => (
-                      <MenuItem key={soilType} value={soilType}>{soilType}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-
-                <Tooltip title="Enter quantity in kilograms">
-                  <TextField
-                    label="Quantity (kg)"
-                    fullWidth
-                    type="number"
-                    value={crop.quantity}
-                    onChange={(e) => handleCropChange(index, 'quantity', e.target.value)}
-                    required
-                    margin="normal"
-                  />
-                </Tooltip>
-
-                <Tooltip title="Enter price in INR">
-                  <TextField
-                    label="Price (INR)"
-                    fullWidth
-                    value={crop.price}
-                    onChange={(e) => handleCropChange(index, 'price', e.target.value)}
-                    required
-                    margin="normal"
-                  />
-                </Tooltip>
-
-                <Tooltip title="List previous crops grown">
-                  <TextField
-                    label="Previous Crops"
-                    fullWidth
-                    value={crop.previousCrops}
-                    onChange={(e) => handleCropChange(index, 'previousCrops', e.target.value)}
-                    required
-                    margin="normal"
-                  />
-                </Tooltip>
-
-                <Tooltip title="List available resources (e.g., water, fertilizers)">
-                  <TextField
-                    label="Available Resources"
-                    fullWidth
-                    value={crop.resources}
-                    onChange={(e) => handleCropChange(index, 'resources', e.target.value)}
-                    required
-                    margin="normal"
-                  />
-                </Tooltip>
-
-                <Grid container spacing={1} marginTop={2}>
-                  <Grid item xs={12}>
-                    <Button
-                      variant="contained"
-                      component="label"
-                      startIcon={<LocalFloristIcon />}
-                      fullWidth
-                    >
-                      Upload Crop Image
-                      <input type="file" hidden />
-                    </Button>
-                  </Grid>
-                </Grid>
-
-                <Tooltip title="Enter the quality of the crop">
-                  <TextField
-                    label="Quality"
-                    fullWidth
-                    value={crop.quality}
-                    onChange={(e) => handleCropChange(index, 'quality', e.target.value)}
-                    margin="normal"
-                  />
-                </Tooltip>
-
-                <Tooltip title="Weather records (e.g., rainfall, temperature)">
-                  <TextField
-                    label="Weather Record"
-                    fullWidth
-                    value={crop.weatherRecord}
-                    onChange={(e) => handleCropChange(index, 'weatherRecord', e.target.value)}
-                    margin="normal"
-                  />
-                </Tooltip>
-              </Grid>
-            ))}
-
-            <Grid item xs={12}>
-              <Grid container spacing={1.5} justifyContent="space-between" marginTop={2}>
-                <Grid item xs={12} sm="auto">
-                  <Button variant="contained" fullWidth startIcon={<UploadFileIcon />}>
-                    Upload Media
-                  </Button>
-                </Grid>
-                <Grid item xs={12} sm="auto">
-                  <Button variant="contained" fullWidth startIcon={<QrCodeIcon />}>
-                    Scan Code
-                  </Button>
-                </Grid>
-                <Grid item xs={12} sm="auto">
-                  <Button
-                    color="warning"
-                    variant="outlined"
-                    fullWidth
-                    onClick={handleAddCrop}
-                  >
-                    Add Another Crop
-                  </Button>
-                </Grid>
-              </Grid>
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button color="warning" variant='outlined' onClick={() => setFormOpen(false)}>Cancel</Button>
-          <Button color="success" variant="contained" onClick={handleFormSubmit}>Submit</Button>
-        </DialogActions>
-      </Dialog>
-
-      <SoilPopup isOpen={soilMapOpen} onClose={() => setSoilMapOpen(false)} />
-
-      <Snackbar open={snackbarOpen} autoHideDuration={6000} onClose={() => setSnackbarOpen(false)}>
-        <Alert onClose={() => setSnackbarOpen(false)} severity="info">
-          {snackbarMessage}
-        </Alert>
-      </Snackbar>
-
-      {selectedState && selectedDistricts.length > 0 && (
-        <div>
-          <Typography variant="h5" gutterBottom>
-            Crop Data Analysis
-          </Typography>
-          <CropDataCharts data={cropData} selectedState={selectedState} selectedDistricts={selectedDistricts} />
-        </div>
-      )}
-      <JharkhandInfo />
-    </Container>
+    </Box>
   );
 };
 
-export default CropRecommendation;  
+export default CropRecommendation;

@@ -16,17 +16,50 @@ import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined
 import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { authApi, inventoryApi, reportsApi, assistantApi } from '../services/api';
-import { CROP_OPTIONS, initials, memberSince } from './userDisplay';
+import { CROP_OPTIONS, initials } from './userDisplay';
+import { RULES } from '../utils/validators';
+import { useCopy } from '../i18n';
+import { ID_COPY, FarmerIdHelp } from './Registration';
 
-// Same rules the API enforces (app/schemas.py ProfileUpdate), so mistakes show
-// next to the field instead of as a server error after Save.
-const RULES = {
-  username: [/^[\w .'-]{3,40}$/, '3–40 letters, numbers, spaces, dots, apostrophes or hyphens.'],
-  phoneNumber: [/^(\+91[- ]?)?[6-9]\d{9}$/, 'A 10-digit Indian mobile number, optionally starting +91.'],
-  farmId: [/^[A-Z]{0,4}\d{6,12}$/, 'Up to 4 capital letters then 6–12 digits, e.g. JH12345678.'],
+const COPY = {
+  en: {
+    ...ID_COPY.en,
+    farmer: 'Farmer', gardener: 'Home gardener', admin: 'Admin', since: 'Member since {d}', saving: 'Saving…', saveChanges: 'Save changes',
+    settings: 'Settings', editProfile: 'Edit profile', complete: 'Profile {n}% complete', finish: 'To finish it, {list}.', doIt: 'Do it now', and: ' and ',
+    todoFarmId: 'add your Farmer ID', todoCrops: 'pick the crops you grow so advice can focus on them',
+    activity: 'Your activity', inventory: 'Inventory', stock: 'Stock worth about {v}', noStock: 'Nothing in stock yet', failed: 'Could not load',
+    reports: 'Issue reports', awaiting: '{n} awaiting an officer', noReports: 'No crop issues reported',
+    questions: 'Kisaan AI questions', kept: 'Kept for 90 days', askAbout: 'Ask about crops, pests or schemes',
+    personal: 'Personal details', name: 'Name', nameHelp: 'Shown on your forum posts.', phone: 'Mobile number', phoneHelp: 'Agriculture officers call this number about your reports.',
+    email: 'Email', emailFixed: "Your sign-in email can't be changed.", emailLabel: 'Email (used to sign in)',
+    farm: 'Farm details', crops: 'Crops you grow', cropsHelp: 'Pick from the list or type your own and press Enter (up to 30).', noCrops: 'None chosen yet',
+    notAdded: 'Not added yet', notProvided: 'Not provided', identity: 'Identity documents', aadhaar: 'Aadhaar number', pan: 'PAN card',
+    idNote: "These are stored encrypted and only ever shown masked, even to you. They are set at registration and can't be changed in the app.",
+    saved: 'Profile saved',
+  },
+  hi: {
+    ...ID_COPY.hi,
+    farmer: 'किसान', gardener: 'घर का बागवान', admin: 'एडमिन', since: '{d} से सदस्य', saving: 'सहेजा जा रहा है…', saveChanges: 'बदलाव सहेजें',
+    settings: 'सेटिंग्स', editProfile: 'प्रोफ़ाइल बदलें', complete: 'प्रोफ़ाइल {n}% पूरी', finish: 'पूरा करने के लिए {list}।', doIt: 'अभी करें', and: ' और ',
+    todoFarmId: 'अपना किसान आईडी जोड़ें', todoCrops: 'अपनी फसलें चुनें ताकि सलाह उन्हीं पर हो',
+    activity: 'आपकी गतिविधि', inventory: 'भंडार', stock: 'लगभग {v} का भंडार', noStock: 'भंडार में अभी कुछ नहीं', failed: 'लोड नहीं हो सका',
+    reports: 'समस्या रिपोर्ट', awaiting: '{n} अधिकारी के इंतज़ार में', noReports: 'कोई फसल समस्या दर्ज नहीं',
+    questions: 'किसान AI से सवाल', kept: '90 दिन तक रखे जाते हैं', askAbout: 'फसल, कीट या योजनाओं के बारे में पूछें',
+    personal: 'निजी जानकारी', name: 'नाम', nameHelp: 'चौपाल की पोस्ट पर दिखता है।', phone: 'मोबाइल नंबर', phoneHelp: 'कृषि अधिकारी आपकी रिपोर्ट के बारे में इसी नंबर पर फ़ोन करेंगे।',
+    email: 'ईमेल', emailFixed: 'लॉग इन वाला ईमेल बदला नहीं जा सकता।', emailLabel: 'ईमेल (लॉग इन के लिए)',
+    farm: 'खेत की जानकारी', crops: 'आपकी फसलें', cropsHelp: 'सूची से चुनें या लिखकर Enter दबाएँ (30 तक)।', noCrops: 'अभी कोई नहीं चुनी',
+    notAdded: 'अभी नहीं जोड़ा', notProvided: 'नहीं दिया', identity: 'पहचान दस्तावेज़', aadhaar: 'आधार नंबर', pan: 'PAN कार्ड',
+    idNote: 'ये एन्क्रिप्ट करके रखे जाते हैं और आपको भी हमेशा छिपे हुए दिखते हैं। ये पंजीकरण के समय भरे जाते हैं और ऐप में बदले नहीं जा सकते।',
+    saved: 'प्रोफ़ाइल सहेजी गई',
+  },
 };
 
-const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+const locale = (lang) => (lang === 'hi' ? 'hi-IN' : 'en-IN');
+const rupees = (n, lang) => `₹${Math.round(n).toLocaleString(locale(lang))}`;
+const sinceDate = (createdAt, lang) => {
+  const d = createdAt ? new Date(createdAt) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString(locale(lang), { month: 'long', year: 'numeric' }) : null;
+};
 
 function SectionCard({ title, icon, children, action }) {
   return (
@@ -45,7 +78,7 @@ function SectionCard({ title, icon, children, action }) {
   );
 }
 
-function Field({ icon, label, value, empty = 'Not added yet' }) {
+function Field({ icon, label, value, empty }) {
   return (
     <Box display="flex" gap={1.5} alignItems="flex-start" py={1}>
       <Box sx={{ color: 'text.secondary', mt: 0.3, display: 'flex' }}>{icon}</Box>
@@ -97,6 +130,8 @@ function useActivity() {
 
 const Profile = ({ userDetails }) => {
   const navigate = useNavigate();
+  const { t, lang } = useCopy(COPY);
+  const [help, setHelp] = useState(false);
   const user = userDetails || {};
   const activity = useActivity();
   const [editing, setEditing] = useState(false);
@@ -119,7 +154,7 @@ const Profile = ({ userDetails }) => {
   };
 
   const set = (key) => (e) => {
-    const value = key === 'farmId' ? e.target.value.toUpperCase().trim() : e.target.value;
+    const value = key === 'farmId' ? e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16) : e.target.value;
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((er) => ({ ...er, [key]: undefined }));
   };
@@ -127,10 +162,9 @@ const Profile = ({ userDetails }) => {
   const save = async (e) => {
     e.preventDefault();
     const found = {};
-    Object.entries(RULES).forEach(([key, [re, msg]]) => {
-      const v = (form[key] || '').trim();
-      if (key === 'farmId' && !v) return; // optional
-      if (!re.test(v)) found[key] = msg;
+    ['username', 'phoneNumber', 'farmId'].forEach((key) => {
+      const err = RULES[key]((form[key] || '').trim());
+      if (err) found[key] = t(`errors.${err}`);
     });
     if (Object.keys(found).length) { setErrors(found); return; }
 
@@ -157,16 +191,17 @@ const Profile = ({ userDetails }) => {
 
   // What's still missing from a useful profile, worded as next steps.
   const todo = useMemo(() => [
-    !user.farmId && 'add your registered farm ID',
-    !(user.preferredCrops || []).length && 'pick the crops you grow so advice can focus on them',
-  ].filter(Boolean), [user.farmId, user.preferredCrops]);
+    !user.farmId && t('todoFarmId'),
+    !(user.preferredCrops || []).length && t('todoCrops'),
+  ].filter(Boolean), [user.farmId, user.preferredCrops, t]);
   // Name, email and mobile are always present (required at sign-up); farm ID and crops are the rest.
   const completeness = Math.round(((5 - todo.length) / 5) * 100);
 
   const { inventory, reports, questions } = activity;
   const stockValue = inventory ? inventory.reduce((s, i) => s + (i.quantity || 0) * (i.price || 0), 0) : 0;
   const openReports = reports ? reports.filter((r) => r.status === 'open' || r.status === 'in_review').length : 0;
-  const since = memberSince(user.createdAt);
+  const since = sinceDate(user.createdAt, lang);
+  const na = t('notAdded');
 
   return (
     <Box component="form" onSubmit={save} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -185,21 +220,21 @@ const Profile = ({ userDetails }) => {
             <Box sx={{ flexGrow: 1, minWidth: 200 }}>
               <Typography variant="h5" sx={{ wordBreak: 'break-word' }}>{user.username}</Typography>
               <Box display="flex" gap={0.75} flexWrap="wrap" mt={0.5} alignItems="center">
-                <Chip size="small" color="primary" label={user.userType || 'Farmer'} />
-                {user.role === 'admin' && <Chip size="small" color="secondary" label="Admin" />}
-                {since && <Typography variant="body2" color="text.secondary">Member since {since}</Typography>}
+                <Chip size="small" color="primary" label={user.userType === 'Home Gardener' ? t('gardener') : t('farmer')} />
+                {user.role === 'admin' && <Chip size="small" color="secondary" label={t('admin')} />}
+                {since && <Typography variant="body2" color="text.secondary">{t('since', { d: since })}</Typography>}
               </Box>
             </Box>
             <Box display="flex" gap={1} flexWrap="wrap">
               {editing ? (
                 <>
-                  <Button key="cancel" onClick={() => setEditing(false)} disabled={saving}>Cancel</Button>
-                  <Button key="save" type="submit" variant="contained" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</Button>
+                  <Button key="cancel" onClick={() => setEditing(false)} disabled={saving}>{t('cancel')}</Button>
+                  <Button key="save" type="submit" variant="contained" disabled={saving}>{saving ? t('saving') : t('saveChanges')}</Button>
                 </>
               ) : (
                 <>
-                  <Button key="settings" variant="outlined" startIcon={<SettingsOutlinedIcon />} onClick={() => navigate('/app/settings')}>Settings</Button>
-                  <Button key="edit" variant="contained" startIcon={<EditOutlinedIcon />} onClick={startEdit}>Edit profile</Button>
+                  <Button key="settings" variant="outlined" startIcon={<SettingsOutlinedIcon />} onClick={() => navigate('/app/settings')}>{t('settings')}</Button>
+                  <Button key="edit" variant="contained" startIcon={<EditOutlinedIcon />} onClick={startEdit}>{t('editProfile')}</Button>
                 </>
               )}
             </Box>
@@ -208,12 +243,12 @@ const Profile = ({ userDetails }) => {
           {!editing && todo.length > 0 && (
             <Box mt={3}>
               <Box display="flex" justifyContent="space-between" mb={0.5}>
-                <Typography variant="body2" fontWeight={600}>Profile {completeness}% complete</Typography>
+                <Typography variant="body2" fontWeight={600}>{t('complete', { n: completeness })}</Typography>
               </Box>
               <LinearProgress variant="determinate" value={completeness} sx={{ height: 8, borderRadius: 4, mb: 1 }} />
               <Typography variant="body2" color="text.secondary">
-                To finish it, {todo.join(' and ')}.{' '}
-                <Button key="doit" size="small" onClick={startEdit} sx={{ minHeight: 0, p: 0, px: 1 }}>Do it now</Button>
+                {t('finish', { list: todo.join(t('and')) })}{' '}
+                <Button key="doit" size="small" onClick={startEdit} sx={{ minHeight: 0, p: 0, px: 1 }}>{t('doIt')}</Button>
               </Typography>
             </Box>
           )}
@@ -223,29 +258,29 @@ const Profile = ({ userDetails }) => {
 
       {/* Activity */}
       <Box>
-        <Typography variant="h6" mb={1.5}>Your activity</Typography>
+        <Typography variant="h6" mb={1.5}>{t('activity')}</Typography>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={4}>
             <StatCard
-              icon={<Inventory2OutlinedIcon />} label="Inventory" loading={activity.loading}
+              icon={<Inventory2OutlinedIcon />} label={t('inventory')} loading={activity.loading}
               value={inventory ? inventory.length : '—'}
-              detail={inventory ? (inventory.length ? `Stock worth about ${rupees(stockValue)}` : 'No produce listed yet') : 'Could not load'}
+              detail={inventory ? (inventory.length ? t('stock', { v: rupees(stockValue, lang) }) : t('noStock')) : t('failed')}
               onClick={() => navigate('/app/inventory')}
             />
           </Grid>
           <Grid item xs={12} sm={4}>
             <StatCard
-              icon={<ReportProblemOutlinedIcon />} label="Issue reports" loading={activity.loading}
+              icon={<ReportProblemOutlinedIcon />} label={t('reports')} loading={activity.loading}
               value={reports ? reports.length : '—'}
-              detail={reports ? (reports.length ? `${openReports} awaiting an officer` : 'No crop issues reported') : 'Could not load'}
+              detail={reports ? (reports.length ? t('awaiting', { n: openReports }) : t('noReports')) : t('failed')}
               onClick={() => navigate('/app/issues')}
             />
           </Grid>
           <Grid item xs={12} sm={4}>
             <StatCard
-              icon={<SmartToyOutlinedIcon />} label="Kisaan AI questions" loading={activity.loading}
+              icon={<SmartToyOutlinedIcon />} label={t('questions')} loading={activity.loading}
               value={questions ? (questions.length >= 20 ? '20+' : questions.length) : '—'}
-              detail={questions ? (questions.length ? 'Kept for 90 days' : 'Ask about crops, pests or schemes') : 'Could not load'}
+              detail={questions ? (questions.length ? t('kept') : t('askAbout')) : t('failed')}
               onClick={() => navigate('/app/assistant')}
             />
           </Grid>
@@ -255,22 +290,22 @@ const Profile = ({ userDetails }) => {
       <Grid container spacing={3}>
         {/* Personal */}
         <Grid item xs={12} md={6}>
-          <SectionCard title="Personal details" icon={<BadgeOutlinedIcon />}>
+          <SectionCard title={t('personal')} icon={<BadgeOutlinedIcon />}>
             {editing ? (
               <Box display="flex" flexDirection="column" gap={2}>
-                <TextField label="Name" value={form.username} onChange={set('username')} required fullWidth
-                  error={!!errors.username} helperText={errors.username || 'Shown on your forum posts.'} inputProps={{ maxLength: 40 }} />
-                <TextField label="Mobile number" value={form.phoneNumber} onChange={set('phoneNumber')} required fullWidth
-                  type="tel" error={!!errors.phoneNumber} helperText={errors.phoneNumber || 'Agriculture officers call this number about your reports.'} />
-                <TextField label="Email" value={user.email || ''} disabled fullWidth helperText="Your sign-in email can't be changed." />
+                <TextField label={t('name')} value={form.username} onChange={set('username')} required fullWidth
+                  error={!!errors.username} helperText={errors.username || t('nameHelp')} inputProps={{ maxLength: 40 }} />
+                <TextField label={t('phone')} value={form.phoneNumber} onChange={set('phoneNumber')} required fullWidth
+                  type="tel" error={!!errors.phoneNumber} helperText={errors.phoneNumber || t('phoneHelp')} />
+                <TextField label={t('email')} value={user.email || ''} disabled fullWidth helperText={t('emailFixed')} />
               </Box>
             ) : (
               <>
-                <Field icon={<BadgeOutlinedIcon fontSize="small" />} label="Name" value={user.username} />
+                <Field icon={<BadgeOutlinedIcon fontSize="small" />} label={t('name')} value={user.username} empty={na} />
                 <Divider />
-                <Field icon={<EmailOutlinedIcon fontSize="small" />} label="Email (used to sign in)" value={user.email} />
+                <Field icon={<EmailOutlinedIcon fontSize="small" />} label={t('emailLabel')} value={user.email} empty={na} />
                 <Divider />
-                <Field icon={<PhoneOutlinedIcon fontSize="small" />} label="Mobile number" value={user.phoneNumber} />
+                <Field icon={<PhoneOutlinedIcon fontSize="small" />} label={t('phone')} value={user.phoneNumber} empty={na} />
               </>
             )}
           </SectionCard>
@@ -278,33 +313,34 @@ const Profile = ({ userDetails }) => {
 
         {/* Farm */}
         <Grid item xs={12} md={6}>
-          <SectionCard title="Farm details" icon={<AgricultureOutlinedIcon />}>
+          <SectionCard title={t('farm')} icon={<AgricultureOutlinedIcon />}>
             {editing ? (
               <Box display="flex" flexDirection="column" gap={2}>
-                <TextField label="Registered farm ID" value={form.farmId} onChange={set('farmId')} fullWidth
-                  error={!!errors.farmId} helperText={errors.farmId || 'From your land record or farmer registry, e.g. JH12345678.'} />
+                <TextField label={t('farmId')} value={form.farmId} onChange={set('farmId')} fullWidth inputProps={{ inputMode: 'numeric' }}
+                  error={!!errors.farmId} helperText={errors.farmId || t('farmIdHelp')} />
+                <Button size="small" sx={{ alignSelf: 'flex-start', mt: -1 }} onClick={() => setHelp(true)}>{t('farmIdHow')}</Button>
                 <Autocomplete
                   multiple freeSolo options={CROP_OPTIONS} value={form.preferredCrops}
                   onChange={(e, v) => setForm((f) => ({ ...f, preferredCrops: v.map((c) => c.trim()).filter(Boolean).slice(0, 30) }))}
                   renderInput={(params) => (
-                    <TextField {...params} label="Crops you grow" helperText="Pick from the list or type your own and press Enter (up to 30)." />
+                    <TextField {...params} label={t('crops')} helperText={t('cropsHelp')} />
                   )}
                 />
               </Box>
             ) : (
               <>
-                <Field icon={<AgricultureOutlinedIcon fontSize="small" />} label="Registered farm ID" value={user.farmId} />
+                <Field icon={<AgricultureOutlinedIcon fontSize="small" />} label={t('farmId')} value={user.farmId} empty={na} />
                 <Divider />
                 <Box display="flex" gap={1.5} py={1}>
                   <Box sx={{ color: 'text.secondary', mt: 0.3, display: 'flex' }}><SpaOutlinedIcon fontSize="small" /></Box>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">Crops you grow</Typography>
+                    <Typography variant="caption" color="text.secondary">{t('crops')}</Typography>
                     {(user.preferredCrops || []).length ? (
                       <Box display="flex" gap={0.75} flexWrap="wrap" mt={0.5}>
                         {user.preferredCrops.map((c) => <Chip key={c} label={c} size="small" variant="outlined" color="primary" />)}
                       </Box>
                     ) : (
-                      <Typography color="text.disabled">None chosen yet</Typography>
+                      <Typography color="text.disabled">{t('noCrops')}</Typography>
                     )}
                   </Box>
                 </Box>
@@ -315,25 +351,25 @@ const Profile = ({ userDetails }) => {
 
         {/* Identity */}
         <Grid item xs={12}>
-          <SectionCard title="Identity documents" icon={<LockOutlinedIcon />}>
+          <SectionCard title={t('identity')} icon={<LockOutlinedIcon />}>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
-                <Field icon={<LockOutlinedIcon fontSize="small" />} label="Aadhaar number" value={user.aadharId} empty="Not provided" />
+                <Field icon={<LockOutlinedIcon fontSize="small" />} label={t('aadhaar')} value={user.aadharId} empty={t('notProvided')} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Field icon={<LockOutlinedIcon fontSize="small" />} label="PAN card" value={user.panCardNumber} empty="Not provided" />
+                <Field icon={<LockOutlinedIcon fontSize="small" />} label={t('pan')} value={user.panCardNumber} empty={t('notProvided')} />
               </Grid>
             </Grid>
             <Alert severity="info" icon={<LockOutlinedIcon fontSize="inherit" />} sx={{ mt: 1 }}>
-              These are stored encrypted and only ever shown masked, even to you. They are set at registration and
-              can't be changed in the app.
+              {t('idNote')}
             </Alert>
           </SectionCard>
         </Grid>
       </Grid>
 
       <Snackbar open={saved} autoHideDuration={3000} onClose={() => setSaved(false)}
-        message="Profile saved" anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} sx={{ mb: 8 }} />
+        message={t('saved')} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} sx={{ mb: 8 }} />
+      <FarmerIdHelp open={help} onClose={() => setHelp(false)} t={t} />
     </Box>
   );
 };

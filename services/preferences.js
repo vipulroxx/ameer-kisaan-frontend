@@ -1,4 +1,5 @@
-// Device-local app preferences (start screen, Kisaan AI language).
+// Device-local app preferences (start screen, district for weather and Kisaan AI).
+// The app language has its own key; see i18n/index.js.
 //
 // These are display choices only, never credentials or personal data, so
 // localStorage is fine here (the session token stays in memory; see api.js).
@@ -7,7 +8,7 @@ const KEY = 'ak-preferences';
 
 export const DEFAULT_PREFERENCES = {
   startTab: 'weather',
-  assistantLanguage: 'en',
+  district: '',
 };
 
 export function getPreferences() {

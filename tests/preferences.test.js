@@ -8,8 +8,8 @@ it('returns defaults when nothing is saved', () => {
 
 it('saves and merges changes', () => {
   savePreferences({ startTab: 'forum' });
-  savePreferences({ assistantLanguage: 'hi' });
-  expect(getPreferences()).toEqual({ startTab: 'forum', assistantLanguage: 'hi' });
+  savePreferences({ district: 'Gumla' });
+  expect(getPreferences()).toEqual({ startTab: 'forum', district: 'Gumla' });
 });
 
 it('survives corrupt or non-object storage', () => {
