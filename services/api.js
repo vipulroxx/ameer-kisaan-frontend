@@ -131,6 +131,9 @@ export const authApi = {
     setSession(accessToken, user);
     return user;
   },
+  async deleteAccount(password) {
+    await request('/users/me/delete', { method: 'POST', json: { password } });
+  },
   async changePassword(currentPassword, newPassword) {
     const data = await request('/users/me/password', { method: 'POST', json: { currentPassword, newPassword } });
     setSession(data.accessToken, data.user);

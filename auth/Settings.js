@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Box, Card, CardContent, Typography, Grid, Button, TextField, Alert, Divider, IconButton, InputAdornment,
   MenuItem, ToggleButton, ToggleButtonGroup, Snackbar, List, ListItemButton, ListItemIcon, ListItemText,
+  Dialog, DialogTitle, DialogContent, DialogActions,
 } from '@mui/material';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
@@ -14,6 +15,7 @@ import DevicesOutlinedIcon from '@mui/icons-material/DevicesOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { authApi } from '../services/api';
 import { getPreferences, savePreferences, resetPreferences } from '../services/preferences';
 import { passwordChecks as baseChecks } from '../utils/validators';
@@ -44,15 +46,20 @@ const COPY = {
     privacy: {
       title: 'Privacy & your data', subtitle: 'What Ameer Kisaan keeps and who can see it.',
       items: [
-        ['Aadhaar and PAN', 'Encrypted when stored and only ever shown masked.'],
+        ['Aadhaar and PAN', 'Not collected. The app never asks for these numbers.'],
         ['Issue reports and crop progress', 'Your report, stage photos, name and mobile number are seen by agriculture officers so they can call you back.'],
         ['Kisaan AI questions', 'Kept for 90 days so you can see past answers, with phone numbers, emails, Aadhaar and PAN numbers removed first. Web searches send only the question text, never your name.'],
         ['Forum posts', 'Visible to every signed-in member under your name.'],
         ['Inventory and crop tracker', 'Private to your account until you send a crop report.'],
       ],
     },
+    account: {
+      title: 'Delete my account', body: 'Permanently removes your account, inventory, crop tracker records, issue reports, Kisaan AI history and the photos attached to them. Forum posts stay and show as "Former member". This cannot be undone.',
+      button: 'Delete my account', dialogTitle: 'Delete your account?', dialogBody: 'Enter your password to confirm. This cannot be undone.',
+      password: 'Password', confirm: 'Delete permanently', cancel: 'Cancel', wrong: 'Password is incorrect.', failed: 'Could not delete the account. Please try again.',
+    },
     about: {
-      title: 'About Ameer Kisaan', ask: 'Ask Kisaan AI', home: 'Visit the home page',
+      title: 'About Ameer Kisaan', ask: 'Ask Kisaan AI', home: 'Visit the home page', notGov: 'Ameer Kisaan is an independent app. It is not run by the Government of Jharkhand or any government department. Scheme details change: confirm them on the official portal or at your block agriculture office.',
       body: "Free tools for farmers in Jharkhand: weather and crop advice, a crop tracker, issue reporting to agriculture officers, government schemes, inventory and a community forum. Kisaan AI answers from the app's guides and trusted web sources and shows where each answer came from; always confirm chemical use with your local agriculture officer.",
     },
   },
@@ -80,15 +87,20 @@ const COPY = {
     privacy: {
       title: 'निजता और आपका डेटा', subtitle: 'अमीर किसान क्या रखता है और कौन देख सकता है।',
       items: [
-        ['आधार और PAN', 'एन्क्रिप्ट करके रखा जाता है और हमेशा छिपा हुआ दिखता है।'],
+        ['आधार और PAN', 'इन्हें नहीं लिया जाता। ऐप कभी ये नंबर नहीं माँगता।'],
         ['समस्या रिपोर्ट और फसल प्रगति', 'आपकी रिपोर्ट, चरणों की फ़ोटो, नाम और मोबाइल नंबर कृषि अधिकारी देखते हैं ताकि वे आपको फ़ोन कर सकें।'],
         ['किसान AI के सवाल', '90 दिन तक रखे जाते हैं ताकि पुराने जवाब देख सकें; फ़ोन, ईमेल, आधार और PAN नंबर पहले हटा दिए जाते हैं। वेब खोज में सिर्फ़ सवाल जाता है, आपका नाम कभी नहीं।'],
         ['चौपाल की पोस्ट', 'सभी लॉग इन सदस्यों को आपके नाम के साथ दिखती हैं।'],
         ['भंडार और फसल ट्रैकर', 'फसल रिपोर्ट भेजने तक सिर्फ़ आपके खाते में निजी।'],
       ],
     },
+    account: {
+      title: 'मेरा खाता हटाएँ', body: 'आपका खाता, भंडार, फसल ट्रैकर का रिकॉर्ड, समस्या रिपोर्ट, किसान AI का इतिहास और इनसे जुड़ी फ़ोटो स्थायी रूप से हट जाएँगी। चौपाल की पोस्ट रहेंगी और "पूर्व सदस्य" दिखेंगी। यह वापस नहीं हो सकता।',
+      button: 'मेरा खाता हटाएँ', dialogTitle: 'क्या आप अपना खाता हटाना चाहते हैं?', dialogBody: 'पुष्टि के लिए पासवर्ड लिखें। यह वापस नहीं हो सकता।',
+      password: 'पासवर्ड', confirm: 'स्थायी रूप से हटाएँ', cancel: 'रद्द करें', wrong: 'पासवर्ड गलत है।', failed: 'खाता नहीं हटाया जा सका। फिर से कोशिश करें।',
+    },
     about: {
-      title: 'अमीर किसान के बारे में', ask: 'किसान AI से पूछें', home: 'होम पेज देखें',
+      title: 'अमीर किसान के बारे में', ask: 'किसान AI से पूछें', home: 'होम पेज देखें', notGov: 'अमीर किसान एक स्वतंत्र ऐप है। इसे झारखंड सरकार या किसी सरकारी विभाग द्वारा नहीं चलाया जाता। योजनाओं की जानकारी बदलती रहती है: आधिकारिक पोर्टल या प्रखंड कृषि कार्यालय से पुष्टि करें।',
       body: 'झारखंड के किसानों के लिए निःशुल्क सुविधाएँ: मौसम और फसल सलाह, फसल ट्रैकर, कृषि अधिकारियों को समस्या रिपोर्ट, सरकारी योजनाएँ, भंडार और किसान चौपाल। किसान AI ऐप की गाइड और भरोसेमंद वेब स्रोतों से जवाब देता है और हर जवाब का स्रोत दिखाता है; रासायनिक दवा के इस्तेमाल की पुष्टि हमेशा स्थानीय कृषि अधिकारी से करें।',
     },
   },
@@ -275,11 +287,50 @@ function PrivacySection({ t }) {
   );
 }
 
+function DeleteAccountSection({ onDeleted, t }) {
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const close = () => { if (!busy) { setOpen(false); setPassword(''); setError(''); } };
+  const confirm = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await authApi.deleteAccount(password);
+      onDeleted();
+    } catch (e) {
+      setError(e?.status === 400 ? t('account.wrong') : t('account.failed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Section id="account" title={t('account.title')} icon={<DeleteOutlineIcon />}>
+      <Typography variant="body2" color="text.secondary" paragraph>{t('account.body')}</Typography>
+      <Button variant="outlined" color="error" startIcon={<DeleteOutlineIcon />} onClick={() => setOpen(true)}>{t('account.button')}</Button>
+      <Dialog open={open} onClose={close} maxWidth="xs" fullWidth>
+        <DialogTitle>{t('account.dialogTitle')}</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mb: 2 }}>{t('account.dialogBody')}</Typography>
+          <TextField type="password" label={t('account.password')} fullWidth autoComplete="current-password" value={password}
+            onChange={(e) => setPassword(e.target.value)} error={!!error} helperText={error || ' '} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={close} disabled={busy}>{t('account.cancel')}</Button>
+          <Button color="error" variant="contained" onClick={confirm} disabled={busy || !password}>{t('account.confirm')}</Button>
+        </DialogActions>
+      </Dialog>
+    </Section>
+  );
+}
+
 function AboutSection({ t }) {
   const navigate = useNavigate();
   return (
     <Section id="about" title={t('about.title')} icon={<InfoOutlinedIcon />}>
       <Typography variant="body2" color="text.secondary" paragraph>{t('about.body')}</Typography>
+      <Alert severity="info" sx={{ mb: 2 }}>{t('about.notGov')}</Alert>
       <Box display="flex" gap={1} flexWrap="wrap">
         <Button variant="outlined" onClick={() => navigate('/app/assistant')}>{t('about.ask')}</Button>
         <Button onClick={() => navigate('/')}>{t('about.home')}</Button>
@@ -314,6 +365,7 @@ const Settings = ({ user, tabs = [], onLogout }) => {
           <PreferencesSection tabs={tabs} t={t} lang={lang} setLang={setLang} />
           <SessionsSection onLogout={onLogout} t={t} />
           <PrivacySection t={t} />
+          <DeleteAccountSection onDeleted={onLogout} t={t} />
           <AboutSection t={t} />
         </Grid>
       </Grid>

@@ -34,7 +34,7 @@ const COPY = {
     allDistricts: 'Any district',
     working: ['Searching the farm guides…', 'Checking the web and weather…', 'Writing the answer…'],
     steps: { guides: 'Guides', web: 'Web', weather: 'Weather' },
-    disclaimer: 'Kisaan AI can make mistakes. Check chemical doses on the label and with your agriculture officer.',
+    disclaimer: 'Kisaan AI can make mistakes. Check chemical doses on the label and with your agriculture officer. Your questions are answered by AI providers (Groq and Google).',
     suggestions: [
       ['crop', 'When should I sow wheat in Jharkhand and which varieties are good?'],
       ['pest', 'Brown planthopper in my paddy — what should I do?'],
@@ -60,7 +60,7 @@ const COPY = {
     allDistricts: 'कोई भी ज़िला',
     working: ['खेती गाइड में खोज रहे हैं…', 'वेब और मौसम देख रहे हैं…', 'जवाब लिख रहे हैं…'],
     steps: { guides: 'गाइड', web: 'वेब', weather: 'मौसम' },
-    disclaimer: 'किसान AI से गलती हो सकती है। दवा की मात्रा लेबल और कृषि अधिकारी से ज़रूर जाँचें।',
+    disclaimer: 'किसान AI से गलती हो सकती है। दवा की मात्रा लेबल और कृषि अधिकारी से ज़रूर जाँचें। आपके सवालों का जवाब AI सेवाएँ (Groq और Google) देती हैं।',
     suggestions: [
       ['crop', 'झारखंड में गेहूँ की बुवाई कब करें और कौन सी किस्म अच्छी है?'],
       ['pest', 'धान में भूरा माहू (ब्राउन प्लांटहॉपर) लगा है, क्या करें?'],
