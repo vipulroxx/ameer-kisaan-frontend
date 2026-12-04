@@ -33,8 +33,7 @@ const COPY = {
     personal: 'Personal details', name: 'Name', nameHelp: 'Shown on your forum posts.', phone: 'Mobile number', phoneHelp: 'Agriculture officers call this number about your reports.',
     email: 'Email', emailFixed: "Your sign-in email can't be changed.", emailLabel: 'Email (used to sign in)',
     farm: 'Farm details', crops: 'Crops you grow', cropsHelp: 'Pick from the list or type your own and press Enter (up to 30).', noCrops: 'None chosen yet',
-    notAdded: 'Not added yet', notProvided: 'Not provided', identity: 'Identity documents', aadhaar: 'Aadhaar number', pan: 'PAN card',
-    idNote: "These are stored encrypted and only ever shown masked, even to you. They are set at registration and can't be changed in the app.",
+    notAdded: 'Not added yet', notProvided: 'Not provided',
     saved: 'Profile saved',
   },
   hi: {
@@ -48,8 +47,7 @@ const COPY = {
     personal: 'निजी जानकारी', name: 'नाम', nameHelp: 'चौपाल की पोस्ट पर दिखता है।', phone: 'मोबाइल नंबर', phoneHelp: 'कृषि अधिकारी आपकी रिपोर्ट के बारे में इसी नंबर पर फ़ोन करेंगे।',
     email: 'ईमेल', emailFixed: 'लॉग इन वाला ईमेल बदला नहीं जा सकता।', emailLabel: 'ईमेल (लॉग इन के लिए)',
     farm: 'खेत की जानकारी', crops: 'आपकी फसलें', cropsHelp: 'सूची से चुनें या लिखकर Enter दबाएँ (30 तक)।', noCrops: 'अभी कोई नहीं चुनी',
-    notAdded: 'अभी नहीं जोड़ा', notProvided: 'नहीं दिया', identity: 'पहचान दस्तावेज़', aadhaar: 'आधार नंबर', pan: 'PAN कार्ड',
-    idNote: 'ये एन्क्रिप्ट करके रखे जाते हैं और आपको भी हमेशा छिपे हुए दिखते हैं। ये पंजीकरण के समय भरे जाते हैं और ऐप में बदले नहीं जा सकते।',
+    notAdded: 'अभी नहीं जोड़ा', notProvided: 'नहीं दिया',
     saved: 'प्रोफ़ाइल सहेजी गई',
   },
 };
@@ -349,22 +347,6 @@ const Profile = ({ userDetails }) => {
           </SectionCard>
         </Grid>
 
-        {/* Identity */}
-        <Grid item xs={12}>
-          <SectionCard title={t('identity')} icon={<LockOutlinedIcon />}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
-                <Field icon={<LockOutlinedIcon fontSize="small" />} label={t('aadhaar')} value={user.aadharId} empty={t('notProvided')} />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Field icon={<LockOutlinedIcon fontSize="small" />} label={t('pan')} value={user.panCardNumber} empty={t('notProvided')} />
-              </Grid>
-            </Grid>
-            <Alert severity="info" icon={<LockOutlinedIcon fontSize="inherit" />} sx={{ mt: 1 }}>
-              {t('idNote')}
-            </Alert>
-          </SectionCard>
-        </Grid>
       </Grid>
 
       <Snackbar open={saved} autoHideDuration={3000} onClose={() => setSaved(false)}
