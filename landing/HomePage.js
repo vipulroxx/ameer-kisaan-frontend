@@ -62,6 +62,7 @@ const COPY = {
     ctaText: 'Join today. It is free.',
     haveAccount: 'Already have an account?',
     rights: 'All Rights Reserved.',
+    notGov: 'Ameer Kisaan is an independent app, not a government service. Confirm scheme details on the official portal.',
     spreadTitle: 'Keep it on your phone, share it with your village',
     spreadSub: 'No app store needed. It works in your phone browser and is free.',
     install: 'Add to home screen',
@@ -121,6 +122,7 @@ const COPY = {
     ctaText: 'आज ही जुड़ें। यह मुफ़्त है।',
     haveAccount: 'पहले से खाता है?',
     rights: 'सर्वाधिकार सुरक्षित।',
+    notGov: 'अमीर किसान एक स्वतंत्र ऐप है, कोई सरकारी सेवा नहीं। योजनाओं की जानकारी आधिकारिक पोर्टल पर जाँचें।',
     spreadTitle: 'फ़ोन में रखें, गांव में बांटें',
     spreadSub: 'किसी ऐप स्टोर की ज़रूरत नहीं। यह आपके फ़ोन के ब्राउज़र में चलता है और मुफ़्त है।',
     install: 'होम स्क्रीन पर जोड़ें',
@@ -428,6 +430,7 @@ const HomePage = ({ isAuthenticated }) => {
       </Box>
 
       <Box component="footer" sx={{ bgcolor: 'primary.dark', color: alpha('#fff', 0.75), textAlign: 'center', py: 2.25, px: 2, fontSize: '0.9rem' }}>
+        <Box component="span" sx={{ display: 'block', mb: 0.5 }}>{t.notGov}</Box>
         Ameer Kisaan © {new Date().getFullYear()}. {t.rights}
       </Box>
     </Box>

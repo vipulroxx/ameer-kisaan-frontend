@@ -15,7 +15,7 @@ jest.mock('../services/api', () => ({
 
 const USER = {
   username: 'Ram Mahto', email: 'ram@example.com', phoneNumber: '9876543210', userType: 'Farmer', role: 'user',
-  farmId: null, preferredCrops: [], aadharId: 'XXXX-XXXX-9087', panCardNumber: null, createdAt: '2026-11-01T00:00:00Z',
+  farmId: null, preferredCrops: [], createdAt: '2026-11-01T00:00:00Z',
 };
 
 beforeEach(() => {
@@ -29,10 +29,10 @@ const renderProfile = (user = USER) => render(
   <ThemeProvider theme={theme}><MemoryRouter><Profile userDetails={user} /></MemoryRouter></ThemeProvider>,
 );
 
-it('shows the user, masked IDs and a completeness hint', () => {
+it('shows the user and a completeness hint', () => {
   renderProfile();
   expect(screen.getAllByText('Ram Mahto').length).toBeGreaterThan(0);
-  expect(screen.getByText('XXXX-XXXX-9087')).toBeInTheDocument();
+  expect(screen.queryByText(/XXXX-XXXX/)).not.toBeInTheDocument();
   expect(screen.getByText(/Member since November 2026/)).toBeInTheDocument();
   expect(screen.getByText(/Profile 60% complete/)).toBeInTheDocument();
 });

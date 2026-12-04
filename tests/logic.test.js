@@ -1,6 +1,6 @@
 import { recommend, SUITABILITY } from '../dashboard/CropRecommendation';
 import { farmAdvisories } from '../dashboard/WeatherCard';
-import { RULES, verhoeffOk, formatAadhaar, passwordChecks } from '../utils/validators';
+import { RULES, passwordChecks } from '../utils/validators';
 import { validateItem } from '../ecommerce/InventoryManagement';
 import { makeT, pick, districtName } from '../i18n';
 
@@ -65,17 +65,9 @@ describe('weather advisories', () => {
 });
 
 describe('form validators (same rules as the API)', () => {
-  it('checks Aadhaar format, repeats and the Verhoeff digit', () => {
-    expect(RULES.aadharId('2345-6789-0182')).toBe('');
-    expect(RULES.aadharId('2345-6789-0172')).toBe('aadhaarCheck');
-    expect(RULES.aadharId('1234-5678-9012')).toBe('aadhaarFormat');
-    expect(RULES.aadharId('2222-6789-0182')).toBe('aadhaarRepeat');
-    expect(verhoeffOk('234567890182')).toBe(true);
-    expect(formatAadhaar('2345 6789 0182 99')).toBe('2345-6789-0182');
-  });
-  it('checks PAN, Farmer ID and phone', () => {
-    expect(RULES.panCardNumber('ABCPE1234F')).toBe('');
-    expect(RULES.panCardNumber('ABCXE1234F')).toBe('pan');
+  it('checks Farmer ID and phone', () => {
+    expect(RULES.aadharId).toBeUndefined();
+    expect(RULES.panCardNumber).toBeUndefined();
     expect(RULES.farmId('12345678901')).toBe('');
     expect(RULES.farmId('JH12345678')).toBe('');
     expect(RULES.farmId('12345')).toBe('farmId');

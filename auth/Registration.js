@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Button, TextField, Typography, Grid, MenuItem, Autocomplete, Box, Alert, Link, Dialog, DialogTitle, DialogContent,
-  DialogActions, InputAdornment, IconButton, List, ListItem, ListItemIcon, ListItemText, Collapse,
+  DialogActions, InputAdornment, IconButton, List, ListItem, ListItemIcon, ListItemText,
 } from '@mui/material';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
@@ -9,7 +9,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { CROP_OPTIONS } from './userDisplay';
-import { RULES, formatAadhaar, passwordChecks } from '../utils/validators';
+import { RULES, passwordChecks } from '../utils/validators';
 import { useCopy, LANGUAGES } from '../i18n';
 
 export const ID_COPY = {
@@ -25,10 +25,6 @@ export const ID_COPY = {
     errors: {
       username: '3–40 letters, numbers, spaces, dots, apostrophes or hyphens.',
       phone: 'Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.',
-      aadhaarFormat: 'Aadhaar has 12 digits and does not start with 0 or 1.',
-      aadhaarRepeat: 'Aadhaar cannot have the same digit 4 times in a row.',
-      aadhaarCheck: 'This is not a valid Aadhaar number (the last digit does not match). Check for a typo.',
-      pan: 'PAN format: 5 letters, 4 digits, 1 letter, e.g. ABCPE1234F (4th letter is P for individuals).',
       farmId: 'Farmer ID has 11 digits.',
     },
   },
@@ -44,10 +40,6 @@ export const ID_COPY = {
     errors: {
       username: '3–40 अक्षर, अंक, स्पेस, बिंदु, ऐपॉस्ट्रॉफ़ी या हाइफ़न।',
       phone: '6, 7, 8 या 9 से शुरू होने वाला 10 अंकों का मोबाइल नंबर लिखें।',
-      aadhaarFormat: 'आधार में 12 अंक होते हैं और यह 0 या 1 से शुरू नहीं होता।',
-      aadhaarRepeat: 'आधार में एक ही अंक लगातार 4 बार नहीं हो सकता।',
-      aadhaarCheck: 'यह सही आधार नंबर नहीं है (आख़िरी अंक मेल नहीं खाता)। टाइपिंग की गलती जाँचें।',
-      pan: 'PAN: 5 अक्षर, 4 अंक, 1 अक्षर, जैसे ABCPE1234F (व्यक्ति के लिए चौथा अक्षर P)।',
       farmId: 'किसान आईडी में 11 अंक होते हैं।',
     },
   },
@@ -58,9 +50,7 @@ const COPY = {
     ...ID_COPY.en,
     title: 'Create your account', subtitle: 'Free for farmers and home gardeners in Jharkhand.',
     username: 'Your name', email: 'Email', phone: 'Mobile number', password: 'Password', show: 'Show password', hide: 'Hide password',
-    aadhaar: 'Aadhaar number', aadhaarHelp: 'Optional. Stored encrypted and only ever shown masked (XXXX-XXXX-1234).',
-    pan: 'PAN', panHelp: 'Optional. Stored encrypted and only ever shown masked.',
-    optionalIds: 'Add Aadhaar / PAN (optional)', crops: 'Crops you grow', cropsHelp: 'Choose from the list or type your own',
+    crops: 'Crops you grow', cropsHelp: 'Choose from the list or type your own',
     userType: 'I am a', farmer: 'Farmer', gardener: 'Home gardener', create: 'Create account', creating: 'Creating account…',
     have: 'Already have an account?', login: 'Log in', fix: 'Please fix the highlighted fields.',
     checks: { length: '10 or more characters', lettersNumbers: 'Letters and numbers', notEmail: 'Does not contain your email name' },
@@ -69,9 +59,7 @@ const COPY = {
     ...ID_COPY.hi,
     title: 'अपना खाता बनाएँ', subtitle: 'झारखंड के किसानों और घर में बागवानी करने वालों के लिए निःशुल्क।',
     username: 'आपका नाम', email: 'ईमेल', phone: 'मोबाइल नंबर', password: 'पासवर्ड', show: 'पासवर्ड दिखाएँ', hide: 'पासवर्ड छिपाएँ',
-    aadhaar: 'आधार नंबर', aadhaarHelp: 'वैकल्पिक। एन्क्रिप्ट करके रखा जाता है और हमेशा छिपा दिखता है (XXXX-XXXX-1234)।',
-    pan: 'PAN', panHelp: 'वैकल्पिक। एन्क्रिप्ट करके रखा जाता है और हमेशा छिपा दिखता है।',
-    optionalIds: 'आधार / PAN जोड़ें (वैकल्पिक)', crops: 'आप कौन सी फसलें उगाते हैं', cropsHelp: 'सूची से चुनें या ख़ुद लिखें',
+    crops: 'आप कौन सी फसलें उगाते हैं', cropsHelp: 'सूची से चुनें या ख़ुद लिखें',
     userType: 'मैं हूँ', farmer: 'किसान', gardener: 'घर का बागवान', create: 'खाता बनाएँ', creating: 'खाता बन रहा है…',
     have: 'पहले से खाता है?', login: 'लॉग इन करें', fix: 'कृपया लाल निशान वाले खाने ठीक करें।',
     checks: { length: '10 या ज़्यादा अक्षर', lettersNumbers: 'अक्षर और अंक दोनों', notEmail: 'ईमेल का नाम शामिल न हो' },
@@ -101,19 +89,16 @@ export function FarmerIdHelp({ open, onClose, t }) {
 const Registration = ({ onRegister, error, toggleForm }) => {
   const { t, lang, setLang } = useCopy(COPY);
   const [u, setU] = useState({
-    username: '', email: '', phoneNumber: '', password: '', aadharId: '', panCardNumber: '', farmId: '', preferredCrops: [], userType: 'Farmer',
+    username: '', email: '', phoneNumber: '', password: '', farmId: '', preferredCrops: [], userType: 'Farmer',
   });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [showPw, setShowPw] = useState(false);
-  const [showIds, setShowIds] = useState(false);
   const [help, setHelp] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
   const normalise = (name, value) => {
-    if (name === 'aadharId') return formatAadhaar(value);
-    if (name === 'panCardNumber') return value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
     if (name === 'farmId') return value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
     if (name === 'phoneNumber') return value.replace(/[^\d+ -]/g, '').slice(0, 16);
     return value;
@@ -137,17 +122,16 @@ const Registration = ({ onRegister, error, toggleForm }) => {
   const submit = (e) => {
     e.preventDefault();
     const all = {};
-    ['username', 'phoneNumber', 'aadharId', 'panCardNumber', 'farmId'].forEach((f) => { const k = check(f, u[f]); if (k) all[f] = k; });
+    ['username', 'phoneNumber', 'farmId'].forEach((f) => { const k = check(f, u[f]); if (k) all[f] = k; });
     setErrors(all);
-    setTouched({ username: true, phoneNumber: true, aadharId: true, panCardNumber: true, farmId: true, password: true });
+    setTouched({ username: true, phoneNumber: true, farmId: true, password: true });
     if (Object.keys(all).length || !pwOk || !u.email) {
       setFormError(t('fix'));
-      if (all.aadharId || all.panCardNumber) setShowIds(true);
       return;
     }
     setFormError('');
     const payload = { ...u, username: u.username.trim(), email: u.email.trim(), phoneNumber: u.phoneNumber.trim() };
-    ['aadharId', 'panCardNumber', 'farmId'].forEach((f) => { if (!payload[f]) payload[f] = null; });
+    if (!payload.farmId) payload.farmId = null;
     setSubmitting(true);
     Promise.resolve(onRegister(payload)).finally(() => setSubmitting(false));
   };
@@ -201,21 +185,6 @@ const Registration = ({ onRegister, error, toggleForm }) => {
                   <InputAdornment position="end"><IconButton onClick={() => setHelp(true)} aria-label={t('farmIdHow')} edge="end"><HelpOutlineIcon /></IconButton></InputAdornment>
                 ) }} />
               <Link component="button" type="button" variant="body2" onClick={() => setHelp(true)}>{t('farmIdHow')}</Link>
-            </Grid>
-            <Grid item xs={12}>
-              <Button size="small" onClick={() => setShowIds(!showIds)}>{t('optionalIds')}</Button>
-              <Collapse in={showIds}>
-                <Grid container spacing={1.5} sx={{ mt: 0.5 }}>
-                  <Grid item xs={12} sm={6}>
-                    <TextField name="aadharId" label={t('aadhaar')} fullWidth value={u.aadharId} onChange={change} onBlur={blur}
-                      inputProps={{ inputMode: 'numeric' }} placeholder="XXXX-XXXX-XXXX" error={!!errors.aadharId} helperText={helper('aadharId', t('aadhaarHelp'))} />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <TextField name="panCardNumber" label={t('pan')} fullWidth value={u.panCardNumber} onChange={change} onBlur={blur}
-                      placeholder="ABCPE1234F" error={!!errors.panCardNumber} helperText={helper('panCardNumber', t('panHelp'))} />
-                  </Grid>
-                </Grid>
-              </Collapse>
             </Grid>
             <Grid item xs={12}>
               <Autocomplete multiple freeSolo options={CROP_OPTIONS} value={u.preferredCrops}
