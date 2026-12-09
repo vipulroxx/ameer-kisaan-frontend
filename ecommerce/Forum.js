@@ -28,15 +28,16 @@ import { useCopy } from '../i18n';
 import ScreenHeader from '../ui/ScreenHeader';
 import EmptyState from '../ui/EmptyState';
 import { Conversation } from '../ui/Illustrations';
+import { panelSx } from '../ui/Layout';
 
 const COPY = {
   en: {
-    title: 'Community Forum', intro: 'Ask other farmers, share what worked in your field. Be respectful; do not share phone or Aadhaar numbers.',
+    title: 'Community Forum', short: 'Ask other farmers. Share what worked.', intro: 'Ask other farmers, share what worked in your field. Be respectful; do not share phone or Aadhaar numbers.',
     edit: 'Edit your post', add: 'Write a post', post: 'Post', reply: 'Reply', edited: 'edited', none: 'No posts yet. Start the conversation!',
     more: 'Load more', sort: 'Sort', liked: 'Most liked', recent: 'Most recent', like: 'Like', menu: 'More options', confirmDelete: 'Delete this post?',
   },
   hi: {
-    title: 'किसान चौपाल', intro: 'दूसरे किसानों से पूछें, अपने खेत में जो काम आया वह बताएँ। सम्मान से बात करें; फ़ोन या आधार नंबर न डालें।',
+    title: 'किसान चौपाल', short: 'दूसरे किसानों से पूछें, अपना अनुभव बताएँ।', intro: 'दूसरे किसानों से पूछें, अपने खेत में जो काम आया वह बताएँ। सम्मान से बात करें; फ़ोन या आधार नंबर न डालें।',
     edit: 'अपनी पोस्ट बदलें', add: 'पोस्ट लिखें', post: 'पोस्ट करें', reply: 'जवाब दें', edited: 'बदली गई', none: 'अभी कोई पोस्ट नहीं। बातचीत शुरू करें!',
     more: 'और देखें', sort: 'क्रम', liked: 'सबसे पसंद', recent: 'सबसे नई', like: 'पसंद', menu: 'और विकल्प', confirmDelete: 'यह पोस्ट हटाएँ?',
   },
@@ -146,8 +147,8 @@ const Forum = () => {
 
   return (
     <>
-    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Conversation />} />
-    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
+    <ScreenHeader title={t('title')} subtitle={t('short')} speak={[t('title'), t('intro')]} art={<Conversation />} />
+    <Box sx={panelSx}>
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
 
       <form onSubmit={handleCommentSubmit} style={{ marginBottom: '20px' }}>

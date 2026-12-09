@@ -32,7 +32,7 @@ const PACKAGING = {
 
 const COPY = {
   en: {
-    title: 'My inventory', intro: 'Keep track of what you have in store: produce, seed, fertiliser, pesticide and equipment.',
+    title: 'My inventory', short: 'Produce, seed, fertiliser and tools in one place.', intro: 'Keep track of what you have in store: produce, seed, fertiliser, pesticide and equipment.',
     add: 'Add item', editTitle: 'Edit item', addTitle: 'Add item', empty: 'Nothing recorded yet. Use "Add item" to record your stock.',
     name: 'Name', category: 'Type', variety: 'Variety / brand', quantity: 'Quantity', unit: 'Unit', price: 'Price per {unit} (₹)',
     harvestDate: 'Harvest date', grade: 'Quality grade', packaging: 'Packaging', value: 'Value', actions: 'Actions', all: 'All',
@@ -41,7 +41,7 @@ const COPY = {
     errors: { name: 'Enter a name.', variety: 'Enter the variety or brand.', quantity: 'Enter a quantity above 0.', price: 'Enter a price of 0 or more.', future: 'Harvest date cannot be in the future.' },
   },
   hi: {
-    title: 'मेरा भंडार', intro: 'भंडार में क्या है उसका हिसाब रखें: उपज, बीज, खाद, कीटनाशक और उपकरण।',
+    title: 'मेरा भंडार', short: 'उपज, बीज, खाद और औज़ार का हिसाब एक जगह।', intro: 'भंडार में क्या है उसका हिसाब रखें: उपज, बीज, खाद, कीटनाशक और उपकरण।',
     add: 'सामान जोड़ें', editTitle: 'सामान बदलें', addTitle: 'सामान जोड़ें', empty: 'अभी कुछ दर्ज नहीं। "सामान जोड़ें" से अपना भंडार दर्ज करें।',
     name: 'नाम', category: 'प्रकार', variety: 'किस्म / ब्रांड', quantity: 'मात्रा', unit: 'इकाई', price: 'प्रति {unit} दाम (₹)',
     harvestDate: 'कटाई की तारीख', grade: 'गुणवत्ता ग्रेड', packaging: 'पैकिंग', value: 'मूल्य', actions: 'कार्य', all: 'सभी',
@@ -178,9 +178,9 @@ const InventoryManagement = () => {
 
   return (
     <>
-    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Harvest />}
+    <ScreenHeader title={t('title')} subtitle={t('short')} speak={[t('title'), t('intro')]} art={<Harvest />}
       action={<Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditing(null)}>{t('add')}</Button>} />
-    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
+    <Box>
       <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={2}>
         {/* One scrollable row of pills; aria-pressed tells screen readers which is on. */}
         <Box role="group" aria-label={t('category')} sx={{ display: 'flex', gap: 1, overflowX: 'auto', pb: 0.5, maxWidth: '100%' }}>
@@ -200,7 +200,7 @@ const InventoryManagement = () => {
       {shown.length > 0 && (isPhone ? (
         <Box sx={{ display: 'grid', gap: 1.5 }}>
           {shown.map((i) => (
-            <Card key={i.id} variant="outlined" sx={{ borderRadius: 3 }}>
+            <Card key={i.id} variant="outlined" sx={{ borderRadius: 2 }}>
               <CardContent>
                 <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
                   <Box>

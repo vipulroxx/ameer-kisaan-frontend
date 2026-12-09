@@ -13,12 +13,12 @@ import { Support } from '../ui/Illustrations';
 
 const COPY = {
   en: {
-    title: 'Schemes and services for Jharkhand farmers', intro: 'Applying for any government scheme is free. Amounts and dates change every season — confirm on the official portal or at your block agriculture office.',
+    title: 'Schemes and services for Jharkhand farmers', short: 'Free to apply. Confirm amounts at your block office.', intro: 'Applying for any government scheme is free. Amounts and dates change every season — confirm on the official portal or at your block agriculture office.',
     all: 'All', state: 'Jharkhand', central: 'Central', benefit: 'What you get', who: 'Who can apply', docs: 'Documents', how: 'How to apply',
     details: 'Details', hide: 'Hide', portal: 'Official portal', ask: 'Ask Kisaan AI', helplines: 'Helplines',
   },
   hi: {
-    title: 'झारखंड के किसानों के लिए योजनाएँ और सेवाएँ', intro: 'किसी भी सरकारी योजना में आवेदन निःशुल्क है। रक़म और तारीख हर मौसम बदलती है — आधिकारिक पोर्टल या प्रखंड कृषि कार्यालय से पुष्टि करें।',
+    title: 'झारखंड के किसानों के लिए योजनाएँ और सेवाएँ', short: 'आवेदन निःशुल्क है। रक़म प्रखंड कार्यालय से पक्की करें।', intro: 'किसी भी सरकारी योजना में आवेदन निःशुल्क है। रक़म और तारीख हर मौसम बदलती है — आधिकारिक पोर्टल या प्रखंड कृषि कार्यालय से पुष्टि करें।',
     all: 'सभी', state: 'झारखंड', central: 'केंद्र', benefit: 'क्या मिलेगा', who: 'कौन आवेदन कर सकता है', docs: 'दस्तावेज़', how: 'आवेदन कैसे करें',
     details: 'विवरण', hide: 'छिपाएँ', portal: 'आधिकारिक पोर्टल', ask: 'किसान AI से पूछें', helplines: 'हेल्पलाइन',
   },
@@ -117,9 +117,9 @@ function SchemeCard({ s, open, onToggle, onAsk, t, lang }) {
   const say = [pick(s.name, lang), pick(headline, lang), `${t('benefit')}: ${pick(s.benefit, lang)}`, `${t('who')}: ${pick(s.who, lang)}`,
     `${t('docs')}: ${s.docs.map((d) => pick(d, lang)).join(', ')}`, `${t('how')}: ${s.how.map((d) => pick(d, lang)).join(' ')}`];
   return (
-    <Card variant="outlined" sx={{ height: '100%', borderRadius: 3, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <Card variant="outlined" sx={{ height: '100%', borderRadius: 2, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, bgcolor: `color-mix(in srgb, ${tone} 12%, transparent)` }}>
-        <Box aria-hidden sx={{ width: 56, height: 56, flexShrink: 0, borderRadius: 3, display: 'grid', placeItems: 'center', fontSize: 30, bgcolor: 'background.paper' }}>{icon}</Box>
+        <Box aria-hidden sx={{ width: 56, height: 56, flexShrink: 0, borderRadius: 2, display: 'grid', placeItems: 'center', fontSize: 30, bgcolor: 'background.paper' }}>{icon}</Box>
         <Box flexGrow={1} minWidth={0}>
           <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', lineHeight: 1.25, color: `color-mix(in srgb, ${tone} 65%, var(--mui-palette-text-primary))` }}>{pick(headline, lang)}</Typography>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>{pick(s.name, lang)}</Typography>
@@ -162,8 +162,8 @@ const GovernmentSchemes = ({ onAsk }) => {
   const shown = SCHEMES.filter((s) => scope === 'all' || s.scope === scope);
   return (
     <>
-    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Support />} />
-    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
+    <ScreenHeader title={t('title')} subtitle={t('short')} speak={[t('title'), t('intro')]} art={<Support />} />
+    <Box>
       <Box role="group" aria-label={t('all')} sx={{ display: 'flex', gap: 1, mb: 2, flexWrap: 'wrap' }}>
         {['all', 'state', 'central'].map((k) => (
           <Chip key={k} clickable aria-pressed={scope === k} onClick={() => setScope(k)} label={t(k)}
@@ -177,7 +177,7 @@ const GovernmentSchemes = ({ onAsk }) => {
           </Grid>
         ))}
       </Grid>
-      <Box sx={{ mt: 3, p: 2, borderRadius: 3, bgcolor: 'rgba(46,125,50,0.06)' }}>
+      <Box sx={{ mt: 3, p: 2, borderRadius: 2, bgcolor: 'rgba(46,125,50,0.06)' }}>
         <Typography variant="subtitle2" component="h2" sx={{ fontWeight: 700, mb: 1 }}>{t('helplines')}</Typography>
         <HelplineList lang={lang} />
       </Box>

@@ -70,10 +70,10 @@ function WeatherSummary({ onOpen }) {
 
   const advice = useMemo(() => (w ? farmAdvisories(w, t, lang)[0] : null), [w, t, lang]);
   if (failed) return null;
-  if (!w) return <Skeleton variant="rounded" height={176} sx={{ borderRadius: 5 }} />;
+  if (!w) return <Skeleton variant="rounded" height={176} sx={{ borderRadius: 2 }} />;
 
   return (
-    <Card sx={{ border: 0, color: '#fff', background: sky(w.current.weather_code, w.current.is_day), borderRadius: 5, position: 'relative' }}>
+    <Card sx={{ border: 0, color: '#fff', background: sky(w.current.weather_code, w.current.is_day), borderRadius: 2, position: 'relative' }}>
       <ReadAloud compact text={[weatherSay(w, t, lang, district), advice?.text]}
         sx={{ position: 'absolute', top: 12, right: 12, zIndex: 1, bgcolor: 'rgba(255,255,255,0.22)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.32)' } }} />
       <CardActionArea onClick={onOpen} sx={{ p: { xs: 2.25, sm: 3 } }} aria-label={`${today('weatherCta')}: ${districtName(district, lang)}`}>
@@ -98,7 +98,7 @@ function WeatherSummary({ onOpen }) {
           </Stack>
         </Box>
         {advice && (
-          <Box sx={{ mt: 2, p: 1.5, borderRadius: 3, bgcolor: 'rgba(0,0,0,0.22)', backdropFilter: 'blur(6px)' }}>
+          <Box sx={{ mt: 2, p: 1.5, borderRadius: 2, bgcolor: 'rgba(0,0,0,0.22)', backdropFilter: 'blur(6px)' }}>
             <Typography variant="body2" sx={{ color: '#fff' }}>{advice.text}</Typography>
           </Box>
         )}
@@ -127,7 +127,7 @@ export default function TodayScreen({ user, onGo }) {
 
       <ButtonBase onClick={() => onGo('assistant')} focusRipple
         sx={{
-          display: 'flex', alignItems: 'center', gap: 2, p: 2, borderRadius: 5, textAlign: 'left', justifyContent: 'flex-start',
+          display: 'flex', alignItems: 'center', gap: 2, p: 2, borderRadius: 2, textAlign: 'left', justifyContent: 'flex-start',
           bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
           boxShadow: '0 8px 24px -14px rgba(16,32,20,0.35)',
         }}>
@@ -147,10 +147,10 @@ export default function TodayScreen({ user, onGo }) {
           {ACTIONS.map(({ key, icon: Icon, tone }) => {
             const [title, sub] = t(`actions.${key}`);
             return (
-              <Card key={key} sx={{ borderRadius: 4 }}>
+              <Card key={key} sx={{ borderRadius: 2 }}>
                 <CardActionArea onClick={() => onGo(key)} sx={{ p: { xs: 1.75, sm: 2.25 }, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1.25 }}>
                   <Box aria-hidden sx={{
-                    width: 48, height: 48, borderRadius: 3, display: 'grid', placeItems: 'center', fontSize: 22, color: '#fff',
+                    width: 48, height: 48, borderRadius: 2, display: 'grid', placeItems: 'center', fontSize: 22, color: '#fff',
                     background: `linear-gradient(135deg, ${tone}cc, ${tone})`, boxShadow: `0 6px 16px -8px ${tone}`,
                   }}><Icon /></Box>
                   <Box>
@@ -164,7 +164,7 @@ export default function TodayScreen({ user, onGo }) {
         </Box>
       </Box>
 
-      <Card sx={{ borderRadius: 4 }}>
+      <Card sx={{ borderRadius: 2 }}>
         <CardActionArea component="a" href="tel:18001801551" sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-start' }}>
           <Box aria-hidden sx={{ width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'tint.main', color: 'primary.main' }}>
             <FaPhoneAlt />

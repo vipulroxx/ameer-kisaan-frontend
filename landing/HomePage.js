@@ -262,7 +262,7 @@ const HomePage = ({ isAuthenticated }) => {
             <Typography sx={{ mt: 1.5, color: alpha('#fff', 0.88), fontSize: '1.05rem', maxWidth: 560 }}>
               {t.heroSub}
             </Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 3.5 }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 3.5 }}>
               <Button component={RouterLink} to={primaryCta.to} variant="contained" color="secondary" size="large">
                 {primaryCta.label}
               </Button>
@@ -283,7 +283,7 @@ const HomePage = ({ isAuthenticated }) => {
           {t.spreadTitle}
         </Typography>
         <Typography sx={{ mt: 1, color: alpha('#fff', 0.85) }}>{t.spreadSub}</Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="center" alignItems="center" sx={{ mt: 2.5 }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center" alignItems="center" sx={{ mt: 2.5 }}>
           <Button onClick={install} disabled={installed} variant="contained" color="secondary" size="large" startIcon={<FaMobileAlt />}>
             {installed ? t.installed : t.install}
           </Button>
@@ -346,7 +346,7 @@ const HomePage = ({ isAuthenticated }) => {
             <Reveal key={title} delay={i * 0.05} style={{ height: '100%' }}>
               <Card sx={{ height: '100%', transition: 'transform .2s, box-shadow .2s', '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 10px 24px rgba(31,77,43,0.12)' } }}>
                 <CardContent sx={{ p: 3 }}>
-                  <Box aria-hidden sx={{ width: 48, height: 48, borderRadius: 3, bgcolor: 'tint.main', color: 'primary.light', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem' }}>
+                  <Box aria-hidden sx={{ width: 48, height: 48, borderRadius: 2, bgcolor: 'tint.main', color: 'primary.light', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem' }}>
                     <Icon />
                   </Box>
                   <Typography variant="h6" component="h3" sx={{ mt: 1.75, color: 'primary.main' }}>{title}</Typography>
@@ -393,7 +393,7 @@ const HomePage = ({ isAuthenticated }) => {
           <Reveal delay={0.1}>
             <Typography variant="h2" sx={{ ...sectionTitle, textAlign: 'left', mb: 2 }}>{t.harvestTitle}</Typography>
             <Typography color="text.secondary" sx={{ fontSize: '1.05rem' }}>{t.harvestText}</Typography>
-            <Stack component="ul" spacing={1.5} sx={{ listStyle: 'none', p: 0, mt: 2.5, mb: 0 }}>
+            <Stack component="ul" spacing={2} sx={{ listStyle: 'none', p: 0, mt: 2.5, mb: 0 }}>
               {t.harvestPoints.map((p) => (
                 <Box component="li" key={p} sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', fontWeight: 500 }}>
                   <Box component="span" aria-hidden sx={{ color: 'primary.light', mt: '3px', flexShrink: 0 }}><FaCheckCircle /></Box>

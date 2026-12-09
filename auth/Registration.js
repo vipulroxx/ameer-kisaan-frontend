@@ -145,7 +145,7 @@ const Registration = ({ onRegister, error, toggleForm }) => {
 
   return (
     <Box display="flex" justifyContent="center" sx={{ py: { xs: 1, sm: 4 } }}>
-      <Box sx={{ width: '100%', maxWidth: 560, p: { xs: 2.5, sm: 4 }, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+      <Box sx={{ width: '100%', maxWidth: 560, p: { xs: 2.5, sm: 4 }, borderRadius: 2, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
         <AuthBanner />
         <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
           <Box>
@@ -156,7 +156,7 @@ const Registration = ({ onRegister, error, toggleForm }) => {
         </Box>
         {(error || formError) && <Alert severity="error" sx={{ mt: 2 }}>{error || formError}</Alert>}
         <Box component="form" onSubmit={submit} noValidate sx={{ mt: 2 }}>
-          <Grid container spacing={1.5}>
+          <Grid container spacing={2}>
             <Grid item xs={12}>
               <TextField name="username" label={t('username')} fullWidth required value={u.username} onChange={change} onBlur={blur}
                 autoComplete="name" error={!!errors.username} helperText={helper('username')} inputProps={{ maxLength: 40 }} />
@@ -190,7 +190,7 @@ const Registration = ({ onRegister, error, toggleForm }) => {
             </Grid>
             <Grid item xs={12} sx={{ pt: '0 !important' }}>
               <Collapse in={more} id="register-more">
-                <Grid container spacing={1.5} sx={{ pt: 1.5 }}>
+                <Grid container spacing={2} sx={{ pt: 1.5 }}>
             <Grid item xs={12}>
               <TextField name="phoneNumber" type="tel" label={t('phone')} fullWidth value={u.phoneNumber} onChange={change} onBlur={blur}
                 autoComplete="tel" inputProps={{ inputMode: 'tel' }} error={!!errors.phoneNumber} helperText={helper('phoneNumber', t('phoneHelp'))} />

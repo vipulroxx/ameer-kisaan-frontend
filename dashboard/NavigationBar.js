@@ -104,7 +104,7 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
                   onClose={() => choose(null)}
                   transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                   anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                  slotProps={{ paper: { sx: { mt: 1, width: 290, maxWidth: 'calc(100vw - 24px)', borderRadius: 3, border: '1px solid', borderColor: 'divider' } } }}
+                  slotProps={{ paper: { sx: { mt: 1, width: 290, maxWidth: 'calc(100vw - 24px)', borderRadius: 2, border: '1px solid', borderColor: 'divider' } } }}
                 >
                   <Box sx={{ px: 2, pt: 1, pb: 1.5, display: 'flex', gap: 1.5, alignItems: 'center' }}>
                     <Avatar sx={{ width: 44, height: 44, bgcolor: 'primary.main', fontWeight: 700 }}>

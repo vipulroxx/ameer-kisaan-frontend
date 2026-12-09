@@ -15,6 +15,7 @@ import { CROP_OPTIONS } from '../auth/userDisplay';
 import ScreenHeader from '../ui/ScreenHeader';
 import EmptyState from '../ui/EmptyState';
 import { Inspect } from '../ui/Illustrations';
+import { panelSx } from '../ui/Layout';
 
 export const CATEGORY_LABELS = {
   ...Object.fromEntries(RISKS.map((r) => [r.key, { en: r.en, hi: r.hi }])),
@@ -34,7 +35,7 @@ export const STATUS_LABELS = {
 
 const COPY = {
   en: {
-    title: 'Report a crop issue', intro: 'An agriculture officer reviews every report. Photos are checked, stripped of location data and kept private to you and officers.',
+    title: 'Report a crop issue', short: 'An agriculture officer reviews every report.', intro: 'An agriculture officer reviews every report. Photos are checked, stripped of location data and kept private to you and officers.',
     crop: 'Crop', category: 'Type of problem', severity: 'How serious?', description: 'What is happening?',
     descriptionHelp: 'Since when, how much of the field, what you have already tried. At least 10 characters.',
     district: 'District', photos: 'Add photos ({n}/{max})', removePhoto: 'Remove photo', submit: 'Send report', sending: 'Sending…',
@@ -46,7 +47,7 @@ const COPY = {
     },
   },
   hi: {
-    title: 'फसल की समस्या दर्ज करें', intro: 'हर शिकायत कृषि अधिकारी देखते हैं। फ़ोटो की जाँच होती है, उसकी लोकेशन जानकारी हटाई जाती है और वह सिर्फ़ आप और अधिकारी देख सकते हैं।',
+    title: 'फसल की समस्या दर्ज करें', short: 'हर शिकायत कृषि अधिकारी देखते हैं।', intro: 'हर शिकायत कृषि अधिकारी देखते हैं। फ़ोटो की जाँच होती है, उसकी लोकेशन जानकारी हटाई जाती है और वह सिर्फ़ आप और अधिकारी देख सकते हैं।',
     crop: 'फसल', category: 'समस्या का प्रकार', severity: 'कितनी गंभीर?', description: 'क्या हो रहा है?',
     descriptionHelp: 'कब से, कितने खेत में, अब तक क्या किया। कम से कम 10 अक्षर।',
     district: 'ज़िला', photos: 'फ़ोटो जोड़ें ({n}/{max})', removePhoto: 'फ़ोटो हटाएँ', submit: 'शिकायत भेजें', sending: 'भेज रहे हैं…',
@@ -149,8 +150,8 @@ const IssueReports = ({ prefill }) => {
 
   return (
     <>
-    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Inspect />} />
-    <Box ref={top} sx={{ p: { xs: 2, sm: 3 }, backgroundColor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', scrollMarginTop: 16 }}>
+    <ScreenHeader title={t('title')} subtitle={t('short')} speak={[t('title'), t('intro')]} art={<Inspect />} />
+    <Box ref={top} sx={{ ...panelSx, scrollMarginTop: 16 }}>
       {message && <Alert severity={message.type} sx={{ my: 2 }} onClose={() => setMessage(null)}>{message.text}</Alert>}
       <Box component="form" onSubmit={submit} noValidate sx={{ mt: 2 }}>
         <Grid container spacing={2}>
@@ -170,7 +171,7 @@ const IssueReports = ({ prefill }) => {
                 const tone = TONES[v] || TONES.other;
                 return (
                   <ButtonBase key={v} role="radio" aria-checked={on} focusRipple onClick={() => setForm({ ...form, category: v })}
-                    sx={{ flexDirection: 'column', gap: 0.5, p: 1, minHeight: 84, borderRadius: 2.5, border: '2px solid',
+                    sx={{ flexDirection: 'column', gap: 0.5, p: 1, minHeight: 84, borderRadius: 1.5, border: '2px solid',
                       borderColor: on ? tone : 'divider', bgcolor: on ? `color-mix(in srgb, ${tone} 12%, transparent)` : 'background.paper' }}>
                     <Box aria-hidden sx={{ width: 36, height: 36, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 18, color: '#fff', bgcolor: tone }}><Icon /></Box>
                     <Typography sx={{ fontSize: '0.75rem', fontWeight: on ? 800 : 600, lineHeight: 1.2, textAlign: 'center' }}>{pick(CATEGORY_LABELS[v], lang)}</Typography>
@@ -187,10 +188,10 @@ const IssueReports = ({ prefill }) => {
                 const { face, color } = SEVERITY_LOOK[v];
                 return (
                   <ButtonBase key={v} role="radio" aria-checked={on} focusRipple onClick={() => setForm({ ...form, severity: v })}
-                    sx={{ flexDirection: 'column', p: 1, borderRadius: 2.5, border: '2px solid', borderColor: on ? color : 'divider',
+                    sx={{ flexDirection: 'column', p: 1, borderRadius: 1.5, border: '2px solid', borderColor: on ? color : 'divider',
                       bgcolor: on ? `color-mix(in srgb, ${color} 14%, transparent)` : 'background.paper' }}>
                     <Box aria-hidden sx={{ fontSize: 26, lineHeight: 1 }}>{face}</Box>
-                    <Box aria-hidden sx={{ width: '70%', height: 6, borderRadius: 3, bgcolor: color, my: 0.5 }} />
+                    <Box aria-hidden sx={{ width: '70%', height: 6, borderRadius: 2, bgcolor: color, my: 0.5 }} />
                     <Typography sx={{ fontSize: '0.8rem', fontWeight: on ? 800 : 600 }}>{pick(SEVERITY_LABELS[v], lang)}</Typography>
                   </ButtonBase>
                 );
@@ -237,7 +238,7 @@ const IssueReports = ({ prefill }) => {
           const st = STATUS_LABELS[r.status] || STATUS_LABELS.open;
           return (
             <Grid item xs={12} md={6} key={r.id}>
-              <Card variant="outlined" sx={{ borderRadius: 3 }}>
+              <Card variant="outlined" sx={{ borderRadius: 2 }}>
                 <CardContent>
                   <Box display="flex" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
                     <Typography variant="subtitle1">
@@ -250,7 +251,7 @@ const IssueReports = ({ prefill }) => {
                   <Box display="flex" gap={1} flexWrap="wrap">
                     {r.photoUrls.map((u) => (
                       <img key={u} src={u} alt="" referrerPolicy="no-referrer"
-                        style={{ width: 'clamp(72px, 22vw, 96px)', height: 'clamp(72px, 22vw, 96px)', objectFit: 'cover', borderRadius: 6 }} />
+                        style={{ width: 'clamp(72px, 22vw, 96px)', height: 'clamp(72px, 22vw, 96px)', objectFit: 'cover', borderRadius: 2 }} />
                     ))}
                   </Box>
                   <Typography variant="caption" color="text.secondary">

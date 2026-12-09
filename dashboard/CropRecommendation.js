@@ -12,13 +12,14 @@ import { Fact, Level } from '../ui/Visuals';
 import ReadAloud from '../ui/ReadAloud';
 import { FaCalendarAlt, FaClock } from 'react-icons/fa';
 import { SOW_MONTHS, fieldDays } from './cropCopy';
+import { panelSx } from '../ui/Layout';
 
 const fitKey = (pct) => (pct >= 70 ? 'good' : pct >= 55 ? 'ok' : 'risky');
 const monthName = (m, lang) => new Date(2026, m - 1, 1).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'long' });
 
 const COPY = {
   en: {
-    title: 'Which crop should I grow?', intro: 'Answer four questions about your field. Crops are ranked for Jharkhand using the state crop calendar; confirm varieties with your KVK.',
+    title: 'Which crop should I grow?', short: 'Tap your answers. The best crops show below.', intro: 'Answer four questions about your field. Crops are ranked for Jharkhand using the state crop calendar; confirm varieties with your KVK.',
     season: 'Season', land: 'Land type', water: 'Water', ph: 'Soil pH (from your Soil Health Card)', goal: 'What matters most?',
     lands: { upland: 'Upland (tanr)', medium: 'Medium land', lowland: 'Low land (don)' },
     waters: { rainfed: 'Rain only', limited: '1–2 irrigations', assured: 'Assured irrigation' },
@@ -34,7 +35,7 @@ const COPY = {
     },
   },
   hi: {
-    title: 'कौन सी फसल लगाऊँ?', intro: 'अपने खेत के बारे में चार सवालों के जवाब दें। फसलें झारखंड फसल कैलेंडर के आधार पर क्रम में दिखेंगी; किस्म की पुष्टि KVK से करें।',
+    title: 'कौन सी फसल लगाऊँ?', short: 'जवाब चुनें, सबसे अच्छी फसलें नीचे दिखेंगी।', intro: 'अपने खेत के बारे में चार सवालों के जवाब दें। फसलें झारखंड फसल कैलेंडर के आधार पर क्रम में दिखेंगी; किस्म की पुष्टि KVK से करें।',
     season: 'मौसम', land: 'ज़मीन का प्रकार', water: 'पानी', ph: 'मिट्टी का pH (मृदा स्वास्थ्य कार्ड से)', goal: 'सबसे ज़रूरी क्या है?',
     lands: { upland: 'ऊपरी ज़मीन (टांड़)', medium: 'मध्यम ज़मीन', lowland: 'नीची ज़मीन (दोन)' },
     waters: { rainfed: 'सिर्फ़ बारिश', limited: '1–2 सिंचाई', assured: 'पक्की सिंचाई' },
@@ -113,7 +114,7 @@ function Choice({ name, label, value, onChange, options }) {
           const on = value === k;
           return (
             <ButtonBase key={k} role="radio" aria-checked={on} onClick={() => onChange(k)} focusRipple
-              sx={{ flexDirection: 'column', gap: 0.25, p: 1, borderRadius: 2.5, minHeight: 76, border: '2px solid',
+              sx={{ flexDirection: 'column', gap: 0.25, p: 1, borderRadius: 1.5, minHeight: 76, border: '2px solid',
                 borderColor: on ? 'primary.main' : 'divider', bgcolor: on ? 'tint.main' : 'background.paper' }}>
               <Box aria-hidden sx={{ fontSize: 26, lineHeight: 1 }}>{ICONS[name]?.[k]}</Box>
               <Typography sx={{ fontSize: '0.8rem', fontWeight: on ? 800 : 600, lineHeight: 1.2, textAlign: 'center' }}>{l}</Typography>
@@ -136,11 +137,11 @@ const CropRecommendation = ({ onTrack }) => {
 
   return (
     <>
-    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<FieldScene />} />
-    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
-      <Grid container spacing={2.5}>
+    <ScreenHeader title={t('title')} subtitle={t('short')} speak={[t('title'), t('intro')]} art={<FieldScene />} />
+    <Box sx={panelSx}>
+      <Grid container spacing={2}>
         <Grid item xs={12} md={5}>
-          <Stack spacing={2.25}>
+          <Stack spacing={2}>
             <Choice name="season" label={t('season')} value={q.season} onChange={set('season')} options={{ kharif: t('kharif'), rabi: t('rabi') }} />
             <Choice name="land" label={t('land')} value={q.land} onChange={set('land')} options={t('lands')} />
             <Choice name="water" label={t('water')} value={q.water} onChange={set('water')} options={t('waters')} />
@@ -154,9 +155,9 @@ const CropRecommendation = ({ onTrack }) => {
           {error && <Alert severity="error">{error}</Alert>}
           {!crops.length && !error && <LinearProgress />}
           {crops.length > 0 && !results.length && <Alert severity="warning">{t('none')}</Alert>}
-          <Stack spacing={1.5}>
+          <Stack spacing={2}>
             {results.map(({ crop, pct, why }, i) => (
-              <Card key={crop.key} variant="outlined" sx={{ borderRadius: 3, borderColor: i === 0 ? 'primary.main' : 'divider', borderWidth: i === 0 ? 2 : 1 }}>
+              <Card key={crop.key} variant="outlined" sx={{ borderRadius: 2, borderColor: i === 0 ? 'primary.main' : 'divider', borderWidth: i === 0 ? 2 : 1 }}>
                 <CardContent sx={{ pb: '12px !important' }}>
                   <Box display="flex" alignItems="center" gap={1.5}>
                     <Box sx={{ width: 56, flexShrink: 0 }} aria-hidden><CropArt group={crop.group} /></Box>

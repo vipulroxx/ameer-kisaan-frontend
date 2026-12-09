@@ -46,8 +46,8 @@ const COPY = {
     sources: 'Sources',
     allDistricts: 'Any district',
     working: ['Searching the farm guides…', 'Checking the web and weather…', 'Writing the answer…'],
-    steps: { guides: 'Guides', web: 'Web', weather: 'Weather' }, followUps: 'You could also ask',
-    disclaimer: 'Kisaan AI can make mistakes. Check chemical doses on the label and with your agriculture officer. Your questions are answered by AI providers (Groq and Google).',
+    steps: { guides: 'Guides', web: 'Web', weather: 'Weather', farm: 'Your farm' }, farmSource: 'Your crops, stock and reports', followUps: 'You could also ask',
+    disclaimer: 'Kisaan AI can make mistakes: check doses on the label. It reads your crops, stock and reports, never your name, phone or email. Answers come from Groq and Google AI.',
     suggestions: [
       ['crop', 'When should I sow wheat in Jharkhand and which varieties are good?'],
       ['pest', 'Brown planthopper in my paddy — what should I do?'],
@@ -79,8 +79,8 @@ const COPY = {
     sources: 'स्रोत',
     allDistricts: 'कोई भी ज़िला',
     working: ['खेती गाइड में खोज रहे हैं…', 'वेब और मौसम देख रहे हैं…', 'जवाब लिख रहे हैं…'],
-    steps: { guides: 'गाइड', web: 'वेब', weather: 'मौसम' }, followUps: 'आप यह भी पूछ सकते हैं',
-    disclaimer: 'किसान AI से गलती हो सकती है। दवा की मात्रा लेबल और कृषि अधिकारी से ज़रूर जाँचें। आपके सवालों का जवाब AI सेवाएँ (Groq और Google) देती हैं।',
+    steps: { guides: 'गाइड', web: 'वेब', weather: 'मौसम', farm: 'आपका खेत' }, farmSource: 'आपकी फसलें, भंडार और शिकायतें', followUps: 'आप यह भी पूछ सकते हैं',
+    disclaimer: 'किसान AI से गलती हो सकती है: दवा की मात्रा लेबल पर जाँचें। यह आपकी फसलें, भंडार और शिकायतें पढ़ता है, नाम, फ़ोन या ईमेल नहीं। जवाब Groq और Google AI से आते हैं।',
     suggestions: [
       ['crop', 'झारखंड में गेहूँ की बुवाई कब करें और कौन सी किस्म अच्छी है?'],
       ['pest', 'धान में भूरा माहू (ब्राउन प्लांटहॉपर) लगा है, क्या करें?'],
@@ -91,7 +91,7 @@ const COPY = {
   },
 };
 
-const STEP_ICONS = { guides: MenuBookOutlinedIcon, web: PublicOutlinedIcon, weather: WbSunnyOutlinedIcon };
+const STEP_ICONS = { guides: MenuBookOutlinedIcon, web: PublicOutlinedIcon, weather: WbSunnyOutlinedIcon, farm: SpaOutlinedIcon };
 const SUGGESTION_ICONS = { crop: SpaOutlinedIcon, pest: SpaOutlinedIcon, weather: WbSunnyOutlinedIcon, scheme: MenuBookOutlinedIcon };
 
 // **bold**, "- " bullets and [n] citations, without rendering any HTML from the model.
@@ -182,7 +182,7 @@ function FollowUps({ items, onPick, t }) {
       <Stack spacing={0.75} sx={{ mt: 0.75 }}>
         {items.map((q) => (
           <Button key={q} onClick={() => onPick(q)} variant="outlined" endIcon={<ArrowForwardRoundedIcon />}
-            sx={{ justifyContent: 'space-between', textAlign: 'left', borderRadius: 3, py: 1, px: 1.75, fontWeight: 600, lineHeight: 1.35, textTransform: 'none' }}>
+            sx={{ justifyContent: 'space-between', textAlign: 'left', borderRadius: 2, py: 1, px: 1.75, fontWeight: 600, lineHeight: 1.35, textTransform: 'none' }}>
             {q}
           </Button>
         ))}
@@ -216,8 +216,8 @@ function Sources({ sources, t }) {
         {sources.map((s, i) => {
           const Icon = STEP_ICONS[s.kind === 'guide' ? 'guides' : s.kind] || MenuBookOutlinedIcon;
           const chip = (
-            <Chip size="small" icon={<Icon sx={{ fontSize: 15 }} />} label={`${i + 1}. ${s.title}`}
-              clickable={!!s.url} sx={{ maxWidth: 260, bgcolor: 'grey.100', fontSize: '0.75rem' }} />
+            <Chip size="small" icon={<Icon sx={{ fontSize: 15 }} />} label={`${i + 1}. ${s.kind === 'farm' ? t('farmSource') : s.title}`}
+              clickable={!!s.url} sx={{ maxWidth: 260, bgcolor: 'action.hover', fontSize: '0.75rem' }} />
           );
           return s.url
             ? <Link key={i} href={s.url} target="_blank" rel="noopener noreferrer" underline="none">{chip}</Link>
@@ -364,7 +364,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
   return (
     <Paper elevation={0} sx={{
       display: 'flex', flexDirection: 'column', height: { xs: 'calc(100dvh - 190px)', sm: 'min(78vh, 760px)' }, minHeight: 480,
-      borderRadius: 4, border: '1px solid', borderColor: 'divider', overflow: 'hidden', bgcolor: 'background.paper',
+      borderRadius: 2, border: '1px solid', borderColor: 'divider', overflow: 'hidden', bgcolor: 'background.paper',
     }}>
       {/* Header */}
       <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 1, display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1.25 }, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
@@ -403,7 +403,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
                   const Icon = SUGGESTION_ICONS[kind];
                   return (
                     <Paper key={s} variant="outlined" component="button" type="button" onClick={() => ask(s)}
-                      sx={{ p: 1.5, display: 'flex', gap: 1.25, alignItems: 'flex-start', cursor: 'pointer', borderRadius: 3, bgcolor: 'background.paper',
+                      sx={{ p: 1.5, display: 'flex', gap: 1.25, alignItems: 'flex-start', cursor: 'pointer', borderRadius: 2, bgcolor: 'background.paper',
                         font: 'inherit', textAlign: 'left', color: 'text.primary', transition: 'border-color .15s, background .15s',
                         '&:hover': { borderColor: 'primary.main', bgcolor: 'action.hover' } }}>
                       <Icon sx={{ color: 'primary.main', mt: 0.25 }} fontSize="small" />
@@ -443,7 +443,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
         <Box sx={{ maxWidth: 760, mx: 'auto' }}>
           {error && <Alert severity="error" sx={{ mb: 1 }} onClose={() => setError('')}>{error}</Alert>}
           <Paper component="form" elevation={0} onSubmit={(e) => { e.preventDefault(); ask(); }}
-            sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.5, pl: 2, pr: 0.75, py: 0.75, borderRadius: 6, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper',
+            sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.5, pl: 2, pr: 0.75, py: 0.75, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper',
               boxShadow: '0 2px 12px rgba(0,0,0,0.05)', '&:focus-within': { borderColor: 'primary.main' } }}>
             <InputBase fullWidth multiline maxRows={5} placeholder={t('placeholder')} value={question}
               onChange={(e) => setQuestion(e.target.value)} inputProps={{ maxLength: 1000, 'aria-label': t('placeholder') }}

@@ -119,7 +119,7 @@ const ADVICE_LOOK = {
 export function AdviceRow({ a, dense }) {
   const [icon, color] = ADVICE_LOOK[a.kind] || ['ℹ️', '#546e7a'];
   return (
-    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', p: dense ? 1 : 1.25, borderRadius: 2.5, borderLeft: '6px solid', borderColor: color,
+    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', p: dense ? 1 : 1.25, borderRadius: 1.5, borderLeft: '6px solid', borderColor: color,
       bgcolor: `color-mix(in srgb, ${color} 10%, transparent)` }}>
       <Box aria-hidden sx={{ fontSize: dense ? 22 : 28, lineHeight: 1, flexShrink: 0 }}>{icon}</Box>
       <Typography variant="body2" sx={{ fontWeight: 600, flexGrow: 1 }}>{a.text}</Typography>
@@ -218,7 +218,7 @@ const WeatherDashboard = () => {
       {w && (
         <Grid container spacing={2}>
           <Grid item xs={12} md={5}>
-            <Card variant="outlined" sx={{ height: '100%', borderRadius: 3 }}>
+            <Card variant="outlined" sx={{ height: '100%', borderRadius: 2 }}>
               <CardContent>
                 <Typography variant="overline" color="text.secondary">{t('now')} · {districtName(district, lang)}</Typography>
                 <Box display="flex" alignItems="baseline" gap={1.5}>
@@ -240,7 +240,7 @@ const WeatherDashboard = () => {
             </Card>
           </Grid>
           <Grid item xs={12} md={7}>
-            <Card variant="outlined" sx={{ height: '100%', borderRadius: 3 }}>
+            <Card variant="outlined" sx={{ height: '100%', borderRadius: 2 }}>
               <CardContent>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>{t('advice')}</Typography>
                 <Box display="flex" justifyContent="flex-end" mt={-4.5} mb={1}><ReadAloud text={[weatherSay(w, t, lang, district), ...advice.map((a) => a.text)]} /></Box>
@@ -251,7 +251,7 @@ const WeatherDashboard = () => {
             </Card>
           </Grid>
           <Grid item xs={12} md={6}>
-            <Card variant="outlined" sx={{ borderRadius: 3 }}>
+            <Card variant="outlined" sx={{ borderRadius: 2 }}>
               <CardContent>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{t('week')}</Typography>
                 <Box component="ul" display="flex" gap={1} sx={{ overflowX: 'auto', py: 1, px: 0, m: 0, listStyle: 'none', scrollSnapType: 'x mandatory' }}>
@@ -259,7 +259,7 @@ const WeatherDashboard = () => {
                     const [Icon, color] = codeIcon(w.daily.weather_code[i]);
                     return (
                       <Box component="li" key={d} sx={{
-                        flex: '0 0 78px', scrollSnapAlign: 'start', textAlign: 'center', py: 1.25, px: 0.5, borderRadius: 3,
+                        flex: '0 0 78px', scrollSnapAlign: 'start', textAlign: 'center', py: 1.25, px: 0.5, borderRadius: 2,
                         border: '1px solid', borderColor: i === 0 ? 'primary.main' : 'divider', bgcolor: i === 0 ? 'tint.main' : 'transparent',
                       }}>
                         <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{i === 0 ? t('today') : weekday(d, lang)}</Typography>
@@ -279,7 +279,7 @@ const WeatherDashboard = () => {
             </Card>
           </Grid>
           <Grid item xs={12} md={6}>
-            <Card variant="outlined" sx={{ borderRadius: 3 }}>
+            <Card variant="outlined" sx={{ borderRadius: 2 }}>
               <CardContent>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>{t('hourly')}</Typography>
                 <Box sx={{ height: { xs: 260, sm: 352 } }}>

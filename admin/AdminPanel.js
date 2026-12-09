@@ -6,6 +6,7 @@ import {
 import { adminApi, getCurrentUser } from '../services/api';
 import { useCopy, pick, districtName } from '../i18n';
 import { CATEGORY_LABELS, SEVERITY_LABELS, STATUS_LABELS } from '../risk_management/IssueReports';
+import { panelSx } from '../ui/Layout';
 
 const STATUS_KEYS = ['open', 'in_review', 'resolved', 'rejected'];
 const SEVERITY_COLOR = { critical: 'error', high: 'warning', medium: 'info', low: 'default' };
@@ -79,7 +80,7 @@ function ReportCard({ report, onSaved }) {
             {report.photoUrls.map((u) => (
               <a key={u} href={u} target="_blank" rel="noreferrer">
                 <img src={u} alt={t('photo')} referrerPolicy="no-referrer"
-                  style={{ width: 'clamp(72px, 22vw, 96px)', height: 'clamp(72px, 22vw, 96px)', objectFit: 'cover', borderRadius: 4 }} />
+                  style={{ width: 'clamp(72px, 22vw, 96px)', height: 'clamp(72px, 22vw, 96px)', objectFit: 'cover', borderRadius: 2 }} />
               </a>
             ))}
           </Box>
@@ -262,7 +263,7 @@ const AdminPanel = () => {
   const { t } = useCopy(COPY);
   const [section, setSection] = useState(0);
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 }, backgroundColor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+    <Box sx={panelSx}>
       <Typography variant="h6" gutterBottom>{t('title')}</Typography>
       <Tabs value={section} onChange={(e, i) => setSection(i)} variant="fullWidth" sx={{ mb: 2, maxWidth: 420 }}>
         <Tab label={t('reportsTab')} />
