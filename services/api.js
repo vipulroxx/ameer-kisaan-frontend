@@ -180,6 +180,8 @@ export const adminApi = {
   users: (cursor) => request(`/admin/users?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`),
   updateUser: (id, changes) => request(`/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', json: changes }),
   reports: (status) => request(`/reports/admin?status=${encodeURIComponent(status)}`),
+  insights: (day) => request(`/admin/insights${day ? `?day=${encodeURIComponent(day)}` : ''}`),
+  insightsHistory: () => request('/admin/insights/history?days=60'),
   updateReport: (ownerId, id, { status, adminNote }) => request(
     `/reports/${encodeURIComponent(ownerId)}/${encodeURIComponent(id)}`,
     { method: 'PATCH', json: { status, adminNote: adminNote || null } },
