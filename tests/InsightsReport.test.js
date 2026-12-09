@@ -52,6 +52,6 @@ it('shows the headline numbers, alerts, profit estimate and saved days', async (
   expect(screen.getByText('1 serious problem report(s) are still open.')).toBeInTheDocument();
   expect(screen.getAllByText('₹2,10,700').length).toBeGreaterThan(0);
   expect(screen.getByText('How to grow dragon fruit?')).toBeInTheDocument();
-  expect(await screen.findByText('2026-12-09')).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: '2026-12-09' })).toBeInTheDocument();
   expect(await axe(container)).toHaveNoViolations();
 });
