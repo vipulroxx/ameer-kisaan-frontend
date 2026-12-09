@@ -107,3 +107,16 @@ it('RichText renders bullets and citations', () => {
   expect(screen.getByText('one')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: '2' })).toHaveAttribute('href', 'https://x.org');
 });
+
+it('offers follow-up questions under the latest answer and asks one on tap', async () => {
+  window.localStorage.setItem('ak-lang', 'en');
+  assistantApi.ask.mockResolvedValueOnce({ ...ANSWER, followUps: ['How much seed per acre?', 'When to harvest?'] });
+  render(<LanguageProvider><KisaanAssistant /></LanguageProvider>);
+  await ask('When to sow wheat?');
+  const next = await screen.findByRole('button', { name: /How much seed per acre\?/ });
+  expect(screen.getByText('You could also ask')).toBeInTheDocument();
+  fireEvent.click(next);
+  await waitFor(() => expect(assistantApi.ask).toHaveBeenLastCalledWith('How much seed per acre?', 'en', null, 'c'.repeat(32)));
+  // Only the newest answer shows suggestions.
+  await waitFor(() => expect(screen.queryByRole('button', { name: /When to harvest\?/ })).toBeNull());
+});

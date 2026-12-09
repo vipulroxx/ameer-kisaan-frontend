@@ -1,7 +1,8 @@
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Box, Typography, IconButton, Tooltip, Alert, InputBase, Paper, Chip, Link, MenuItem, Select, Avatar, Stack,
-  Drawer, List, ListItem, ListItemButton, ListItemText, Divider,
+  Drawer, List, ListItem, ListItemButton, ListItemText, Divider, Button,
 } from '@mui/material';
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
@@ -45,7 +46,7 @@ const COPY = {
     sources: 'Sources',
     allDistricts: 'Any district',
     working: ['Searching the farm guides…', 'Checking the web and weather…', 'Writing the answer…'],
-    steps: { guides: 'Guides', web: 'Web', weather: 'Weather' },
+    steps: { guides: 'Guides', web: 'Web', weather: 'Weather' }, followUps: 'You could also ask',
     disclaimer: 'Kisaan AI can make mistakes. Check chemical doses on the label and with your agriculture officer. Your questions are answered by AI providers (Groq and Google).',
     suggestions: [
       ['crop', 'When should I sow wheat in Jharkhand and which varieties are good?'],
@@ -78,7 +79,7 @@ const COPY = {
     sources: 'स्रोत',
     allDistricts: 'कोई भी ज़िला',
     working: ['खेती गाइड में खोज रहे हैं…', 'वेब और मौसम देख रहे हैं…', 'जवाब लिख रहे हैं…'],
-    steps: { guides: 'गाइड', web: 'वेब', weather: 'मौसम' },
+    steps: { guides: 'गाइड', web: 'वेब', weather: 'मौसम' }, followUps: 'आप यह भी पूछ सकते हैं',
     disclaimer: 'किसान AI से गलती हो सकती है। दवा की मात्रा लेबल और कृषि अधिकारी से ज़रूर जाँचें। आपके सवालों का जवाब AI सेवाएँ (Groq और Google) देती हैं।',
     suggestions: [
       ['crop', 'झारखंड में गेहूँ की बुवाई कब करें और कौन सी किस्म अच्छी है?'],
@@ -172,6 +173,24 @@ function AnswerActions({ text, lang, t }) {
   );
 }
 
+// Suggested next questions under the latest answer: one tap asks it.
+function FollowUps({ items, onPick, t }) {
+  if (!items?.length) return null;
+  return (
+    <Box sx={{ mt: 1.5 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>{t('followUps')}</Typography>
+      <Stack spacing={0.75} sx={{ mt: 0.75 }}>
+        {items.map((q) => (
+          <Button key={q} onClick={() => onPick(q)} variant="outlined" endIcon={<ArrowForwardRoundedIcon />}
+            sx={{ justifyContent: 'space-between', textAlign: 'left', borderRadius: 3, py: 1, px: 1.75, fontWeight: 600, lineHeight: 1.35, textTransform: 'none' }}>
+            {q}
+          </Button>
+        ))}
+      </Stack>
+    </Box>
+  );
+}
+
 function Steps({ steps, t }) {
   if (!steps?.length) return null;
   return (
@@ -251,7 +270,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
       setConversationId(cid || null);
       setMessages(items.slice().reverse().flatMap((i) => [
         { role: 'user', text: i.question },
-        { role: 'assistant', text: i.answer, grounded: i.grounded, steps: i.steps || [],
+        { role: 'assistant', text: i.answer, grounded: i.grounded, steps: i.steps || [], followUps: i.followUps || [],
           sources: (i.sources || []).map((s) => (typeof s === 'string' ? { title: s, kind: 'guide' } : s)) },
       ]));
     });
@@ -302,7 +321,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
     try {
       const res = await assistantApi.ask(text, lang, district || null, conversationId);
       if (res.conversationId) setConversationId(res.conversationId);
-      setMessages((m) => [...m, { role: 'assistant', text: res.answer, grounded: res.grounded, sources: res.sources, steps: res.steps }]);
+      setMessages((m) => [...m, { role: 'assistant', text: res.answer, grounded: res.grounded, sources: res.sources, steps: res.steps, followUps: res.followUps || [] }]);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -410,6 +429,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
                 <RichText text={m.text} sources={m.sources} />
                 <Sources sources={m.sources} t={t} />
                 <AnswerActions text={m.text} lang={lang} t={t} />
+                {i === messages.length - 1 && !busy && <FollowUps items={m.followUps} onPick={ask} t={t} />}
               </Box>
             </Box>
           )))}
