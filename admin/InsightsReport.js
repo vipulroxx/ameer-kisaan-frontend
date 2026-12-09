@@ -44,7 +44,7 @@ const COPY = {
       open: 'Open', over7: 'Waiting > 7 days', urgent: 'Serious and open', oldest: 'Oldest open (days)', resolve: 'Average time to resolve (hours)',
       status: 'Status', severity: 'Severity', posts: 'Posts', replies: 'Replies', likes: 'Likes', posters: 'Farmers who posted (7 days)',
       unanswered: 'Posts with no reply (7 days)', topPosts: 'Most liked this week', cost0: 'Running cost', revenue: 'Revenue',
-      aiReq: 'AI requests today', aiTok: 'AI tokens today', embeds: 'Search embeddings today', noHistory: 'No saved days yet. The first one is saved tomorrow at 7 AM.',
+      aiReq: 'AI requests today', aiTok: 'AI tokens today', embeds: 'Search embeddings today', noHistory: 'No saved days yet. The app saves each day by itself; the first one appears tomorrow.',
     },
     topics: { pest: 'Pests', disease: 'Diseases', weather: 'Weather', sowing: 'Sowing & seed', fertiliser: 'Fertiliser', irrigation: 'Water',
       harvest: 'Harvest & yield', market: 'Prices & selling', schemes: 'Schemes & loans', my_farm: 'Own farm records', other: 'Other' },
@@ -83,7 +83,7 @@ const COPY = {
       open: 'खुली', over7: '7 दिन से ज़्यादा इंतज़ार', urgent: 'गंभीर और खुली', oldest: 'सबसे पुरानी खुली (दिन)', resolve: 'सुलझाने में औसत समय (घंटे)',
       status: 'स्थिति', severity: 'गंभीरता', posts: 'पोस्ट', replies: 'जवाब', likes: 'पसंद', posters: 'पोस्ट करने वाले किसान (7 दिन)',
       unanswered: 'बिना जवाब की पोस्ट (7 दिन)', topPosts: 'इस हफ़्ते सबसे पसंद की गई', cost0: 'चलाने का खर्च', revenue: 'कमाई',
-      aiReq: 'आज AI अनुरोध', aiTok: 'आज AI टोकन', embeds: 'आज खोज एम्बेडिंग', noHistory: 'अभी कोई दिन सहेजा नहीं गया। पहला कल सुबह 7 बजे सहेजा जाएगा।',
+      aiReq: 'आज AI अनुरोध', aiTok: 'आज AI टोकन', embeds: 'आज खोज एम्बेडिंग', noHistory: 'अभी कोई दिन सहेजा नहीं गया। ऐप हर दिन ख़ुद सहेजता है; पहला कल दिखेगा।',
     },
     topics: { pest: 'कीट', disease: 'रोग', weather: 'मौसम', sowing: 'बुवाई और बीज', fertiliser: 'खाद', irrigation: 'पानी',
       harvest: 'कटाई और उपज', market: 'भाव और बिक्री', schemes: 'योजनाएँ और ऋण', my_farm: 'अपने खेत का रिकॉर्ड', other: 'अन्य' },
@@ -377,8 +377,10 @@ export default function InsightsReport() {
 
         <Section title={t('s.history')}>
           {history.length ? (
-            <SimpleTable head={[t('day'), t('k.users'), t('k.active'), t('k.ai'), t('k.crops'), t('k.net'), t('k.reports')]}
-              rows={history.slice().reverse().map((h) => [h.day, num(h.users), num(h.dailyActive), num(h.aiQuestions), num(h.activeCrops), rs(h.expectedNetRs), num(h.openReports)])} />
+            <SimpleTable head={[t('day'), t('k.users'), t('k.active'), t('k.ai'), t('k.crops'), t('k.net'), t('k.reports'), t('attention')]}
+              rows={history.slice().reverse().map((h) => [
+                <Button size="small" onClick={() => setDay(h.day)} sx={{ minWidth: 0, p: 0 }}>{h.day}</Button>,
+                num(h.users), num(h.dailyActive), num(h.aiQuestions), num(h.activeCrops), rs(h.expectedNetRs), num(h.openReports), num(h.alertCount)])} />
           ) : <Typography variant="body2" color="text.secondary">{t('f.noHistory')}</Typography>}
         </Section>
       </Stack>

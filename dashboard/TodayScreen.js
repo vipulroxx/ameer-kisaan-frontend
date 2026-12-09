@@ -7,10 +7,12 @@ import { fetchWeather, farmAdvisories, codeText, WEATHER_COPY, weatherSay } from
 import ReadAloud from '../ui/ReadAloud';
 import { getPreferences } from '../services/preferences';
 import { useCopy, districtName } from '../i18n';
+import { adminApi } from '../services/api';
 
 const COPY = {
   en: {
     morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening',
+    report: 'Daily report ready: {d}', reportSub: '{u} users · {q} AI questions · {a} things need attention', reportOk: '{u} users · {q} AI questions · nothing needs attention',
     weatherCta: 'Full forecast', ask: 'Ask Kisaan AI anything…', askSub: 'Crops, pests, weather, schemes. Type or speak.',
     quick: 'What would you like to do?', help: 'Need to talk to someone?', kcc: 'Kisan Call Centre · free',
     actions: {
@@ -21,6 +23,7 @@ const COPY = {
   },
   hi: {
     morning: 'सुप्रभात', afternoon: 'नमस्ते', evening: 'शुभ संध्या',
+    report: 'दैनिक रिपोर्ट तैयार: {d}', reportSub: '{u} उपयोगकर्ता · {q} AI सवाल · {a} बातों पर ध्यान दें', reportOk: '{u} उपयोगकर्ता · {q} AI सवाल · सब ठीक',
     weatherCta: 'पूरा मौसम', ask: 'किसान AI से कुछ भी पूछें…', askSub: 'फसल, कीट, मौसम, योजना। लिखें या बोलें।',
     quick: 'आज क्या करना है?', help: 'किसी से बात करनी है?', kcc: 'किसान कॉल सेंटर · मुफ़्त',
     actions: {
@@ -111,6 +114,27 @@ function WeatherSummary({ onOpen }) {
 }
 
 // The home screen after sign-in: today's weather, one tap to Kisaan AI, and big tiles for everything else.
+// Admins only: the latest saved daily report (the server saves one every day by itself).
+function ReportReady({ onOpen, t }) {
+  const [last, setLast] = useState(null);
+  useEffect(() => {
+    let live = true;
+    adminApi.insightsHistory().then((h) => { if (live) setLast((h.items || []).slice(-1)[0] || null); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  if (!last) return null;
+  const vars = { d: last.day, u: last.users ?? 0, q: last.aiQuestions ?? 0, a: last.alertCount ?? 0 };
+  return (
+    <ButtonBase onClick={onOpen} focusRipple sx={{
+      display: 'block', textAlign: 'left', p: 2, borderRadius: 2, border: '1px solid',
+      borderColor: last.highAlerts ? 'warning.main' : 'divider', bgcolor: 'background.paper',
+    }}>
+      <Typography sx={{ fontWeight: 800 }}>📊 {t('report', vars)}</Typography>
+      <Typography variant="body2" color="text.secondary">{t(vars.a ? 'reportSub' : 'reportOk', vars)}</Typography>
+    </ButtonBase>
+  );
+}
+
 export default function TodayScreen({ user, onGo }) {
   const { t } = useCopy(COPY);
   const first = (user?.username || '').trim().split(/\s+/)[0];
@@ -122,6 +146,8 @@ export default function TodayScreen({ user, onGo }) {
           {greeting(t)}{first ? `, ${first}` : ''}
         </Typography>
       </Box>
+
+      {user?.role === 'admin' && <ReportReady onOpen={() => onGo('admin')} t={t} />}
 
       <WeatherSummary onOpen={() => onGo('weather')} />
 
