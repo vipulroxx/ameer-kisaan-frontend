@@ -7,13 +7,14 @@ import { adminApi, getCurrentUser } from '../services/api';
 import { useCopy, pick, districtName } from '../i18n';
 import { CATEGORY_LABELS, SEVERITY_LABELS, STATUS_LABELS } from '../risk_management/IssueReports';
 import { panelSx } from '../ui/Layout';
+import InsightsReport from './InsightsReport';
 
 const STATUS_KEYS = ['open', 'in_review', 'resolved', 'rejected'];
 const SEVERITY_COLOR = { critical: 'error', high: 'warning', medium: 'info', low: 'default' };
 
 const COPY = {
   en: {
-    title: 'Admin', reportsTab: 'Issue reports', usersTab: 'Users', severity: '{s} severity', farmer: 'Farmer', unknown: 'Unknown', phone: 'Phone',
+    title: 'Admin', reportsTab: 'Issue reports', usersTab: 'Users', insightsTab: 'Daily report', severity: '{s} severity', farmer: 'Farmer', unknown: 'Unknown', phone: 'Phone',
     notGiven: 'not given', reported: 'Reported {d}', status: 'Status', note: 'Note to farmer', saving: 'Saving…', photo: 'Reported crop',
     noteHelp: 'The farmer sees this note on their report. Say what to do next or when you will visit.',
     savedMsg: 'Saved: {crop} report from {name} is now {status}.', none: 'No reports with status "{s}".',
@@ -23,7 +24,7 @@ const COPY = {
     qEnable: "Enable {n}'s account?", qDisable: "Disable {n}'s account? They will be signed out and unable to log in.",
   },
   hi: {
-    title: 'एडमिन', reportsTab: 'समस्या रिपोर्ट', usersTab: 'उपयोगकर्ता', severity: 'गंभीरता: {s}', farmer: 'किसान', unknown: 'अज्ञात', phone: 'फ़ोन',
+    title: 'एडमिन', reportsTab: 'समस्या रिपोर्ट', usersTab: 'उपयोगकर्ता', insightsTab: 'दैनिक रिपोर्ट', severity: 'गंभीरता: {s}', farmer: 'किसान', unknown: 'अज्ञात', phone: 'फ़ोन',
     notGiven: 'नहीं दिया', reported: 'दर्ज: {d}', status: 'स्थिति', note: 'किसान के लिए नोट', saving: 'सहेजा जा रहा है…', photo: 'रिपोर्ट की गई फसल',
     noteHelp: 'किसान यह नोट अपनी रिपोर्ट पर देखेगा। आगे क्या करना है या आप कब आएँगे, लिखें।',
     savedMsg: 'सहेजा गया: {name} की {crop} रिपोर्ट अब "{status}" है।', none: '"{s}" स्थिति की कोई रिपोर्ट नहीं।',
@@ -265,11 +266,14 @@ const AdminPanel = () => {
   return (
     <Box sx={panelSx}>
       <Typography variant="h6" gutterBottom>{t('title')}</Typography>
-      <Tabs value={section} onChange={(e, i) => setSection(i)} variant="fullWidth" sx={{ mb: 2, maxWidth: 420 }}>
+      <Tabs value={section} onChange={(e, i) => setSection(i)} variant="scrollable" scrollButtons={false} sx={{ mb: 3 }}>
+        <Tab label={t('insightsTab')} />
         <Tab label={t('reportsTab')} />
         <Tab label={t('usersTab')} />
       </Tabs>
-      {section === 0 ? <ReportQueue /> : <UserList />}
+      {section === 0 && <InsightsReport />}
+      {section === 1 && <ReportQueue />}
+      {section === 2 && <UserList />}
     </Box>
   );
 };
