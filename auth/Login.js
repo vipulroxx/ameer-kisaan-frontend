@@ -41,7 +41,7 @@ const Login = ({ onLogin, error, toggleForm }) => {
 
   return (
     <Box display="flex" justifyContent="center" sx={{ py: { xs: 1, sm: 5 } }}>
-      <Box sx={{ width: '100%', maxWidth: 440, p: { xs: 2.5, sm: 4 }, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+      <Box sx={{ width: '100%', maxWidth: 440, p: { xs: 2.5, sm: 4 }, borderRadius: 2, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
         <AuthBanner />
         <Box display="flex" justifyContent="space-between" alignItems="flex-start">
           <Box>

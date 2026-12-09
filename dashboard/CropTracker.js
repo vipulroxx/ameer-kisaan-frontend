@@ -23,7 +23,7 @@ import ReadAloud from '../ui/ReadAloud';
 
 const COPY = {
   en: {
-    title: 'My crops', intro: 'Record each growth stage with a photo. Kisaan AI checks the timing against the Jharkhand crop calendar and tells you what to do when a stage is early or late.',
+    title: 'My crops', short: 'Record each stage with a photo.', intro: 'Record each growth stage with a photo. Kisaan AI checks the timing against the Jharkhand crop calendar and tells you what to do when a stage is early or late.',
     start: 'Start tracking a crop', none: 'No crops yet. Start tracking the crop you have sown this season.',
     sownOn: 'Sowing date', area: 'Area (acres)', variety: 'Variety', dayN: 'Day {n} after sowing',
     usual: 'Usually day {a}–{b} ({from} – {to})', seenOn: 'Seen on {date} (day {n})',
@@ -52,7 +52,7 @@ const COPY = {
     say: '{crop}. Sown on {date}. Day {n}. Next: {stage}, {when}.', sayDone: '{crop}. Sown on {date}. All stages recorded.',
   },
   hi: {
-    title: 'मेरी फसलें', intro: 'हर बढ़वार चरण को फ़ोटो के साथ दर्ज करें। ऐप झारखंड फसल कैलेंडर से समय मिलाता है और चरण जल्दी या देर से हो तो उपाय बताता है।',
+    title: 'मेरी फसलें', short: 'हर चरण फ़ोटो के साथ दर्ज करें।', intro: 'हर बढ़वार चरण को फ़ोटो के साथ दर्ज करें। ऐप झारखंड फसल कैलेंडर से समय मिलाता है और चरण जल्दी या देर से हो तो उपाय बताता है।',
     start: 'नई फसल दर्ज करें', none: 'अभी कोई फसल दर्ज नहीं। इस मौसम में बोई फसल दर्ज करें।',
     sownOn: 'बुवाई की तारीख', area: 'रकबा (एकड़)', variety: 'किस्म', dayN: 'बुवाई के बाद दिन {n}',
     usual: 'आमतौर पर दिन {a}–{b} ({from} – {to})', seenOn: '{date} को देखा (दिन {n})',
@@ -138,7 +138,7 @@ function NewCycleDialog({ open, onClose, onCreated, crops, initialCrop, t, lang 
                 const on = form.crop === c.key;
                 return (
                   <ButtonBase key={c.key} role="radio" aria-checked={on} onClick={() => setForm({ ...form, crop: c.key })} focusRipple
-                    sx={{ flexDirection: 'column', p: 1, borderRadius: 2.5, border: '2px solid', borderColor: on ? 'primary.main' : 'divider', bgcolor: on ? 'tint.main' : 'transparent' }}>
+                    sx={{ flexDirection: 'column', p: 1, borderRadius: 1.5, border: '2px solid', borderColor: on ? 'primary.main' : 'divider', bgcolor: on ? 'tint.main' : 'transparent' }}>
                     <Box sx={{ width: 48 }} aria-hidden><CropArt group={c.group} /></Box>
                     <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', lineHeight: 1.2, mt: 0.5, textAlign: 'center' }}>{pick(c.name, lang).split(' (')[0]}</Typography>
                   </ButtonBase>
@@ -370,7 +370,7 @@ function CycleCard({ cycle, crop, onChange, onDelete, t, lang }) {
   };
 
   return (
-    <Card variant="outlined" sx={{ borderRadius: 3 }}>
+    <Card variant="outlined" sx={{ borderRadius: 2 }}>
       <CardContent>
         <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
           <Box display="flex" gap={1.5} alignItems="center" minWidth={0}>
@@ -397,7 +397,7 @@ function CycleCard({ cycle, crop, onChange, onDelete, t, lang }) {
             <Typography variant="caption" color="text.secondary">{lang === 'hi' ? 'दिन' : 'days'}</Typography>
           </Box>
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <LinearProgress variant="determinate" value={(cycle.recorded / cycle.total) * 100} sx={{ height: 10, borderRadius: 5 }}
+            <LinearProgress variant="determinate" value={(cycle.recorded / cycle.total) * 100} sx={{ height: 10, borderRadius: 2 }}
               aria-label={t('progress', { done: cycle.recorded, total: cycle.total })} />
             <Typography variant="caption" color="text.secondary">{t('progress', { done: cycle.recorded, total: cycle.total })}</Typography>
           </Box>
@@ -406,7 +406,7 @@ function CycleCard({ cycle, crop, onChange, onDelete, t, lang }) {
         {/* Next step, big and clear. */}
         {next ? (
           <Box sx={{
-            mt: 2, p: 1.75, borderRadius: 3, display: 'flex', gap: 1.5, alignItems: 'center',
+            mt: 2, p: 1.75, borderRadius: 2, display: 'flex', gap: 1.5, alignItems: 'center',
             bgcolor: next.status === 'overdue' ? 'rgba(211,47,47,0.08)' : 'tint.main', border: '1px solid',
             borderColor: next.status === 'overdue' ? 'error.main' : 'transparent',
           }}>
@@ -536,7 +536,7 @@ const CropTracker = ({ startCrop, onStarted }) => {
 
   return (
     <Box>
-      <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Sprout />}
+      <ScreenHeader title={t('title')} subtitle={t('short')} speak={[t('title'), t('intro')]} art={<Sprout />}
         action={<Button variant="contained" startIcon={<AddIcon />} onClick={() => setAdding(true)} disabled={!crops.length}>{t('start')}</Button>} />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
       {loading && <CircularProgress size={24} />}

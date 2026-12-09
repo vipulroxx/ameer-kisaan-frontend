@@ -21,6 +21,7 @@ import { getPreferences, savePreferences, resetPreferences } from '../services/p
 import { TEXT_SIZES, setTextSize, applyTextSize, useAppearance } from '../services/appearance';
 import { passwordChecks as baseChecks } from '../utils/validators';
 import { useCopy, DISTRICTS } from '../i18n';
+import ScreenHeader from '../ui/ScreenHeader';
 
 const COPY = {
   en: {
@@ -53,7 +54,7 @@ const COPY = {
       items: [
         ['Aadhaar and PAN', 'Not collected. The app never asks for these numbers.'],
         ['Issue reports and crop progress', 'Your report, stage photos, name and mobile number (if you added one) are seen by agriculture officers so they can call you back.'],
-        ['Kisaan AI questions', 'Kept for 90 days so you can see past answers, with phone numbers, emails, Aadhaar and PAN numbers removed first. Web searches send only the question text, never your name.'],
+        ['Kisaan AI questions', 'Kept for 90 days so you can see past answers, with phone numbers, emails, Aadhaar and PAN numbers removed first. Web searches send only the question text, never your name. To answer questions about your farm, Kisaan AI also reads a short summary of your crops, stock and reports, never your name, phone or email.'],
         ['Forum posts', 'Visible to every signed-in member under your name. Aadhaar, PAN, phone numbers and emails are removed automatically.'],
         ['Activity log', 'Sign-ins and important actions are logged with the device IP address for security, and deleted after one year.'],
         ['Inventory and crop tracker', 'Private to your account until you send a crop report.'],
@@ -99,7 +100,7 @@ const COPY = {
       items: [
         ['आधार और PAN', 'इन्हें नहीं लिया जाता। ऐप कभी ये नंबर नहीं माँगता।'],
         ['समस्या रिपोर्ट और फसल प्रगति', 'आपकी रिपोर्ट, चरणों की फ़ोटो, नाम और मोबाइल नंबर (अगर दिया है) कृषि अधिकारी देखते हैं ताकि वे आपको फ़ोन कर सकें।'],
-        ['किसान AI के सवाल', '90 दिन तक रखे जाते हैं ताकि पुराने जवाब देख सकें; फ़ोन, ईमेल, आधार और PAN नंबर पहले हटा दिए जाते हैं। वेब खोज में सिर्फ़ सवाल जाता है, आपका नाम कभी नहीं।'],
+        ['किसान AI के सवाल', '90 दिन तक रखे जाते हैं ताकि पुराने जवाब देख सकें; फ़ोन, ईमेल, आधार और PAN नंबर पहले हटा दिए जाते हैं। वेब खोज में सिर्फ़ सवाल जाता है, आपका नाम कभी नहीं। आपके खेत के सवालों के लिए किसान AI आपकी फसलों, भंडार और शिकायतों का छोटा सार भी पढ़ता है, आपका नाम, फ़ोन या ईमेल नहीं।'],
         ['चौपाल की पोस्ट', 'सभी लॉग इन सदस्यों को आपके नाम के साथ दिखती हैं। आधार, PAN, फ़ोन नंबर और ईमेल अपने-आप हटा दिए जाते हैं।'],
         ['गतिविधि लॉग', 'सुरक्षा के लिए लॉग इन और ज़रूरी काम डिवाइस के IP पते के साथ दर्ज होते हैं, और एक साल बाद हटा दिए जाते हैं।'],
         ['भंडार और फसल ट्रैकर', 'फसल रिपोर्ट भेजने तक सिर्फ़ आपके खाते में निजी।'],
@@ -131,7 +132,7 @@ function Section({ id, title, subtitle, icon, children }) {
       <CardContent>
         <Box display="flex" alignItems="center" gap={1} mb={0.5}>
           <Box sx={{ color: 'primary.main', display: 'flex' }}>{icon}</Box>
-          <Typography variant="h6">{title}</Typography>
+          <Typography variant="h6" component="h2">{title}</Typography>
         </Box>
         {subtitle && <Typography variant="body2" color="text.secondary" mb={2}>{subtitle}</Typography>}
         {children}
@@ -375,8 +376,7 @@ const Settings = ({ user, tabs = [], onLogout }) => {
 
   return (
     <Box>
-      <Typography variant="h5">{t('title')}</Typography>
-      <Typography variant="body2" color="text.secondary" mb={3}>{t('subtitle')}</Typography>
+      <ScreenHeader title={t('title')} subtitle={t('subtitle')} />
       <Grid container spacing={3}>
         <Grid item xs={12} md={3} sx={{ display: { xs: 'none', md: 'block' } }}>
           <Card sx={{ position: 'sticky', top: 16 }}>

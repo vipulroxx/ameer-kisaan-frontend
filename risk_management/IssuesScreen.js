@@ -10,7 +10,7 @@ const IssuesScreen = ({ onAsk }) => {
   return (
     <>
       <IssueReports prefill={prefill} />
-      <Box mt={3} sx={{ p: { xs: 2, sm: 3 }, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <Box mt={4}>
         <RiskGuide onReport={(category) => setPrefill({ category, at: Date.now() })} onAsk={onAsk} />
       </Box>
     </>

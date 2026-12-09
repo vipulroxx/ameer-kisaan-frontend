@@ -7,7 +7,7 @@ import { useCopy } from '../i18n';
 // wider screens get a side menu. Groups with more than one screen show sub-tabs on top.
 export const GROUPS = [
   { key: 'today', icon: FaHome, views: ['today', 'weather'] },
-  { key: 'farm', icon: FaLeaf, views: ['crops', 'recommendations', 'inventory'] },
+  { key: 'farm', icon: FaLeaf, views: ['crops', 'guide', 'recommendations', 'inventory'] },
   { key: 'assistant', icon: FaRobot, views: ['assistant'], featured: true },
   { key: 'help', icon: FaHandsHelping, views: ['issues', 'schemes'] },
   { key: 'forum', icon: FaComments, views: ['forum'] },
@@ -70,7 +70,7 @@ export function SideMenu({ user, active, onGo }) {
           return (
             <ListItemButton key={key} selected={selected} onClick={() => onGo(key)} aria-current={selected ? 'page' : undefined}
               sx={{
-                borderRadius: 3, py: 1.25,
+                borderRadius: 2, py: 1.25,
                 '&.Mui-selected': { bgcolor: 'tint.main', color: 'primary.main' },
                 '&.Mui-selected:hover': { bgcolor: 'tint.main' },
               }}>
@@ -92,7 +92,7 @@ export function SubTabs({ group, view, onGo }) {
     <Tabs value={group.views.indexOf(view)} onChange={(e, i) => onGo(group.views[i])} variant="scrollable" scrollButtons={false}
       aria-label={t(`nav.${group.key}`)}
       sx={{
-        mb: { xs: 2, sm: 3 }, minHeight: 0,
+        mb: 3, minHeight: 0,
         '& .MuiTabs-indicator': { display: 'none' },
         '& .MuiTabs-flexContainer': { gap: 1 },
         '& .MuiTab-root': {

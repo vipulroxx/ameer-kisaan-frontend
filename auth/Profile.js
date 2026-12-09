@@ -243,7 +243,7 @@ const Profile = ({ userDetails }) => {
               <Box display="flex" justifyContent="space-between" mb={0.5}>
                 <Typography variant="body2" fontWeight={600}>{t('complete', { n: completeness })}</Typography>
               </Box>
-              <LinearProgress variant="determinate" value={completeness} sx={{ height: 8, borderRadius: 4, mb: 1 }} />
+              <LinearProgress variant="determinate" value={completeness} sx={{ height: 8, borderRadius: 2, mb: 1 }} />
               <Typography variant="body2" color="text.secondary">
                 {t('finish', { list: todo.join(t('and')) })}{' '}
                 <Button key="doit" size="small" onClick={startEdit} sx={{ minHeight: 0, p: 0, px: 1 }}>{t('doIt')}</Button>

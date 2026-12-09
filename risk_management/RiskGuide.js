@@ -59,12 +59,12 @@ const RiskGuide = ({ onReport, onAsk }) => {
     <Box>
       <Typography variant="h6" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('intro')}</Typography>
-      <Grid container spacing={1.5}>
+      <Grid container spacing={2}>
         {RISKS.map((r) => {
           const I = ICONS[r.icon];
           return (
             <Grid item xs={6} sm={4} md={3} key={r.key}>
-              <Card variant="outlined" sx={{ height: '100%', borderRadius: 3 }}>
+              <Card variant="outlined" sx={{ height: '100%', borderRadius: 2 }}>
                 <CardActionArea onClick={() => setOpen(r.key)} sx={{ height: '100%', alignItems: 'flex-start' }}>
                   <CardContent sx={{ p: 1.75 }}>
                     <Box aria-hidden sx={{ width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 20, color: '#fff', bgcolor: TONES[r.key] || TONES.other, mb: 1 }}><I /></Box>
@@ -77,7 +77,7 @@ const RiskGuide = ({ onReport, onAsk }) => {
           );
         })}
       </Grid>
-      <Box sx={{ mt: 3, p: 2, borderRadius: 3, bgcolor: 'rgba(46,125,50,0.06)' }}>
+      <Box sx={{ mt: 3, p: 2, borderRadius: 2, bgcolor: 'rgba(46,125,50,0.06)' }}>
         <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>{t('helplines')}</Typography>
         <HelplineList lang={lang} />
       </Box>
