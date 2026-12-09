@@ -9,7 +9,7 @@ it('returns defaults when nothing is saved', () => {
 it('saves and merges changes', () => {
   savePreferences({ startTab: 'forum' });
   savePreferences({ district: 'Gumla' });
-  expect(getPreferences()).toEqual({ startTab: 'forum', district: 'Gumla' });
+  expect(getPreferences()).toEqual({ ...DEFAULT_PREFERENCES, startTab: 'forum', district: 'Gumla' });
 });
 
 it('survives corrupt or non-object storage', () => {

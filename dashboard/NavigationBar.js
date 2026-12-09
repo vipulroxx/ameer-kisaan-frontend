@@ -56,7 +56,7 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
   };
 
   return (
-    <AppBar position="static" style={{ backgroundColor: theme.palette.primary.main, boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.2)' }}>
+    <AppBar position="static" color="inherit" sx={{ bgcolor: 'brand.main', color: 'brand.contrastText', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.18)' }}>
       <Toolbar sx={{ px: { xs: 1, sm: 2 } }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" width="100%" gap={1}>
           <Tooltip title={t('home')}>
@@ -76,7 +76,7 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
             <Tooltip title={t('switchLang')}>
               <Button onClick={() => setLang(other.code)} aria-label={`${t('switchLang')}: ${other.label}`} size="small"
                 startIcon={<TranslateIcon sx={{ display: { xs: 'none', sm: 'block' } }} />}
-                sx={{ color: 'primary.contrastText', minWidth: 0, px: 1, fontWeight: 700, whiteSpace: 'nowrap' }}>
+                sx={{ color: 'brand.contrastText', minWidth: 0, px: 1, fontWeight: 700, whiteSpace: 'nowrap' }}>
                 {other.code === 'hi' ? 'हिं' : 'EN'}
               </Button>
             </Tooltip>
@@ -88,7 +88,7 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
                   aria-haspopup="menu"
                   aria-expanded={open ? 'true' : undefined}
                   sx={{
-                    color: 'primary.contrastText', minWidth: 0, px: { xs: 0.5, sm: 1.5 }, gap: 1,
+                    color: 'brand.contrastText', minWidth: 0, px: { xs: 0.5, sm: 1.5 }, gap: 1,
                     '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
                   }}
                 >

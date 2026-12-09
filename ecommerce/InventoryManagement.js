@@ -174,7 +174,7 @@ const InventoryManagement = () => {
   );
 
   return (
-    <Box sx={{ bgcolor: '#fff', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
         <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditing(null)}>{t('add')}</Button>

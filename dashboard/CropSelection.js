@@ -106,7 +106,7 @@ const CropSelection = ({ trackCrop }) => {
   const [startCrop, setStartCrop] = useState(trackCrop || null);
   useEffect(() => { if (trackCrop) { setStartCrop(trackCrop); setTab(0); } }, [trackCrop]);
   return (
-    <Box sx={{ bgcolor: '#fff', borderRadius: 3, p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
       <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 2 }} variant="fullWidth">
         <Tab label={t('myCrops')} />
         <Tab label={t('guide')} />

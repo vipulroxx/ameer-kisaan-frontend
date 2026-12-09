@@ -262,7 +262,7 @@ const AdminPanel = () => {
   const { t } = useCopy(COPY);
   const [section, setSection] = useState(0);
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 }, backgroundColor: '#fff', borderRadius: 2, boxShadow: 2 }}>
+    <Box sx={{ p: { xs: 2, sm: 3 }, backgroundColor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
       <Typography variant="h6" gutterBottom>{t('title')}</Typography>
       <Tabs value={section} onChange={(e, i) => setSection(i)} variant="fullWidth" sx={{ mb: 2, maxWidth: 420 }}>
         <Tab label={t('reportsTab')} />

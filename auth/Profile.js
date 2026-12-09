@@ -210,7 +210,7 @@ const Profile = ({ userDetails }) => {
           <Avatar sx={{
               mt: { xs: -5, sm: -6 },
               width: { xs: 80, sm: 96 }, height: { xs: 80, sm: 96 }, fontSize: { xs: 30, sm: 36 }, fontWeight: 800,
-              bgcolor: 'secondary.main', color: 'secondary.contrastText', border: '4px solid #fff',
+              bgcolor: 'secondary.main', color: 'secondary.contrastText', border: '4px solid', borderColor: 'background.paper',
             }}>
             {initials(user.username)}
           </Avatar>
