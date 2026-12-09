@@ -1,12 +1,13 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import KisaanAssistant, { RichText } from '../collaboration/KisaanAssistant';
-import { assistantApi } from '../services/api';
+import { assistantApi, inventoryApi } from '../services/api';
 import { savePreferences } from '../services/preferences';
 import { LanguageProvider } from '../i18n';
 
 jest.mock('../services/api', () => ({
   assistantApi: { ask: jest.fn(), history: jest.fn(), clear: jest.fn(), conversations: jest.fn() },
+  inventoryApi: { create: jest.fn() }, cropsApi: { create: jest.fn(), calendar: jest.fn() }, reportsApi: { create: jest.fn() },
 }));
 
 const ANSWER = {
@@ -119,4 +120,31 @@ it('offers follow-up questions under the latest answer and asks one on tap', asy
   await waitFor(() => expect(assistantApi.ask).toHaveBeenLastCalledWith('How much seed per acre?', 'en', null, 'c'.repeat(32)));
   // Only the newest answer shows suggestions.
   await waitFor(() => expect(screen.queryByRole('button', { name: /When to harvest\?/ })).toBeNull());
+});
+
+it('saves a suggested action only after the farmer confirms it', async () => {
+  window.localStorage.setItem('ak-lang', 'en');
+  inventoryApi.create.mockResolvedValue({});
+  const onOpen = jest.fn();
+  assistantApi.ask.mockResolvedValueOnce({ ...ANSWER, actions: [{ type: 'add_stock', productName: 'Paddy', category: 'produce',
+    variety: 'Paddy', quantity: 10, unit: 'quintal', price: 0 }] });
+  render(<LanguageProvider><KisaanAssistant onOpen={onOpen} /></LanguageProvider>);
+  await ask('Add 10 quintal paddy to my stock');
+  expect(await screen.findByText('Add to my stock?')).toBeInTheDocument();
+  expect(inventoryApi.create).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText('Quantity'), { target: { value: '12' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await waitFor(() => expect(inventoryApi.create).toHaveBeenCalledWith(expect.objectContaining({ productName: 'Paddy', quantity: 12, unit: 'quintal' })));
+  fireEvent.click(await screen.findByRole('button', { name: 'Open My stock' }));
+  expect(onOpen).toHaveBeenCalledWith('inventory');
+});
+
+it('links the scheme cards an answer mentions', async () => {
+  window.localStorage.setItem('ak-lang', 'en');
+  const onOpenScheme = jest.fn();
+  assistantApi.ask.mockResolvedValueOnce({ ...ANSWER, schemes: ['pmkisan'] });
+  render(<LanguageProvider><KisaanAssistant onOpenScheme={onOpenScheme} /></LanguageProvider>);
+  await ask('PM-KISAN money stopped');
+  fireEvent.click(await screen.findByRole('button', { name: /₹6,000 every year/ }));
+  expect(onOpenScheme).toHaveBeenCalledWith('pmkisan');
 });
