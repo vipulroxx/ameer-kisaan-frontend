@@ -77,7 +77,7 @@ it('saves the start screen and district', () => {
   fireEvent.click(within(screen.getByRole('listbox')).getByText('Gumla'));
   expect(getPreferences()).toMatchObject({ startTab: 'forum', district: 'Gumla' });
   fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
-  expect(getPreferences()).toMatchObject({ startTab: 'weather', district: '' });
+  expect(getPreferences()).toMatchObject({ startTab: 'today', district: '' });
 });
 
 it('changes the theme and text size', () => {
