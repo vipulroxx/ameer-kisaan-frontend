@@ -30,7 +30,7 @@ const COPY = {
     activity: 'Your activity', inventory: 'Inventory', stock: 'Stock worth about {v}', noStock: 'Nothing in stock yet', failed: 'Could not load',
     reports: 'Issue reports', awaiting: '{n} awaiting an officer', noReports: 'No crop issues reported',
     questions: 'Kisaan AI questions', kept: 'Kept for 90 days', askAbout: 'Ask about crops, pests or schemes',
-    personal: 'Personal details', name: 'Name', nameHelp: 'Shown on your forum posts.', phone: 'Mobile number', phoneHelp: 'Agriculture officers call this number about your reports.',
+    personal: 'Personal details', name: 'Name', nameHelp: 'Shown on your forum posts.', phone: 'Mobile number (optional)', phoneHelp: 'Only used if an agriculture officer needs to call about your reports. Leave empty to remove it.',
     email: 'Email', emailFixed: "Your sign-in email can't be changed.", emailLabel: 'Email (used to sign in)',
     farm: 'Farm details', crops: 'Crops you grow', cropsHelp: 'Pick from the list or type your own and press Enter (up to 30).', noCrops: 'None chosen yet',
     notAdded: 'Not added yet', notProvided: 'Not provided',
@@ -44,7 +44,7 @@ const COPY = {
     activity: 'आपकी गतिविधि', inventory: 'भंडार', stock: 'लगभग {v} का भंडार', noStock: 'भंडार में अभी कुछ नहीं', failed: 'लोड नहीं हो सका',
     reports: 'समस्या रिपोर्ट', awaiting: '{n} अधिकारी के इंतज़ार में', noReports: 'कोई फसल समस्या दर्ज नहीं',
     questions: 'किसान AI से सवाल', kept: '90 दिन तक रखे जाते हैं', askAbout: 'फसल, कीट या योजनाओं के बारे में पूछें',
-    personal: 'निजी जानकारी', name: 'नाम', nameHelp: 'चौपाल की पोस्ट पर दिखता है।', phone: 'मोबाइल नंबर', phoneHelp: 'कृषि अधिकारी आपकी रिपोर्ट के बारे में इसी नंबर पर फ़ोन करेंगे।',
+    personal: 'निजी जानकारी', name: 'नाम', nameHelp: 'चौपाल की पोस्ट पर दिखता है।', phone: 'मोबाइल नंबर (ज़रूरी नहीं)', phoneHelp: 'सिर्फ़ तब काम आएगा जब कृषि अधिकारी को आपकी रिपोर्ट के बारे में फ़ोन करना हो। हटाने के लिए खाली छोड़ें।',
     email: 'ईमेल', emailFixed: 'लॉग इन वाला ईमेल बदला नहीं जा सकता।', emailLabel: 'ईमेल (लॉग इन के लिए)',
     farm: 'खेत की जानकारी', crops: 'आपकी फसलें', cropsHelp: 'सूची से चुनें या लिखकर Enter दबाएँ (30 तक)।', noCrops: 'अभी कोई नहीं चुनी',
     notAdded: 'अभी नहीं जोड़ा', notProvided: 'नहीं दिया',
@@ -169,7 +169,7 @@ const Profile = ({ userDetails }) => {
     // Send only what changed. (The API cannot clear a farm ID once set.)
     const changes = {};
     if (form.username.trim() !== user.username) changes.username = form.username.trim();
-    if (form.phoneNumber.trim() !== user.phoneNumber) changes.phoneNumber = form.phoneNumber.trim();
+    if (form.phoneNumber.trim() !== (user.phoneNumber || '')) changes.phoneNumber = form.phoneNumber.trim();
     if (form.farmId && form.farmId !== user.farmId) changes.farmId = form.farmId;
     if (JSON.stringify(form.preferredCrops) !== JSON.stringify(user.preferredCrops || [])) changes.preferredCrops = form.preferredCrops;
     if (!Object.keys(changes).length) { setEditing(false); return; }
@@ -293,7 +293,7 @@ const Profile = ({ userDetails }) => {
               <Box display="flex" flexDirection="column" gap={2}>
                 <TextField label={t('name')} value={form.username} onChange={set('username')} required fullWidth
                   error={!!errors.username} helperText={errors.username || t('nameHelp')} inputProps={{ maxLength: 40 }} />
-                <TextField label={t('phone')} value={form.phoneNumber} onChange={set('phoneNumber')} required fullWidth
+                <TextField label={t('phone')} value={form.phoneNumber} onChange={set('phoneNumber')} fullWidth
                   type="tel" error={!!errors.phoneNumber} helperText={errors.phoneNumber || t('phoneHelp')} />
                 <TextField label={t('email')} value={user.email || ''} disabled fullWidth helperText={t('emailFixed')} />
               </Box>

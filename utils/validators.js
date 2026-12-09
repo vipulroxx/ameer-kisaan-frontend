@@ -5,7 +5,8 @@
 // Each rule returns an error key (looked up in the screen's copy) or '' when fine.
 export const RULES = {
   username: (v) => (/^[\w .'-]{3,40}$/.test((v || '').trim()) ? '' : 'username'),
-  phoneNumber: (v) => (/^(\+91[- ]?)?[6-9]\d{9}$/.test((v || '').trim()) ? '' : 'phone'),
+  // Optional: empty is fine.
+  phoneNumber: (v) => (!(v || '').trim() || /^(\+91[- ]?)?[6-9]\d{9}$/.test((v || '').trim()) ? '' : 'phone'),
   // AgriStack Farmer ID: 11 digits. Older farm IDs (up to 4 letters + 6-12 digits) stay valid.
   farmId: (v) => (!v || /^(\d{11}|[A-Z]{0,4}\d{6,12})$/.test(v) ? '' : 'farmId'),
 };
