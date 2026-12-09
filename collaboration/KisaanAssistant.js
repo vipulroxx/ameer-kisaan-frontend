@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Box, Typography, IconButton, Tooltip, Alert, InputBase, Paper, Chip, Link, MenuItem, Select, Avatar, Stack,
+  Drawer, List, ListItem, ListItemButton, ListItemText, Divider,
 } from '@mui/material';
+import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded';
 import MicNoneRoundedIcon from '@mui/icons-material/MicNoneRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
@@ -24,6 +28,13 @@ const COPY = {
     helloSub: 'Ask about crops, pests, weather, schemes or prices. You can type or speak, in Hindi or English.',
     placeholder: 'Ask Kisaan AI…',
     newChat: 'New chat',
+    pastChats: 'Past chats',
+    noPastChats: 'No past chats yet. Your questions are kept for 90 days.',
+    earlier: 'Earlier questions',
+    deleteChat: 'Delete this chat',
+    messages: '{n} questions',
+    close: 'Close',
+    historyError: 'Could not load your past chats. Check your connection and try again.',
     speak: 'Speak your question',
     stop: 'Stop',
     listen: 'Read aloud',
@@ -50,6 +61,13 @@ const COPY = {
     helloSub: 'फसल, कीट, मौसम, योजना या भाव के बारे में पूछें। हिंदी या अंग्रेज़ी में लिखें या बोलें।',
     placeholder: 'किसान AI से पूछें…',
     newChat: 'नई बातचीत',
+    pastChats: 'पिछली बातचीत',
+    noPastChats: 'अभी कोई पिछली बातचीत नहीं है। आपके सवाल 90 दिन तक रखे जाते हैं।',
+    earlier: 'पहले के सवाल',
+    deleteChat: 'यह बातचीत मिटाएँ',
+    messages: '{n} सवाल',
+    close: 'बंद करें',
+    historyError: 'पिछली बातचीत नहीं खुल पाई। इंटरनेट देखकर फिर कोशिश करें।',
     speak: 'बोलकर पूछें',
     stop: 'रोकें',
     listen: 'सुनें',
@@ -222,15 +240,46 @@ const KisaanAssistant = ({ initialQuestion }) => {
   const endRef = useRef(null);
   const askedInitial = useRef(null);
 
-  useEffect(() => {
-    assistantApi.history()
-      .then(({ items }) => setMessages(items.slice().reverse().flatMap((i) => [
+  const [conversationId, setConversationId] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [chats, setChats] = useState(null);
+
+  // Open a saved chat (without an id: the latest one) and continue it.
+  const openChat = (id = null) => assistantApi.history(id)
+    .then(({ items, conversationId: cid }) => {
+      setConversationId(cid || null);
+      setMessages(items.slice().reverse().flatMap((i) => [
         { role: 'user', text: i.question },
         { role: 'assistant', text: i.answer, grounded: i.grounded, steps: i.steps || [],
           sources: (i.sources || []).map((s) => (typeof s === 'string' ? { title: s, kind: 'guide' } : s)) },
-      ])))
-      .catch(() => {});
+      ]));
+    });
+
+  useEffect(() => {
+    openChat().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const loadChats = () => assistantApi.conversations()
+    .then(({ items }) => setChats(items))
+    .catch(() => { setChats([]); setError(t('historyError')); });
+
+  const showPastChats = () => {
+    setDrawerOpen(true);
+    loadChats();
+  };
+
+  const pickChat = (id) => {
+    setDrawerOpen(false);
+    setError('');
+    openChat(id).catch(() => setError(t('historyError')));
+  };
+
+  const deleteChat = async (id) => {
+    await assistantApi.clear(id).catch(() => {});
+    if (id === conversationId) { setMessages([]); setConversationId(null); }
+    loadChats();
+  };
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, busy]);
 
@@ -247,7 +296,8 @@ const KisaanAssistant = ({ initialQuestion }) => {
     setBusy(true);
     setError('');
     try {
-      const res = await assistantApi.ask(text, lang, district || null);
+      const res = await assistantApi.ask(text, lang, district || null, conversationId);
+      if (res.conversationId) setConversationId(res.conversationId);
       setMessages((m) => [...m, { role: 'assistant', text: res.answer, grounded: res.grounded, sources: res.sources, steps: res.steps }]);
     } catch (e) {
       setError(e.message);
@@ -264,10 +314,11 @@ const KisaanAssistant = ({ initialQuestion }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuestion]);
 
-  const newChat = async () => {
+  // Starts a fresh chat; the old one stays under "Past chats".
+  const newChat = () => {
     setMessages([]);
+    setConversationId(null);
     setError('');
-    await assistantApi.clear().catch(() => {});
   };
 
   const toggleMic = () => {
@@ -306,6 +357,9 @@ const KisaanAssistant = ({ initialQuestion }) => {
         </Select>
         <Tooltip title={lang === 'hi' ? 'Switch to English' : 'हिंदी में बदलें'}>
           <Chip size="small" label={lang === 'hi' ? 'EN' : 'हिं'} onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} sx={{ fontWeight: 700 }} />
+        </Tooltip>
+        <Tooltip title={t('pastChats')}>
+          <IconButton size="small" onClick={showPastChats} disabled={busy} aria-label={t('pastChats')}><HistoryRoundedIcon fontSize="small" /></IconButton>
         </Tooltip>
         <Tooltip title={t('newChat')}>
           <span><IconButton size="small" onClick={newChat} disabled={busy || empty} aria-label={t('newChat')}><AddCommentOutlinedIcon fontSize="small" /></IconButton></span>
@@ -383,6 +437,35 @@ const KisaanAssistant = ({ initialQuestion }) => {
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center', mt: 0.75 }}>{t('disclaimer')}</Typography>
         </Box>
       </Box>
+      <Drawer anchor="right" open={drawerOpen} onClose={() => setDrawerOpen(false)}
+        PaperProps={{ sx: { width: { xs: '86vw', sm: 360 } } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', px: 2, py: 1.5 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, flexGrow: 1 }}>{t('pastChats')}</Typography>
+          <IconButton size="small" onClick={() => setDrawerOpen(false)} aria-label={t('close')}><CloseRoundedIcon fontSize="small" /></IconButton>
+        </Box>
+        <Divider />
+        {chats && chats.length === 0 && (
+          <Typography variant="body2" color="text.secondary" sx={{ p: 2 }}>{t('noPastChats')}</Typography>
+        )}
+        <List dense aria-label={t('pastChats')}>
+          {(chats || []).map((c) => (
+            <ListItem key={c.id} disablePadding secondaryAction={(
+              <IconButton edge="end" size="small" onClick={() => deleteChat(c.id)} aria-label={`${t('deleteChat')}: ${c.title}`}>
+                <DeleteOutlineRoundedIcon fontSize="small" />
+              </IconButton>
+            )}>
+              <ListItemButton selected={c.id === conversationId} onClick={() => pickChat(c.id)}>
+                <ListItemText
+                  primary={c.id === 'earlier' ? t('earlier') : c.title}
+                  primaryTypographyProps={{ noWrap: true }}
+                  secondary={[c.updatedAt ? new Date(c.updatedAt * 1000).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN') : null,
+                    t('messages', { n: c.count })].filter(Boolean).join(' · ')}
+                />
+              </ListItemButton>
+            </ListItem>
+          ))}
+        </List>
+      </Drawer>
     </Paper>
   );
 };
