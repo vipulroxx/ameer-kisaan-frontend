@@ -28,13 +28,14 @@ const COPY = {
     heroLine: 'You can be a farmer too, and a prosperous one.',
     heroSub: 'Plan smarter, harvest faster and grow your income with weather, crop advice and an AI assistant in one free app.',
     getStartedFree: 'Get started free',
-    videosTitle: 'See Ameer Kisaan in action',
-    videosSub: 'Two short videos: what the app does, and how to use it step by step.',
-    videos: [
-      { file: '1-what-is-ameer-kisaan', title: 'What is Ameer Kisaan?', text: 'A tour of every feature, from live weather to Kisaan AI.', length: '3 min' },
-      { file: '2-how-to-use-ameer-kisaan', title: 'How to use Ameer Kisaan', text: 'Step by step: sign up, plan your season, report problems and more.', length: '3 min' },
+    postersTitle: 'Ameer Kisaan at a glance',
+    postersSub: 'Weather, crop advice, government schemes and Kisaan AI in one free app.',
+    posters: [
+      { file: 'farmer-with-phone.jpg', alt: 'A farmer in a green paddy field using Ameer Kisaan on his phone',
+        title: 'Your farming helper, in your pocket', text: 'Live weather, crop advice, schemes and Kisaan AI, in Hindi or English.' },
+      { file: 'how-to-use-ameer-kisaan.jpg', alt: 'How to use Ameer Kisaan',
+        title: 'How to use Ameer Kisaan', text: 'Sign up free, add your crops, check the weather, report problems and ask Kisaan AI.' },
     ],
-    videoNote: 'Videos are narrated in English.',
     featuresTitle: 'Everything you need for a better season',
     features: [
       { icon: FaCloudSun, title: 'Live weather', text: 'Know when to sow, spray and harvest with local forecasts, rain chances and soil data.' },
@@ -88,13 +89,14 @@ const COPY = {
     heroLine: 'आप भी किसान बन सकते हैं, और एक समृद्ध किसान।',
     heroSub: 'मौसम, फसल सलाह और AI सहायक, सब एक मुफ़्त ऐप में। बेहतर योजना बनाएं, तेज़ी से फसल काटें और अपनी आमदनी बढ़ाएं।',
     getStartedFree: 'मुफ़्त में शुरू करें',
-    videosTitle: 'अमीर किसान को काम करते देखें',
-    videosSub: 'दो छोटे वीडियो: ऐप क्या करता है, और इसे कदम-दर-कदम कैसे इस्तेमाल करें।',
-    videos: [
-      { file: '1-what-is-ameer-kisaan', title: 'अमीर किसान क्या है?', text: 'लाइव मौसम से लेकर किसान AI तक, हर सुविधा की झलक।', length: '3 मिनट' },
-      { file: '2-how-to-use-ameer-kisaan', title: 'अमीर किसान का इस्तेमाल कैसे करें', text: 'कदम-दर-कदम: खाता बनाएं, मौसम की योजना बनाएं, समस्या बताएं और भी बहुत कुछ।', length: '3 मिनट' },
+    postersTitle: 'एक नज़र में अमीर किसान',
+    postersSub: 'मौसम, फसल सलाह, सरकारी योजनाएं और किसान AI, एक मुफ़्त ऐप में।',
+    posters: [
+      { file: 'farmer-with-phone.jpg', alt: 'हरे धान के खेत में फ़ोन पर अमीर किसान इस्तेमाल करता किसान',
+        title: 'खेती का साथी, आपकी जेब में', text: 'लाइव मौसम, फसल सलाह, योजनाएं और किसान AI, हिंदी या अंग्रेज़ी में।' },
+      { file: 'how-to-use-ameer-kisaan.jpg', alt: 'अमीर किसान का इस्तेमाल कैसे करें',
+        title: 'अमीर किसान का इस्तेमाल कैसे करें', text: 'मुफ़्त खाता बनाएं, अपनी फसलें जोड़ें, मौसम देखें, समस्या बताएं और किसान AI से पूछें।' },
     ],
-    videoNote: 'वीडियो में आवाज़ अंग्रेज़ी में है।',
     featuresTitle: 'बेहतर फसल के लिए सब कुछ एक जगह',
     features: [
       { icon: FaCloudSun, title: 'मौसम की जानकारी', text: 'स्थानीय मौसम, बारिश की संभावना और मिट्टी की जानकारी से जानें कब बोना, छिड़काव करना और कटाई करनी है।' },
@@ -306,40 +308,33 @@ const HomePage = ({ isAuthenticated }) => {
         </DialogActions>
       </Dialog>
 
-      {/* Videos */}
-      <Box component="section" aria-labelledby="videos-title" sx={{ bgcolor: '#f1ead6', py: { xs: 6, md: 8 } }}>
+      {/* Posters (images instead of videos: ~150 KB instead of ~24 MB on Render's free bandwidth) */}
+      <Box component="section" aria-labelledby="posters-title" sx={{ bgcolor: '#f1ead6', py: { xs: 6, md: 8 } }}>
         <Container maxWidth="lg">
-          <Typography id="videos-title" variant="h2" sx={{ ...sectionTitle, mb: 1.5 }}>{t.videosTitle}</Typography>
-          <Typography color="text.secondary" sx={{ textAlign: 'center', mb: { xs: 3, md: 4 }, fontSize: '1.05rem' }}>{t.videosSub}</Typography>
+          <Typography id="posters-title" variant="h2" sx={{ ...sectionTitle, mb: 1.5 }}>{t.postersTitle}</Typography>
+          <Typography color="text.secondary" sx={{ textAlign: 'center', mb: { xs: 3, md: 4 }, fontSize: '1.05rem' }}>{t.postersSub}</Typography>
           <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' } }}>
-            {t.videos.map(({ file, title, text, length }, i) => (
+            {t.posters.map(({ file, alt, title, text }, i) => (
               <Reveal key={file} delay={i * 0.08} style={{ height: '100%' }}>
                 <Card sx={{ height: '100%', overflow: 'hidden' }}>
                   <Box
-                    component="video"
-                    controls
-                    playsInline
-                    preload="none"
-                    poster={`${process.env.PUBLIC_URL}/videos/${file}.jpg`}
-                    aria-label={title}
-                    sx={{ width: '100%', aspectRatio: '16 / 9', display: 'block', bgcolor: 'primary.dark' }}
-                  >
-                    <source src={`${process.env.PUBLIC_URL}/videos/${file}.mp4`} type="video/mp4" />
-                  </Box>
+                    component="img"
+                    src={`${process.env.PUBLIC_URL}/posters/${file}`}
+                    alt={alt}
+                    loading="lazy"
+                    decoding="async"
+                    width={1280}
+                    height={720}
+                    sx={{ width: '100%', height: 'auto', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block', bgcolor: 'primary.dark' }}
+                  />
                   <CardContent sx={{ p: 3 }}>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <Typography variant="h6" component="h3" sx={{ color: 'primary.main', flexGrow: 1 }}>{title}</Typography>
-                      <Chip size="small" label={length} sx={{ bgcolor: '#e6f0e3', color: 'primary.main', fontWeight: 600 }} />
-                    </Stack>
+                    <Typography variant="h6" component="h3" sx={{ color: 'primary.main' }}>{title}</Typography>
                     <Typography color="text.secondary" sx={{ mt: 0.75 }}>{text}</Typography>
                   </CardContent>
                 </Card>
               </Reveal>
             ))}
           </Box>
-          {lang === 'hi' && (
-            <Typography color="text.secondary" sx={{ textAlign: 'center', mt: 2, fontSize: '0.9rem' }}>{t.videoNote}</Typography>
-          )}
         </Container>
       </Box>
 
