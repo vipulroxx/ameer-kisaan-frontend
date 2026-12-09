@@ -380,7 +380,7 @@ const Settings = ({ user, tabs = [], onLogout }) => {
       <Grid container spacing={3}>
         <Grid item xs={12} md={3} sx={{ display: { xs: 'none', md: 'block' } }}>
           <Card sx={{ position: 'sticky', top: 16 }}>
-            <List dense disablePadding sx={{ py: 1 }}>
+            <List dense disablePadding component="nav" aria-label={t('title')} sx={{ py: 1 }}>
               {SECTIONS.map((s) => (
                 <ListItemButton key={s.id} onClick={() => jump(s.id)}>
                   <ListItemIcon sx={{ minWidth: 36 }}>{s.icon}</ListItemIcon>

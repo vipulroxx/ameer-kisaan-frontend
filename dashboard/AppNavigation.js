@@ -23,7 +23,7 @@ export const BOTTOM_BAR_HEIGHT = 72;
 export function BottomBar({ active, onGo }) {
   const { t } = useCopy();
   return (
-    <Paper component="nav" aria-label={t('nav.label')} elevation={0} sx={{
+    <Paper component="nav" aria-label={t('nav.bottom')} elevation={0} sx={{
       display: { xs: 'flex', md: 'none' }, position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: (th) => th.zIndex.appBar,
       height: `calc(${BOTTOM_BAR_HEIGHT}px + env(safe-area-inset-bottom))`, pb: 'env(safe-area-inset-bottom)',
       borderTop: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', borderRadius: 0,
@@ -64,7 +64,7 @@ export function SideMenu({ user, active, onGo }) {
   const { t } = useCopy();
   return (
     <Box component="nav" aria-label={t('nav.label')} sx={{ display: { xs: 'none', md: 'block' }, width: 232, flexShrink: 0 }}>
-      <List sx={{ position: 'sticky', top: 16, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+      <List component="div" sx={{ position: 'sticky', top: 16, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
         {groupsFor(user).map(({ key, icon: Icon }) => {
           const selected = active === key;
           return (

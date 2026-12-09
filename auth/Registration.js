@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Button, TextField, Typography, Grid, MenuItem, Autocomplete, Box, Alert, Link, Dialog, DialogTitle, DialogContent,
-  DialogActions, InputAdornment, IconButton, List, ListItem, ListItemIcon, ListItemText,
+  DialogActions, InputAdornment, IconButton, List, ListItem, ListItemIcon, ListItemText, Collapse,
 } from '@mui/material';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
@@ -11,6 +11,8 @@ import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { CROP_OPTIONS } from './userDisplay';
 import { RULES, passwordChecks } from '../utils/validators';
 import { useCopy, LANGUAGES } from '../i18n';
+import AuthBanner from '../ui/AuthBanner';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 export const ID_COPY = {
   en: {
@@ -49,7 +51,7 @@ const COPY = {
   en: {
     ...ID_COPY.en,
     title: 'Create your account', subtitle: 'Free for farmers and home gardeners in Jharkhand.',
-    username: 'Your name', email: 'Email', phone: 'Mobile number (optional)', phoneHelp: 'Only used if an agriculture officer needs to call about a report you file.', password: 'Password', show: 'Show password', hide: 'Hide password',
+    username: 'Your name', email: 'Email', more: 'Add farm details (optional): mobile, Farmer ID, crops', phone: 'Mobile number (optional)', phoneHelp: 'Only used if an agriculture officer needs to call about a report you file.', password: 'Password', show: 'Show password', hide: 'Hide password',
     crops: 'Crops you grow', cropsHelp: 'Choose from the list or type your own',
     userType: 'I am a', farmer: 'Farmer', gardener: 'Home gardener', create: 'Create account', creating: 'Creating account…',
     have: 'Already have an account?', login: 'Log in', fix: 'Please fix the highlighted fields.',
@@ -58,7 +60,7 @@ const COPY = {
   hi: {
     ...ID_COPY.hi,
     title: 'अपना खाता बनाएँ', subtitle: 'झारखंड के किसानों और घर में बागवानी करने वालों के लिए निःशुल्क।',
-    username: 'आपका नाम', email: 'ईमेल', phone: 'मोबाइल नंबर (ज़रूरी नहीं)', phoneHelp: 'सिर्फ़ तब काम आएगा जब कृषि अधिकारी को आपकी रिपोर्ट के बारे में फ़ोन करना हो।', password: 'पासवर्ड', show: 'पासवर्ड दिखाएँ', hide: 'पासवर्ड छिपाएँ',
+    username: 'आपका नाम', email: 'ईमेल', more: 'खेत की जानकारी जोड़ें (ज़रूरी नहीं): मोबाइल, किसान आईडी, फसलें', phone: 'मोबाइल नंबर (ज़रूरी नहीं)', phoneHelp: 'सिर्फ़ तब काम आएगा जब कृषि अधिकारी को आपकी रिपोर्ट के बारे में फ़ोन करना हो।', password: 'पासवर्ड', show: 'पासवर्ड दिखाएँ', hide: 'पासवर्ड छिपाएँ',
     crops: 'आप कौन सी फसलें उगाते हैं', cropsHelp: 'सूची से चुनें या ख़ुद लिखें',
     userType: 'मैं हूँ', farmer: 'किसान', gardener: 'घर का बागवान', create: 'खाता बनाएँ', creating: 'खाता बन रहा है…',
     have: 'पहले से खाता है?', login: 'लॉग इन करें', fix: 'कृपया लाल निशान वाले खाने ठीक करें।',
@@ -95,6 +97,7 @@ const Registration = ({ onRegister, error, toggleForm }) => {
   const [touched, setTouched] = useState({});
   const [showPw, setShowPw] = useState(false);
   const [help, setHelp] = useState(false);
+  const [more, setMore] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -124,6 +127,7 @@ const Registration = ({ onRegister, error, toggleForm }) => {
     const all = {};
     ['username', 'phoneNumber', 'farmId'].forEach((f) => { const k = check(f, u[f]); if (k) all[f] = k; });
     setErrors(all);
+    if (all.phoneNumber || all.farmId) setMore(true); // show the optional field that needs fixing
     setTouched({ username: true, phoneNumber: true, farmId: true, password: true });
     if (Object.keys(all).length || !pwOk || !u.email) {
       setFormError(t('fix'));
@@ -141,7 +145,8 @@ const Registration = ({ onRegister, error, toggleForm }) => {
 
   return (
     <Box display="flex" justifyContent="center" sx={{ py: { xs: 1, sm: 4 } }}>
-      <Box sx={{ width: '100%', maxWidth: 560, p: { xs: 2.5, sm: 4 }, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ width: '100%', maxWidth: 560, p: { xs: 2.5, sm: 4 }, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+        <AuthBanner />
         <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
           <Box>
             <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
@@ -156,12 +161,8 @@ const Registration = ({ onRegister, error, toggleForm }) => {
               <TextField name="username" label={t('username')} fullWidth required value={u.username} onChange={change} onBlur={blur}
                 autoComplete="name" error={!!errors.username} helperText={helper('username')} inputProps={{ maxLength: 40 }} />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid item xs={12}>
               <TextField name="email" type="email" label={t('email')} fullWidth required value={u.email} onChange={change} autoComplete="email" helperText=" " />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField name="phoneNumber" type="tel" label={t('phone')} fullWidth value={u.phoneNumber} onChange={change} onBlur={blur}
-                autoComplete="tel" inputProps={{ inputMode: 'tel' }} error={!!errors.phoneNumber} helperText={helper('phoneNumber', t('phoneHelp'))} />
             </Grid>
             <Grid item xs={12}>
               <TextField name="password" type={showPw ? 'text' : 'password'} label={t('password')} fullWidth required value={u.password} onChange={change}
@@ -178,6 +179,21 @@ const Registration = ({ onRegister, error, toggleForm }) => {
                   </Box>
                 ))}
               </Box>
+            </Grid>
+            <Grid item xs={12}>
+              {/* Only name, email and password are needed. The rest can wait. */}
+              <Button onClick={() => setMore(!more)} aria-expanded={more} aria-controls="register-more"
+                endIcon={<ExpandMoreIcon sx={{ transform: more ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />}
+                sx={{ px: 1, justifyContent: 'space-between' }} fullWidth variant="text">
+                {t('more')}
+              </Button>
+            </Grid>
+            <Grid item xs={12} sx={{ pt: '0 !important' }}>
+              <Collapse in={more} id="register-more">
+                <Grid container spacing={1.5} sx={{ pt: 1.5 }}>
+            <Grid item xs={12}>
+              <TextField name="phoneNumber" type="tel" label={t('phone')} fullWidth value={u.phoneNumber} onChange={change} onBlur={blur}
+                autoComplete="tel" inputProps={{ inputMode: 'tel' }} error={!!errors.phoneNumber} helperText={helper('phoneNumber', t('phoneHelp'))} />
             </Grid>
             <Grid item xs={12}>
               <TextField name="farmId" label={`${t('farmId')} (${t('optional')})`} fullWidth value={u.farmId} onChange={change} onBlur={blur}
@@ -197,6 +213,9 @@ const Registration = ({ onRegister, error, toggleForm }) => {
                 <MenuItem value="Farmer">{t('farmer')}</MenuItem>
                 <MenuItem value="Home Gardener">{t('gardener')}</MenuItem>
               </TextField>
+            </Grid>
+                </Grid>
+              </Collapse>
             </Grid>
             <Grid item xs={12}>
               <Button variant="contained" type="submit" fullWidth size="large" disabled={submitting}>{submitting ? t('creating') : t('create')}</Button>

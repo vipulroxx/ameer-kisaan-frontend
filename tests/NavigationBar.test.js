@@ -21,7 +21,7 @@ function setup(props = {}) {
 it('shows no account menu when signed out', () => {
   setup({ isAuthenticated: false, user: null });
   expect(screen.queryByLabelText('Open account menu')).toBeNull();
-  expect(screen.getByText('AMEER KISAAN')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Ameer Kisaan: Home/ })).toBeInTheDocument();
 });
 
 it('shows initials and opens a menu with the user details', () => {
@@ -58,7 +58,7 @@ it('offers the admin panel to admins only', () => {
 
 it('home button calls onHomeClick', () => {
   const { onHomeClick } = setup();
-  fireEvent.click(screen.getByLabelText('Home'));
+  fireEvent.click(screen.getByRole('button', { name: /Ameer Kisaan: Home/ }));
   expect(onHomeClick).toHaveBeenCalled();
 });
 

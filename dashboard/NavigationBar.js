@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
-  AppBar, Toolbar, Box, Typography, Menu, MenuItem, IconButton, Avatar, Divider, ListItemIcon,
-  ListItemText, Chip, Tooltip, Button,
+  AppBar, Toolbar, Box, Typography, Menu, MenuItem, Avatar, Divider, ListItemIcon,
+  ListItemText, Chip, Tooltip, Button, ButtonBase,
 } from '@mui/material';
-import { FaHome } from 'react-icons/fa';
+import { GiWheat } from 'react-icons/gi';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
@@ -12,7 +12,6 @@ import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined
 import LogoutIcon from '@mui/icons-material/Logout';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import TranslateIcon from '@mui/icons-material/Translate';
-import { useTheme } from '@mui/material/styles';
 import { initials } from '../auth/userDisplay';
 import { useCopy, LANGUAGES } from '../i18n';
 
@@ -43,7 +42,6 @@ const SHORTCUTS = [
 ];
 
 const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, user }) => {
-  const theme = useTheme();
   const { t, lang, setLang } = useCopy(COPY);
   const other = LANGUAGES.find((l) => l.code !== lang);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -59,17 +57,18 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
     <AppBar position="static" color="inherit" sx={{ bgcolor: 'brand.main', color: 'brand.contrastText', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.18)' }}>
       <Toolbar sx={{ px: { xs: 1, sm: 2 } }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" width="100%" gap={1}>
-          <Tooltip title={t('home')}>
-            <IconButton onClick={onHomeClick} aria-label={t('home')} sx={{ color: 'secondary.main' }}>
-              <FaHome style={{ fontSize: '1.4rem' }} />
-            </IconButton>
-          </Tooltip>
-
-          <Box display="flex" alignItems="center" sx={{ flexGrow: 1, justifyContent: 'center', minWidth: 0 }}>
-            <Typography variant="h4" component="span" noWrap sx={{ color: 'secondary.main', letterSpacing: { xs: 0.5, sm: 1 }, fontSize: { xs: 'clamp(1.05rem, 5.6vw, 1.5rem)', sm: '1.8rem', md: '2.125rem' } }}>
-              {appName.toUpperCase()}
+          {/* Logo + name is the home button. */}
+          <ButtonBase onClick={onHomeClick} aria-label={`${appName}: ${t('home')}`} focusRipple
+            sx={{ borderRadius: 999, pr: 1.25, py: 0.5, gap: 1, minWidth: 0, justifyContent: 'flex-start' }}>
+            <Box aria-hidden sx={{
+              width: 36, height: 36, borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0,
+              bgcolor: 'secondary.main', color: 'secondary.contrastText', fontSize: 22,
+            }}><GiWheat /></Box>
+            <Typography component="span" noWrap sx={{ color: 'secondary.main', fontWeight: 700, fontSize: { xs: '1.15rem', sm: '1.35rem' }, letterSpacing: 0.2 }}>
+              {appName}
             </Typography>
-          </Box>
+          </ButtonBase>
+          <Box sx={{ flexGrow: 1 }} />
 
           {/* Keep the title centred when signed out by reserving the same width. */}
           <Box sx={{ minWidth: 48, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: { xs: 0, sm: 0.5 } }}>
