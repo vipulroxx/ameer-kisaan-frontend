@@ -8,6 +8,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { useCopy, LANGUAGES } from '../i18n';
+import AuthBanner from '../ui/AuthBanner';
 
 const COPY = {
   en: {
@@ -40,7 +41,8 @@ const Login = ({ onLogin, error, toggleForm }) => {
 
   return (
     <Box display="flex" justifyContent="center" sx={{ py: { xs: 1, sm: 5 } }}>
-      <Box sx={{ width: '100%', maxWidth: 440, p: { xs: 2.5, sm: 4 }, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ width: '100%', maxWidth: 440, p: { xs: 2.5, sm: 4 }, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+        <AuthBanner />
         <Box display="flex" justifyContent="space-between" alignItems="flex-start">
           <Box>
             <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>

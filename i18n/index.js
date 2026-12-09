@@ -20,7 +20,7 @@ export const COMMON = {
     yes: 'Yes', no: 'No', search: 'Search', learnMore: 'Learn more', open: 'Open', send: 'Send',
     district: 'District', chooseDistrict: 'Choose your district', crop: 'Crop', day: 'Day', days: 'days',
     kharif: 'Kharif', rabi: 'Rabi', zaid: 'Zaid (summer)', today: 'Today', language: 'Language',
-    nav: { label: 'Main menu', today: 'Today', farm: 'My farm', assistant: 'Kisaan AI', help: 'Help', forum: 'Community', admin: 'Admin' },
+    nav: { label: 'Main menu', bottom: 'Quick menu', today: 'Today', farm: 'My farm', assistant: 'Kisaan AI', help: 'Help', forum: 'Community', admin: 'Admin' },
     tabs: {
       today: 'Today', weather: 'Weather', crops: 'My crops', recommendations: 'Which crop', issues: 'Report a problem',
       assistant: 'Kisaan AI', schemes: 'Schemes', inventory: 'My stock', forum: 'Community Forum', admin: 'Admin',
@@ -32,7 +32,7 @@ export const COMMON = {
     yes: 'हाँ', no: 'नहीं', search: 'खोजें', learnMore: 'और जानें', open: 'खोलें', send: 'भेजें',
     district: 'ज़िला', chooseDistrict: 'अपना ज़िला चुनें', crop: 'फसल', day: 'दिन', days: 'दिन',
     kharif: 'खरीफ़', rabi: 'रबी', zaid: 'ज़ायद (गर्मी)', today: 'आज', language: 'भाषा',
-    nav: { label: 'मुख्य मेन्यू', today: 'आज', farm: 'मेरा खेत', assistant: 'किसान AI', help: 'मदद', forum: 'चौपाल', admin: 'एडमिन' },
+    nav: { label: 'मुख्य मेन्यू', bottom: 'नीचे का मेन्यू', today: 'आज', farm: 'मेरा खेत', assistant: 'किसान AI', help: 'मदद', forum: 'चौपाल', admin: 'एडमिन' },
     tabs: {
       today: 'आज', weather: 'मौसम', crops: 'मेरी फसलें', recommendations: 'कौन सी फसल', issues: 'समस्या बताएँ',
       assistant: 'किसान AI', schemes: 'योजनाएँ', inventory: 'मेरा भंडार', forum: 'किसान चौपाल', admin: 'एडमिन',
