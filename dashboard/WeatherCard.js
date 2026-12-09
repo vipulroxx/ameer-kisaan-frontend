@@ -25,7 +25,7 @@ export const COORDS = {
   Sahibganj: [25.243, 87.646], 'Seraikela Kharsawan': [22.7, 85.93], Simdega: [22.617, 84.513], 'West Singhbhum': [22.556, 85.807],
 };
 
-const COPY = {
+export const WEATHER_COPY = {
   en: {
     title: 'Weather for farming', now: 'Right now', feels: 'Feels like {n}°C', humidity: 'Humidity', wind: 'Wind', rain: 'Rain',
     sunrise: 'Sunrise', sunset: 'Sunset', week: 'Next 7 days', hourly: 'Next 48 hours', advice: 'What this means for your farm',
@@ -110,7 +110,7 @@ export async function fetchWeather(district) {
   return res.json();
 }
 
-const codeText = (code, t) => {
+export const codeText = (code, t) => {
   const codes = t('codes');
   const keys = Object.keys(codes).map(Number).filter((k) => k <= code);
   return codes[keys.length ? Math.max(...keys) : 0];
@@ -127,7 +127,7 @@ const Stat = ({ icon, label, value }) => (
 );
 
 const WeatherDashboard = () => {
-  const { t, lang } = useCopy(COPY);
+  const { t, lang } = useCopy(WEATHER_COPY);
   const theme = useTheme();
   const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
   const c = CHART[useAppearance().isDark ? 'dark' : 'light'];
