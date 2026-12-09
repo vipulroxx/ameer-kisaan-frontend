@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Box, Typography, TextField, MenuItem, Button, Alert, Card, CardContent, Chip, Grid, CircularProgress, Autocomplete,
+  Box, Typography, TextField, MenuItem, Button, ButtonBase, Alert, Card, CardContent, Chip, Grid, CircularProgress, Autocomplete, IconButton,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined';
@@ -8,6 +8,9 @@ import { reportsApi, cropsApi } from '../services/api';
 import { getPreferences } from '../services/preferences';
 import { useCopy, pick, DISTRICTS, districtName } from '../i18n';
 import { RISKS } from './riskData';
+import { ICONS, TONES } from './RiskGuide';
+import { FaQuestion } from 'react-icons/fa';
+import MicButton from '../ui/MicButton';
 import { CROP_OPTIONS } from '../auth/userDisplay';
 import ScreenHeader from '../ui/ScreenHeader';
 import EmptyState from '../ui/EmptyState';
@@ -21,6 +24,9 @@ export const CATEGORY_LABELS = {
 export const SEVERITY_LABELS = {
   low: { en: 'Low', hi: 'कम' }, medium: { en: 'Medium', hi: 'मध्यम' }, high: { en: 'High', hi: 'ज़्यादा' }, critical: { en: 'Critical', hi: 'गंभीर' },
 };
+const SEVERITY_LOOK = {
+  low: { face: '🙂', color: '#2e7d32' }, medium: { face: '😐', color: '#f9a825' }, high: { face: '😟', color: '#ef6c00' }, critical: { face: '🚨', color: '#c62828' },
+};
 export const STATUS_LABELS = {
   open: { en: 'Open', hi: 'खुली', color: 'warning' }, in_review: { en: 'In review', hi: 'जाँच में', color: 'info' },
   resolved: { en: 'Resolved', hi: 'हल हुई', color: 'success' }, rejected: { en: 'Closed', hi: 'बंद', color: 'default' },
@@ -31,7 +37,7 @@ const COPY = {
     title: 'Report a crop issue', intro: 'An agriculture officer reviews every report. Photos are checked, stripped of location data and kept private to you and officers.',
     crop: 'Crop', category: 'Type of problem', severity: 'How serious?', description: 'What is happening?',
     descriptionHelp: 'Since when, how much of the field, what you have already tried. At least 10 characters.',
-    district: 'District', photos: 'Add photos ({n}/{max})', submit: 'Send report', sending: 'Sending…',
+    district: 'District', photos: 'Add photos ({n}/{max})', removePhoto: 'Remove photo', submit: 'Send report', sending: 'Sending…',
     done: 'Report sent. An agriculture officer will review it; the reply appears below.',
     mine: 'My reports', none: 'No reports yet.', officer: 'Officer',
     errors: {
@@ -43,7 +49,7 @@ const COPY = {
     title: 'फसल की समस्या दर्ज करें', intro: 'हर शिकायत कृषि अधिकारी देखते हैं। फ़ोटो की जाँच होती है, उसकी लोकेशन जानकारी हटाई जाती है और वह सिर्फ़ आप और अधिकारी देख सकते हैं।',
     crop: 'फसल', category: 'समस्या का प्रकार', severity: 'कितनी गंभीर?', description: 'क्या हो रहा है?',
     descriptionHelp: 'कब से, कितने खेत में, अब तक क्या किया। कम से कम 10 अक्षर।',
-    district: 'ज़िला', photos: 'फ़ोटो जोड़ें ({n}/{max})', submit: 'शिकायत भेजें', sending: 'भेज रहे हैं…',
+    district: 'ज़िला', photos: 'फ़ोटो जोड़ें ({n}/{max})', removePhoto: 'फ़ोटो हटाएँ', submit: 'शिकायत भेजें', sending: 'भेज रहे हैं…',
     done: 'शिकायत भेज दी गई। कृषि अधिकारी देखेंगे; जवाब नीचे दिखेगा।',
     mine: 'मेरी शिकायतें', none: 'अभी कोई शिकायत नहीं।', officer: 'अधिकारी',
     errors: {
@@ -59,6 +65,24 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const FORM_CATEGORIES = [...RISKS.map((r) => r.key), 'other'];
 const blank = () => ({ crop: '', category: 'pest', severity: 'medium', description: '', district: getPreferences().district || '' });
 
+function PhotoThumb({ file, onRemove, label }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  return (
+    <Box sx={{ position: 'relative', width: 84, height: 84 }}>
+      {url && <Box component="img" src={url} alt={file.name} sx={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 2 }} />}
+      <IconButton size="small" onClick={onRemove} aria-label={`${label}: ${file.name}`}
+        sx={{ position: 'absolute', top: -10, right: -10, bgcolor: 'background.paper', boxShadow: 1, '&:hover': { bgcolor: 'background.paper' } }}>
+        <CloseIcon fontSize="small" />
+      </IconButton>
+    </Box>
+  );
+}
+
 const IssueReports = ({ prefill }) => {
   const { t, lang } = useCopy(COPY);
   const [form, setForm] = useState(blank);
@@ -70,6 +94,7 @@ const IssueReports = ({ prefill }) => {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const top = useRef(null);
+  const fileInput = useRef(null);
 
   useEffect(() => {
     reportsApi.mine().then(setReports).catch((e) => setMessage({ type: 'error', text: e.message })).finally(() => setLoading(false));
@@ -134,19 +159,49 @@ const IssueReports = ({ prefill }) => {
               onInputChange={(e, v) => { setForm((f) => ({ ...f, crop: v.slice(0, 60) })); setErrors((x) => ({ ...x, crop: '' })); }}
               renderInput={(params) => <TextField {...params} label={t('crop')} required error={!!errors.crop} helperText={errors.crop || ' '} />} />
           </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField select label={t('category')} value={form.category} onChange={set('category')} fullWidth helperText=" ">
-              {FORM_CATEGORIES.map((v) => <MenuItem key={v} value={v}>{pick(CATEGORY_LABELS[v], lang)}</MenuItem>)}
-            </TextField>
+          <Grid item xs={12}>
+            {/* Problem types as picture tiles. */}
+            <Typography id="report-kind" sx={{ fontWeight: 700, mb: 1 }}>{t('category')}</Typography>
+            <Box role="radiogroup" aria-labelledby="report-kind" sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: 'repeat(3, minmax(0, 1fr))', sm: 'repeat(5, minmax(0, 1fr))', md: 'repeat(7, minmax(0, 1fr))' } }}>
+              {FORM_CATEGORIES.map((v) => {
+                const on = form.category === v;
+                const risk = RISKS.find((r) => r.key === v);
+                const Icon = risk ? ICONS[risk.icon] : FaQuestion;
+                const tone = TONES[v] || TONES.other;
+                return (
+                  <ButtonBase key={v} role="radio" aria-checked={on} focusRipple onClick={() => setForm({ ...form, category: v })}
+                    sx={{ flexDirection: 'column', gap: 0.5, p: 1, minHeight: 84, borderRadius: 2.5, border: '2px solid',
+                      borderColor: on ? tone : 'divider', bgcolor: on ? `color-mix(in srgb, ${tone} 12%, transparent)` : 'background.paper' }}>
+                    <Box aria-hidden sx={{ width: 36, height: 36, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 18, color: '#fff', bgcolor: tone }}><Icon /></Box>
+                    <Typography sx={{ fontSize: '0.75rem', fontWeight: on ? 800 : 600, lineHeight: 1.2, textAlign: 'center' }}>{pick(CATEGORY_LABELS[v], lang)}</Typography>
+                  </ButtonBase>
+                );
+              })}
+            </Box>
           </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField select label={t('severity')} value={form.severity} onChange={set('severity')} fullWidth helperText=" ">
-              {Object.keys(SEVERITY_LABELS).map((v) => <MenuItem key={v} value={v}>{pick(SEVERITY_LABELS[v], lang)}</MenuItem>)}
-            </TextField>
+          <Grid item xs={12}>
+            <Typography id="report-severity" sx={{ fontWeight: 700, mb: 1 }}>{t('severity')}</Typography>
+            <Box role="radiogroup" aria-labelledby="report-severity" sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+              {Object.keys(SEVERITY_LABELS).map((v) => {
+                const on = form.severity === v;
+                const { face, color } = SEVERITY_LOOK[v];
+                return (
+                  <ButtonBase key={v} role="radio" aria-checked={on} focusRipple onClick={() => setForm({ ...form, severity: v })}
+                    sx={{ flexDirection: 'column', p: 1, borderRadius: 2.5, border: '2px solid', borderColor: on ? color : 'divider',
+                      bgcolor: on ? `color-mix(in srgb, ${color} 14%, transparent)` : 'background.paper' }}>
+                    <Box aria-hidden sx={{ fontSize: 26, lineHeight: 1 }}>{face}</Box>
+                    <Box aria-hidden sx={{ width: '70%', height: 6, borderRadius: 3, bgcolor: color, my: 0.5 }} />
+                    <Typography sx={{ fontSize: '0.8rem', fontWeight: on ? 800 : 600 }}>{pick(SEVERITY_LABELS[v], lang)}</Typography>
+                  </ButtonBase>
+                );
+              })}
+            </Box>
           </Grid>
           <Grid item xs={12} sm={8}>
             <TextField label={t('description')} value={form.description} onChange={set('description')} required fullWidth multiline minRows={3}
               inputProps={{ maxLength: 2000 }} error={!!errors.description} helperText={errors.description || t('descriptionHelp')} />
+            <MicButton value={form.description} sx={{ mt: 1 }}
+              onChange={(v) => { setForm((f) => ({ ...f, description: v.slice(0, 2000) })); setErrors((x) => ({ ...x, description: '' })); }} />
           </Grid>
           <Grid item xs={12} sm={4}>
             <TextField select label={`${t('district')} (${t('optional')})`} value={form.district} onChange={set('district')} fullWidth>
@@ -157,16 +212,16 @@ const IssueReports = ({ prefill }) => {
           {photos.length > 0 && (
             <Grid item xs={12} sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               {photos.map((p, i) => (
-                <Chip key={`${p.name}-${i}`} label={p.name} onDelete={() => setPhotos(photos.filter((_, j) => j !== i))} deleteIcon={<CloseIcon />} />
+                <PhotoThumb key={`${p.name}-${i}`} file={p} label={t('removePhoto')} onRemove={() => setPhotos(photos.filter((_, j) => j !== i))} />
               ))}
             </Grid>
           )}
           <Grid item xs={12} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-            <Button variant="outlined" component="label" startIcon={<AddPhotoAlternateOutlinedIcon />} disabled={photos.length >= MAX_PHOTOS}
-              sx={{ flex: { xs: '1 1 100%', sm: '0 0 auto' } }}>
+            <Button variant="outlined" startIcon={<AddPhotoAlternateOutlinedIcon />} disabled={photos.length >= MAX_PHOTOS}
+              onClick={() => fileInput.current?.click()} sx={{ flex: { xs: '1 1 100%', sm: '0 0 auto' } }}>
               {t('photos', { n: photos.length, max: MAX_PHOTOS })}
-              <input hidden type="file" accept={TYPES.join(',')} multiple onChange={pickPhotos} />
             </Button>
+            <input ref={fileInput} hidden type="file" accept={TYPES.join(',')} multiple onChange={pickPhotos} aria-hidden tabIndex={-1} />
             <Button type="submit" variant="contained" sx={{ flex: { xs: '1 1 100%', sm: '0 0 auto' } }} disabled={busy}>
               {busy ? t('sending') : t('submit')}
             </Button>
@@ -174,8 +229,8 @@ const IssueReports = ({ prefill }) => {
         </Grid>
       </Box>
 
-      <Typography variant="h6" sx={{ mt: 4, fontWeight: 700 }} gutterBottom>{t('mine')}</Typography>
-      {loading && <CircularProgress size={24} />}
+      <Typography variant="h6" component="h2" sx={{ mt: 4, fontWeight: 700 }} gutterBottom>{t('mine')}</Typography>
+      {loading && <CircularProgress size={24} aria-label={t('loading')} />}
       {!loading && reports.length === 0 && <EmptyState art={<Inspect />} text={t('none')} />}
       <Grid container spacing={2}>
         {reports.map((r) => {

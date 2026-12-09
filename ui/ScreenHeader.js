@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import ReadAloud from './ReadAloud';
 
 // The top of every screen: a big plain title, one line saying what the screen is for,
 // an illustration on the right, and room for the screen's main action.
@@ -12,7 +13,10 @@ export default function ScreenHeader({ title, subtitle, art, action, id }) {
       display: 'flex', alignItems: 'center', gap: 2,
     }}>
       <Box sx={{ flex: 1, minWidth: 0, position: 'relative', zIndex: 1 }}>
-        <Typography id={id} variant="h5" component="h1" sx={{ fontSize: { xs: '1.35rem', sm: '1.6rem' } }}>{title}</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography id={id} variant="h5" component="h1" sx={{ fontSize: { xs: '1.35rem', sm: '1.6rem' } }}>{title}</Typography>
+          {subtitle && <ReadAloud compact text={[title, subtitle]} />}
+        </Box>
         {subtitle && <Typography color="text.secondary" sx={{ mt: 0.5, maxWidth: 560 }}>{subtitle}</Typography>}
         {action && <Box sx={{ mt: 1.75, display: 'flex', flexWrap: 'wrap', gap: 1 }}>{action}</Box>}
       </Box>

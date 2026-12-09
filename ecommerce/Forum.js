@@ -1,3 +1,5 @@
+import MicButton from '../ui/MicButton';
+import ReadAloud from '../ui/ReadAloud';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Box,
@@ -159,9 +161,12 @@ const Forum = () => {
           multiline
           required
         />
-        <Button type="submit" variant="contained" color="primary" sx={{ marginTop: 1 }}>
-          {editingId ? t('save') : t('post')}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
+          <Button type="submit" variant="contained" color="primary">
+            {editingId ? t('save') : t('post')}
+          </Button>
+          <MicButton value={commentText} onChange={(v) => setCommentText(v.slice(0, 2000))} />
+        </Box>
         {editingId && (
           <Button sx={{ marginTop: 1, ml: 1 }} onClick={() => { setEditingId(null); setCommentText(''); }}>{t('cancel')}</Button>
         )}
@@ -180,6 +185,7 @@ const Forum = () => {
               />
               {/* On phones the actions drop to their own row under the post. */}
               <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, width: { xs: '100%', sm: 'auto' }, justifyContent: { xs: 'flex-end', sm: 'flex-start' } }}>
+              <ReadAloud compact text={`${post.authorName}: ${post.text}`} sx={{ mr: 0.5 }} />
               <IconButton onClick={() => toggleLike(post)} color="primary" aria-label={t('like')}>
                 {post.likedByMe ? <ThumbUpIcon /> : <ThumbUpOutlinedIcon />}
               </IconButton>

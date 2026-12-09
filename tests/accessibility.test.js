@@ -15,7 +15,12 @@ import NavigationBar from '../dashboard/NavigationBar';
 import { BottomBar, SideMenu } from '../dashboard/AppNavigation';
 import EmptyState from '../ui/EmptyState';
 import ScreenHeader from '../ui/ScreenHeader';
-import { Sprout } from '../ui/Illustrations';
+import { Sprout, StageArt } from '../ui/Illustrations';
+import { Fact, MonthStrip } from '../ui/Visuals';
+import ReadAloud from '../ui/ReadAloud';
+import MicButton from '../ui/MicButton';
+import IssueReports from '../risk_management/IssueReports';
+import GovernmentSchemes from '../ecommerce/GovernmentSchemes';
 
 expect.extend(toHaveNoViolations);
 
@@ -26,6 +31,10 @@ const wrap = (ui) => render(
 
 beforeEach(() => {
   window.localStorage.setItem('ak-lang', 'en');
+  // jsdom has no speech engine; pretend the phone has one so the listen and mic buttons render.
+  window.speechSynthesis = { speak: jest.fn(), cancel: jest.fn(), getVoices: () => [] };
+  window.SpeechSynthesisUtterance = function Utterance(text) { this.text = text; };
+  window.webkitSpeechRecognition = function Recognition() {};
   global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
 });
 
@@ -37,6 +46,9 @@ it.each([
   ['Top bar', <NavigationBar appName="Ameer Kisaan" isAuthenticated user={USER} onMenuSelect={() => {}} onHomeClick={() => {}} />],
   ['Menus', <><SideMenu user={USER} active="today" onGo={() => {}} /><BottomBar active="today" onGo={() => {}} /></>],
   ['Header and empty state', <><ScreenHeader title="My crops" subtitle="Track each stage" art={<Sprout />} /><EmptyState art={<Sprout />} text="Nothing yet" /></>],
+  ['Picture kit', <><Fact icon="💧" value="2" label="Water" /><MonthStrip sow={[6, 7]} harvest={[10]} lang="en" labels={{ sow: 'Sow', harvest: 'Harvest', now: 'Now' }} /><StageArt kind="flowering" /><ReadAloud text="Hello" /><ReadAloud text="Hello" compact /><MicButton value="" onChange={() => {}} /></>],
+  ['Report a problem', <IssueReports />],
+  ['Schemes', <GovernmentSchemes onAsk={() => {}} />],
 ])('%s has no detectable accessibility problems', async (name, ui) => {
   const { container } = wrap(ui);
   expect(await axe(container)).toHaveNoViolations();

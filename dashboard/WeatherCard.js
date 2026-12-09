@@ -9,6 +9,7 @@ import { FaThermometerHalf, FaWind, FaTint, FaCloudRain, FaSun, FaMoon, FaCloud,
 import { getPreferences, savePreferences } from '../services/preferences';
 import { useAppearance } from '../services/appearance';
 import ScreenHeader from '../ui/ScreenHeader';
+import ReadAloud from '../ui/ReadAloud';
 import { Sky } from '../ui/Illustrations';
 import { useCopy, DISTRICTS, districtName } from '../i18n';
 
@@ -92,22 +93,46 @@ export function farmAdvisories(w, t, lang, now = new Date()) {
     else window.length = 0;
   }
   if (window.length >= 3) {
-    out.push({ level: 'success', text: t('adv.spray', { when: `${dayName(h.time[window[0]].slice(0, 10), lang)} ${hourName(h.time[window[0]], lang)} – ${hourName(h.time[window[window.length - 1]], lang)}` }) });
+    out.push({ level: 'success', kind: 'spray', text: t('adv.spray', { when: `${dayName(h.time[window[0]].slice(0, 10), lang)} ${hourName(h.time[window[0]], lang)} – ${hourName(h.time[window[window.length - 1]], lang)}` }) });
   } else {
-    out.push({ level: 'warning', text: t('adv.noSpray') });
+    out.push({ level: 'warning', kind: 'noSpray', text: t('adv.noSpray') });
   }
   const d = w.daily;
   const heavy = d.precipitation_sum.findIndex((mm) => mm >= 20);
-  if (heavy >= 0) out.push({ level: 'error', text: t('adv.heavyRain', { mm: Math.round(d.precipitation_sum[heavy]), day: dayName(d.time[heavy], lang) }) });
-  if (d.precipitation_sum.reduce((a, b) => a + (b || 0), 0) < 2) out.push({ level: 'warning', text: t('adv.dry') });
+  if (heavy >= 0) out.push({ level: 'error', kind: 'heavyRain', text: t('adv.heavyRain', { mm: Math.round(d.precipitation_sum[heavy]), day: dayName(d.time[heavy], lang) }) });
+  if (d.precipitation_sum.reduce((a, b) => a + (b || 0), 0) < 2) out.push({ level: 'warning', kind: 'dry', text: t('adv.dry') });
   const hot = d.temperature_2m_max.findIndex((x) => x >= 40);
-  if (hot >= 0) out.push({ level: 'error', text: t('adv.heat', { t: Math.round(d.temperature_2m_max[hot]), day: dayName(d.time[hot], lang) }) });
+  if (hot >= 0) out.push({ level: 'error', kind: 'heat', text: t('adv.heat', { t: Math.round(d.temperature_2m_max[hot]), day: dayName(d.time[hot], lang) }) });
   const cold = d.temperature_2m_min.findIndex((x) => x <= 4);
-  if (cold >= 0) out.push({ level: 'error', text: t('adv.frost', { t: Math.round(d.temperature_2m_min[cold]), day: dayName(d.time[cold], lang) }) });
+  if (cold >= 0) out.push({ level: 'error', kind: 'frost', text: t('adv.frost', { t: Math.round(d.temperature_2m_min[cold]), day: dayName(d.time[cold], lang) }) });
   const c = w.current;
-  if (c.relative_humidity_2m >= 85 && c.temperature_2m >= 20 && c.temperature_2m <= 32) out.push({ level: 'warning', text: t('adv.fungus') });
-  if (out.length === 1 && out[0].level === 'success') out.push({ level: 'info', text: t('adv.ok') });
+  if (c.relative_humidity_2m >= 85 && c.temperature_2m >= 20 && c.temperature_2m <= 32) out.push({ level: 'warning', kind: 'fungus', text: t('adv.fungus') });
+  if (out.length === 1 && out[0].level === 'success') out.push({ level: 'info', kind: 'ok', text: t('adv.ok') });
   return out;
+}
+
+// A picture and a traffic-light colour for each piece of advice.
+const ADVICE_LOOK = {
+  spray: ['🧴', '#2e7d32'], noSpray: ['🚫', '#ef6c00'], heavyRain: ['⛈️', '#c62828'], dry: ['☀️', '#ef6c00'],
+  heat: ['🌡️', '#c62828'], frost: ['🥶', '#1565c0'], fungus: ['🍄', '#ef6c00'], ok: ['✅', '#2e7d32'],
+};
+export function AdviceRow({ a, dense }) {
+  const [icon, color] = ADVICE_LOOK[a.kind] || ['ℹ️', '#546e7a'];
+  return (
+    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', p: dense ? 1 : 1.25, borderRadius: 2.5, borderLeft: '6px solid', borderColor: color,
+      bgcolor: `color-mix(in srgb, ${color} 10%, transparent)` }}>
+      <Box aria-hidden sx={{ fontSize: dense ? 22 : 28, lineHeight: 1, flexShrink: 0 }}>{icon}</Box>
+      <Typography variant="body2" sx={{ fontWeight: 600, flexGrow: 1 }}>{a.text}</Typography>
+      <ReadAloud text={a.text} compact />
+    </Box>
+  );
+}
+
+// Today's weather as one spoken sentence.
+export function weatherSay(w, t, lang, district) {
+  const c = w.current;
+  return [districtName(district, lang), `${Math.round(c.temperature_2m)}°`, codeText(c.weather_code, t),
+    `${t('rain')} ${w.daily.precipitation_probability_max[0] ?? 0}%`, `${t('humidity')} ${c.relative_humidity_2m}%`].join(', ');
 }
 
 export async function fetchWeather(district) {
@@ -218,8 +243,9 @@ const WeatherDashboard = () => {
             <Card variant="outlined" sx={{ height: '100%', borderRadius: 3 }}>
               <CardContent>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>{t('advice')}</Typography>
+                <Box display="flex" justifyContent="flex-end" mt={-4.5} mb={1}><ReadAloud text={[weatherSay(w, t, lang, district), ...advice.map((a) => a.text)]} /></Box>
                 <Stack spacing={1}>
-                  {advice.map((a) => <Alert key={a.text} severity={a.level} sx={{ py: 0.25 }}>{a.text}</Alert>)}
+                  {advice.map((a) => <AdviceRow key={a.text} a={a} />)}
                 </Stack>
               </CardContent>
             </Card>

@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Box, Typography, Button, Card, CardContent, Chip, LinearProgress, Alert, Dialog, DialogTitle, DialogContent,
-  DialogActions, TextField, MenuItem, Grid, IconButton, Tooltip, Stack, CircularProgress, Autocomplete,
+  DialogActions, TextField, MenuItem, Grid, IconButton, Tooltip, Stack, CircularProgress, Autocomplete, ButtonBase,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
+import EditCalendarOutlinedIcon from '@mui/icons-material/EditCalendarOutlined';
 import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 import UndoIcon from '@mui/icons-material/Undo';
 import { cropsApi } from '../services/api';
@@ -17,7 +18,8 @@ import { useCopy, pick, DISTRICTS, districtName } from '../i18n';
 import { STATUS, addDays, fmtDate, todayIso, isoDate, daysBetween, earliestAllowed } from './cropCopy';
 import ScreenHeader from '../ui/ScreenHeader';
 import EmptyState from '../ui/EmptyState';
-import { Sprout } from '../ui/Illustrations';
+import { Sprout, StageArt, CropArt } from '../ui/Illustrations';
+import ReadAloud from '../ui/ReadAloud';
 
 const COPY = {
   en: {
@@ -41,6 +43,13 @@ const COPY = {
       photo: 'Add a photo of the crop.', photoSize: 'The photo must be smaller than 5 MB.',
     },
     contact: 'Varieties differ. Confirm with your KVK or Kisan Call Centre 1800-180-1551 (free).',
+    sowing: 'Sowing', sownDone: 'Sown on {date}', next: 'Next step', inDays: 'in {n} days', inDay: 'tomorrow', now: 'Now', late: 'Late', early: 'If you already see it, you can record it now.',
+    around: 'Around {from} – {to}. Take a photo when you see it.', comeBack: 'Not yet: this stage starts around {date}. Come back then and take a photo.',
+    allDone: 'All stages recorded. Well done!', overdueSay: 'This stage is late. Take a photo now if you see it.',
+    editSown: 'Change sowing date', editSownHelp: 'Choose the day you actually sowed. You can change it until the first stage is recorded.',
+    dateRange: 'Choose a day from {from} to today.', when: 'When did you sow?', today: 'Today', yesterday: 'Yesterday', weekAgo: '1 week ago', otherDay: 'Other day',
+    howBig: 'How big is the field?', whichCrop: 'Which crop?',
+    say: '{crop}. Sown on {date}. Day {n}. Next: {stage}, {when}.', sayDone: '{crop}. Sown on {date}. All stages recorded.',
   },
   hi: {
     title: 'मेरी फसलें', intro: 'हर बढ़वार चरण को फ़ोटो के साथ दर्ज करें। ऐप झारखंड फसल कैलेंडर से समय मिलाता है और चरण जल्दी या देर से हो तो उपाय बताता है।',
@@ -63,6 +72,13 @@ const COPY = {
       photo: 'फसल की फ़ोटो जोड़ें।', photoSize: 'फ़ोटो 5 MB से छोटी होनी चाहिए।',
     },
     contact: 'किस्में अलग होती हैं। KVK या किसान कॉल सेंटर 1800-180-1551 (निःशुल्क) से पुष्टि करें।',
+    sowing: 'बुवाई', sownDone: '{date} को बोई', next: 'अगला काम', inDays: '{n} दिन बाद', inDay: 'कल', now: 'अभी', late: 'देर हो रही है', early: 'अगर अभी से दिख रहा है तो अभी दर्ज कर सकते हैं।',
+    around: 'लगभग {from} – {to}। जब दिखे तब फ़ोटो लें।', comeBack: 'अभी नहीं: यह चरण लगभग {date} से शुरू होगा। तब आकर फ़ोटो लें।',
+    allDone: 'सारे चरण दर्ज हो गए। बहुत बढ़िया!', overdueSay: 'यह चरण देर से है। दिख रहा हो तो अभी फ़ोटो लें।',
+    editSown: 'बुवाई की तारीख बदलें', editSownHelp: 'जिस दिन असल में बुवाई की वह दिन चुनें। पहला चरण दर्ज होने तक बदल सकते हैं।',
+    dateRange: '{from} से आज तक का कोई दिन चुनें।', when: 'बुवाई कब की?', today: 'आज', yesterday: 'कल', weekAgo: '1 हफ़्ता पहले', otherDay: 'दूसरा दिन',
+    howBig: 'खेत कितना बड़ा है?', whichCrop: 'कौन सी फसल?',
+    say: '{crop}। {date} को बोई। आज बुवाई के बाद {n}वाँ दिन। अगला काम: {stage}, {when}।', sayDone: '{crop}। {date} को बोई। सारे चरण दर्ज हो गए।',
   },
 };
 
@@ -115,15 +131,37 @@ function NewCycleDialog({ open, onClose, onCreated, crops, initialCrop, t, lang 
         {apiError && <Alert severity="error" sx={{ mb: 2 }}>{apiError}</Alert>}
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <TextField select fullWidth label={t('crop')} value={form.crop} onChange={set('crop')} error={!!errors.crop} helperText={errors.crop || (crop ? pick(crop.sowing, lang) : ' ')} required>
-              {crops.map((c) => <MenuItem key={c.key} value={c.key}>{pick(c.name, lang)} · {t(c.season)}</MenuItem>)}
-            </TextField>
+            {/* Crops as pictures: tap one. */}
+            <Typography id="pick-crop" sx={{ fontWeight: 700, mb: 1 }}>{t('whichCrop')}</Typography>
+            <Box role="radiogroup" aria-labelledby="pick-crop" sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(4, 1fr)' } }}>
+              {crops.map((c) => {
+                const on = form.crop === c.key;
+                return (
+                  <ButtonBase key={c.key} role="radio" aria-checked={on} onClick={() => setForm({ ...form, crop: c.key })} focusRipple
+                    sx={{ flexDirection: 'column', p: 1, borderRadius: 2.5, border: '2px solid', borderColor: on ? 'primary.main' : 'divider', bgcolor: on ? 'tint.main' : 'transparent' }}>
+                    <Box sx={{ width: 48 }} aria-hidden><CropArt group={c.group} /></Box>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', lineHeight: 1.2, mt: 0.5, textAlign: 'center' }}>{pick(c.name, lang).split(' (')[0]}</Typography>
+                  </ButtonBase>
+                );
+              })}
+            </Box>
+            <Typography variant="caption" color={errors.crop ? 'error' : 'text.secondary'} sx={{ display: 'block', mt: 0.75 }}>
+              {errors.crop || (crop ? pick(crop.sowing, lang) : ' ')}
+            </Typography>
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField type="date" fullWidth label={t('sownOn')} value={form.sownOn} onChange={set('sownOn')} required InputLabelProps={{ shrink: true }}
-              inputProps={{ max: todayIso(), min: minSown }} error={!!errors.sownOn} helperText={errors.sownOn || ' '} />
+          <Grid item xs={12}>
+            <DayPicker value={form.sownOn} onChange={(d) => setForm((f) => ({ ...f, sownOn: d }))} min={minSown} t={t} lang={lang} label={t('when')} />
+            {errors.sownOn && <Typography variant="caption" color="error">{errors.sownOn}</Typography>}
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid item xs={12}>
+            <Typography sx={{ fontWeight: 700, mb: 1 }}>{t('howBig')}</Typography>
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1.5 }}>
+              {['0.5', '1', '2', '5'].map((a) => (
+                <Chip key={a} clickable aria-pressed={form.areaAcres === a} label={`${a} ${lang === 'hi' ? 'एकड़' : 'acre'}`}
+                  color={form.areaAcres === a ? 'primary' : 'default'} variant={form.areaAcres === a ? 'filled' : 'outlined'}
+                  onClick={() => setForm({ ...form, areaAcres: a })} sx={{ minHeight: 40, fontSize: '0.95rem' }} />
+              ))}
+            </Box>
             <TextField type="number" fullWidth label={t('area')} value={form.areaAcres} onChange={set('areaAcres')} required
               inputProps={{ min: 0.01, max: 200, step: 0.01, inputMode: 'decimal' }} error={!!errors.areaAcres} helperText={errors.areaAcres || ' '} />
           </Grid>
@@ -150,7 +188,9 @@ function NewCycleDialog({ open, onClose, onCreated, crops, initialCrop, t, lang 
 
 function RecordDialog({ cycle, stage, onClose, onSaved, t, lang }) {
   const prev = cycle.stages.filter((s) => s.observedOn).slice(-1)[0];
-  const minDate = prev ? prev.observedOn : cycle.sownOn;
+  const earliestDay = isoDate(addDays(cycle.sownOn, earliestAllowed(stage)));
+  const prevDate = prev ? prev.observedOn : cycle.sownOn;
+  const minDate = earliestDay > prevDate ? earliestDay : prevDate;
   const expected = isoDate(addDays(cycle.sownOn, stage.start));
   const [date, setDate] = useState(expected <= todayIso() ? expected : todayIso());
   const [photo, setPhoto] = useState(null);
@@ -196,7 +236,7 @@ function RecordDialog({ cycle, stage, onClose, onSaved, t, lang }) {
         </Typography>
         <TextField type="date" fullWidth label={t('observedOn')} value={date} onChange={(e) => setDate(e.target.value)}
           InputLabelProps={{ shrink: true }} inputProps={{ min: minDate, max: todayIso() }}
-          helperText={date ? t('dayN', { n: daysBetween(cycle.sownOn, date) }) : ' '} sx={{ mb: 2 }} />
+          helperText={`${t('dateRange', { from: fmtDate(minDate, lang) })} ${date ? t('dayN', { n: daysBetween(cycle.sownOn, date) }) : ''}`} sx={{ mb: 2 }} />
         <Typography variant="subtitle2" gutterBottom>{t('photo')}</Typography>
         {preview && <Box component="img" src={preview} alt="" sx={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 2, mb: 1 }} />}
         <Button component="label" variant="outlined" startIcon={<PhotoCameraOutlinedIcon />} fullWidth>
@@ -215,20 +255,106 @@ function RecordDialog({ cycle, stage, onClose, onSaved, t, lang }) {
   );
 }
 
-function StageIcon({ row }) {
-  if (row.observedOn && row.status !== 'needs_photo_check') return <CheckCircleIcon color={row.status === 'on_time' ? 'success' : 'warning'} />;
-  if (row.status === 'overdue' || row.status === 'needs_photo_check') return <ErrorOutlineIcon color="error" />;
-  return <RadioButtonUncheckedIcon color={row.status === 'due' ? 'info' : 'disabled'} />;
+function StageThumb({ kind, row, size = 52 }) {
+  const done = row?.observedOn && row.status !== 'needs_photo_check';
+  const bad = row && (row.status === 'overdue' || row.status === 'needs_photo_check');
+  return (
+    <Box sx={{ position: 'relative', width: size, height: size, flexShrink: 0, opacity: !row || done || bad || row.status === 'due' ? 1 : 0.55 }}>
+      <StageArt kind={kind} />
+      {(done || bad) && (
+        <Box sx={{ position: 'absolute', right: -4, bottom: -4, bgcolor: 'background.paper', borderRadius: '50%', display: 'flex' }}>
+          {done ? <CheckCircleIcon color={!row.status || row.status === 'on_time' ? 'success' : 'warning'} sx={{ fontSize: 22 }} />
+            : <ErrorOutlineIcon color="error" sx={{ fontSize: 22 }} />}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+// "When" for the next stage, in words a farmer can act on.
+function nextWhen(cycle, row, t) {
+  const startsIn = earliestAllowed(row) - cycle.dayAfterSowing;
+  const usualIn = row.start - cycle.dayAfterSowing;
+  const inDays = usualIn === 1 ? t('inDay') : t('inDays', { n: Math.max(usualIn, 1) });
+  if (startsIn > 0) return { canRecord: false, big: inDays };
+  if (usualIn > 0) return { canRecord: true, early: true, big: inDays };
+  if (row.status === 'overdue') return { canRecord: true, big: t('late') };
+  return { canRecord: true, big: t('now') };
+}
+
+function SownDateDialog({ cycle, crop, onClose, onSaved, t, lang }) {
+  const [date, setDate] = useState(cycle.sownOn);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const longest = crop ? crop.stages[crop.stages.length - 1].end + 60 : 400;
+  const min = isoDate(addDays(todayIso(), -longest));
+  const save = async () => {
+    if (!date || date > todayIso()) return setError(t('errors.sownFuture'));
+    if (date < min) return setError(t('errors.sownOld'));
+    setBusy(true);
+    try { onSaved(await cropsApi.update(cycle.id, { sownOn: date })); } catch (e) { setError(e.message); } finally { setBusy(false); }
+  };
+  return (
+    <Dialog open onClose={onClose} fullWidth maxWidth="xs">
+      <DialogTitle>{t('editSown')}</DialogTitle>
+      <DialogContent dividers>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('editSownHelp')}</Typography>
+        <DayPicker value={date} onChange={setDate} min={min} t={t} lang={lang} />
+        {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>{t('cancel')}</Button>
+        <Button variant="contained" onClick={save} disabled={busy}>{t('save')}</Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+// Quick choices first (today / yesterday / a week ago), a calendar only if needed.
+function DayPicker({ value, onChange, min, t, lang, label }) {
+  const quick = [['today', 0], ['yesterday', 1], ['weekAgo', 7]]
+    .map(([k, n]) => [k, isoDate(addDays(todayIso(), -n))]).filter(([, d]) => !min || d >= min);
+  const isQuick = quick.some(([, d]) => d === value);
+  const [other, setOther] = useState(!isQuick);
+  return (
+    <Box>
+      {label && <Typography sx={{ fontWeight: 700, mb: 1 }}>{label}</Typography>}
+      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        {quick.map(([k, d]) => (
+          <Chip key={k} clickable aria-pressed={!other && value === d} label={t(k)}
+            color={!other && value === d ? 'primary' : 'default'} variant={!other && value === d ? 'filled' : 'outlined'}
+            onClick={() => { setOther(false); onChange(d); }} sx={{ minHeight: 40, fontSize: '0.95rem', px: 0.5 }} />
+        ))}
+        <Chip clickable aria-pressed={other} label={t('otherDay')} icon={<EventOutlinedIcon />}
+          color={other ? 'primary' : 'default'} variant={other ? 'filled' : 'outlined'} onClick={() => setOther(true)} sx={{ minHeight: 40, fontSize: '0.95rem' }} />
+      </Box>
+      {other && (
+        <TextField type="date" fullWidth sx={{ mt: 1.5 }} label={t('sownOn')} value={value} onChange={(e) => onChange(e.target.value)}
+          InputLabelProps={{ shrink: true }} inputProps={{ max: todayIso(), min }}
+          helperText={min ? t('dateRange', { from: fmtDate(min, lang) }) : ' '} />
+      )}
+      {!other && value && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{fmtDate(value, lang)}</Typography>}
+    </Box>
+  );
 }
 
 function CycleCard({ cycle, crop, onChange, onDelete, t, lang }) {
   const [recording, setRecording] = useState(null);
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const next = cycle.stages.find((s) => !s.observedOn);
   const last = cycle.stages.filter((s) => s.observedOn).slice(-1)[0];
   const blockedNames = cycle.stages.filter((s) => cycle.blockingStages.includes(s.stage)).map((s) => pick(s.name, lang));
   const nothingNew = cycle.canSubmit && cycle.recorded <= cycle.submittedStages;
+  const kindOf = (stage) => (crop?.stages.find((s) => s.key === stage)?.kind) || 'vegetative';
+  const name = pick(crop?.name, lang) || cycle.crop;
+  const when = next && nextWhen(cycle, next, t);
+  const range = next && { from: fmtDate(addDays(cycle.sownOn, next.start), lang), to: fmtDate(addDays(cycle.sownOn, next.end), lang) };
+  const sayText = next
+    ? t('say', { crop: name, date: fmtDate(cycle.sownOn, lang), n: cycle.dayAfterSowing, stage: pick(next.name, lang), when: when.big })
+      + ` ${when.canRecord ? (next.status === 'overdue' ? t('overdueSay') : `${t('around', range)}${when.early ? ` ${t('early')}` : ''}`) : t('comeBack', { date: range.from })}`
+    : t('sayDone', { crop: name, date: fmtDate(cycle.sownOn, lang) });
 
   const act = async (fn, success) => {
     setBusy(true);
@@ -247,65 +373,98 @@ function CycleCard({ cycle, crop, onChange, onDelete, t, lang }) {
     <Card variant="outlined" sx={{ borderRadius: 3 }}>
       <CardContent>
         <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
-          <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>{pick(crop?.name, lang) || cycle.crop}{cycle.variety ? ` · ${cycle.variety}` : ''}</Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('sownOn')}: {fmtDate(cycle.sownOn, lang)} · {t('dayN', { n: cycle.dayAfterSowing })} · {cycle.areaAcres} {lang === 'hi' ? 'एकड़' : 'acres'}
-              {cycle.district ? ` · ${districtName(cycle.district, lang)}` : ''}
-            </Typography>
+          <Box display="flex" gap={1.5} alignItems="center" minWidth={0}>
+            <Box sx={{ width: 52, flexShrink: 0 }} aria-hidden><CropArt group={crop?.group} /></Box>
+            <Box minWidth={0}>
+              <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.2 }}>{name}{cycle.variety ? ` · ${cycle.variety}` : ''}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {cycle.areaAcres} {lang === 'hi' ? 'एकड़' : 'acres'}{cycle.district ? ` · ${districtName(cycle.district, lang)}` : ''}
+              </Typography>
+            </Box>
           </Box>
-          <Tooltip title={t('deleteCycle')}>
-            <IconButton size="small" onClick={() => window.confirm(t('confirmDelete')) && onDelete(cycle.id)} aria-label={t('deleteCycle')}><DeleteOutlineIcon /></IconButton>
-          </Tooltip>
-        </Box>
-        <Box sx={{ my: 1.5 }}>
-          <LinearProgress variant="determinate" value={(cycle.recorded / cycle.total) * 100} sx={{ height: 8, borderRadius: 4 }} />
-          <Typography variant="caption" color="text.secondary">{t('progress', { done: cycle.recorded, total: cycle.total })}</Typography>
+          <Box display="flex" gap={0.5}>
+            <ReadAloud text={sayText} compact />
+            <Tooltip title={t('deleteCycle')}>
+              <IconButton size="small" onClick={() => window.confirm(t('confirmDelete')) && onDelete(cycle.id)} aria-label={t('deleteCycle')}><DeleteOutlineIcon /></IconButton>
+            </Tooltip>
+          </Box>
         </Box>
 
-        <Stack spacing={0}>
+        {/* Day counter: the one number that matters. */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1.5 }}>
+          <Box sx={{ textAlign: 'center', px: 1.5, py: 0.75, borderRadius: 2, bgcolor: 'tint.main', minWidth: 64 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: '1.6rem', lineHeight: 1, color: 'primary.main' }}>{cycle.dayAfterSowing}</Typography>
+            <Typography variant="caption" color="text.secondary">{lang === 'hi' ? 'दिन' : 'days'}</Typography>
+          </Box>
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <LinearProgress variant="determinate" value={(cycle.recorded / cycle.total) * 100} sx={{ height: 10, borderRadius: 5 }}
+              aria-label={t('progress', { done: cycle.recorded, total: cycle.total })} />
+            <Typography variant="caption" color="text.secondary">{t('progress', { done: cycle.recorded, total: cycle.total })}</Typography>
+          </Box>
+        </Box>
+
+        {/* Next step, big and clear. */}
+        {next ? (
+          <Box sx={{
+            mt: 2, p: 1.75, borderRadius: 3, display: 'flex', gap: 1.5, alignItems: 'center',
+            bgcolor: next.status === 'overdue' ? 'rgba(211,47,47,0.08)' : 'tint.main', border: '1px solid',
+            borderColor: next.status === 'overdue' ? 'error.main' : 'transparent',
+          }}>
+            <Box sx={{ width: 76, flexShrink: 0 }} aria-hidden><StageArt kind={kindOf(next.stage)} /></Box>
+            <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5 }}>{t('next')}</Typography>
+              <Typography sx={{ fontWeight: 800, fontSize: '1.1rem', lineHeight: 1.25 }}>{pick(next.name, lang)}</Typography>
+              <Typography sx={{ fontWeight: 800, color: next.status === 'overdue' ? 'error.main' : 'primary.main' }}>{when.big}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {when.canRecord ? (next.status === 'overdue' ? t('overdueSay') : `${t('around', range)}${when.early ? ` ${t('early')}` : ''}`) : t('comeBack', { date: range.from })}
+              </Typography>
+              {when.canRecord && (
+                <Button variant="contained" startIcon={<PhotoCameraOutlinedIcon />} onClick={() => setRecording(next)} disabled={busy} sx={{ mt: 1 }}>
+                  {t('record')}
+                </Button>
+              )}
+            </Box>
+          </Box>
+        ) : (
+          <Alert severity="success" sx={{ mt: 2 }}>{t('allDone')}</Alert>
+        )}
+
+        {/* Timeline: a picture per stage. */}
+        <Stack spacing={0} sx={{ mt: 2 }}>
+          <TimelineRow art={<StageThumb kind="sowing" row={{ observedOn: cycle.sownOn, status: 'on_time' }} />} last={false} done
+            title={t('sowing')} sub={t('sownDone', { date: fmtDate(cycle.sownOn, lang) })}
+            action={!cycle.recorded && (
+              <Button size="small" startIcon={<EditCalendarOutlinedIcon />} onClick={() => setEditing(true)}>{t('editSown')}</Button>
+            )} />
           {cycle.stages.map((row, i) => {
             const st = STATUS[row.status] || STATUS.upcoming;
-            const isNext = next && next.stage === row.stage;
             return (
-              <Box key={row.stage} sx={{ display: 'flex', gap: 1.5 }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <StageIcon row={row} />
-                  {i < cycle.stages.length - 1 && <Box sx={{ flexGrow: 1, width: 2, bgcolor: row.observedOn ? 'success.light' : 'divider', my: 0.5 }} />}
-                </Box>
-                <Box sx={{ pb: 2, flexGrow: 1, minWidth: 0 }}>
-                  <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{pick(row.name, lang)}</Typography>
-                    <Chip size="small" label={st[lang]} color={st.color} variant={row.observedOn ? 'filled' : 'outlined'} />
-                  </Box>
-                  <Typography variant="caption" color="text.secondary" component="div">
-                    {row.observedOn
-                      ? t('seenOn', { date: fmtDate(row.observedOn, lang), n: row.day })
-                      : t('usual', { a: row.start, b: row.end, from: fmtDate(addDays(cycle.sownOn, row.start), lang), to: fmtDate(addDays(cycle.sownOn, row.end), lang) })}
-                  </Typography>
-                  {row.photoUrl && (
-                    <Box display="flex" gap={1} alignItems="center" mt={0.75}>
-                      <Box component="img" src={row.photoUrl} alt={pick(row.name, lang)} referrerPolicy="no-referrer" sx={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 1.5 }} />
-                      <Typography variant="caption" color={row.photoCheck === 'mismatch' ? 'error' : 'text.secondary'}>
-                        {row.photoCheck === 'ok' ? t('verified') : row.photoCheck === 'mismatch' ? '' : t('unchecked')}
-                      </Typography>
-                    </Box>
-                  )}
-                  {row.advice && row.status !== 'on_time' && (
-                    <Alert severity={row.status === 'overdue' || row.status === 'needs_photo_check' ? 'error' : 'warning'} sx={{ mt: 1, py: 0 }}>{pick(row.advice, lang)}</Alert>
-                  )}
-                  <Box display="flex" gap={1} mt={1} flexWrap="wrap">
-                    {isNext && (
-                      <Button size="small" variant={row.status === 'upcoming' ? 'outlined' : 'contained'} startIcon={<PhotoCameraOutlinedIcon />}
-                        onClick={() => setRecording(row)} disabled={busy}>{t('record')}</Button>
+              <TimelineRow key={row.stage} last={i === cycle.stages.length - 1} done={!!row.observedOn}
+                art={<StageThumb kind={kindOf(row.stage)} row={row} />}
+                title={<>{pick(row.name, lang)} <Chip size="small" label={st[lang]} color={st.color} variant={row.observedOn ? 'filled' : 'outlined'} sx={{ ml: 0.5 }} /></>}
+                sub={row.observedOn
+                  ? t('seenOn', { date: fmtDate(row.observedOn, lang), n: row.day })
+                  : t('usual', { a: row.start, b: row.end, from: fmtDate(addDays(cycle.sownOn, row.start), lang), to: fmtDate(addDays(cycle.sownOn, row.end), lang) })}
+                action={(
+                  <>
+                    {row.photoUrl && (
+                      <Box display="flex" gap={1} alignItems="center" mt={0.75}>
+                        <Box component="img" src={row.photoUrl} alt={pick(row.name, lang)} referrerPolicy="no-referrer" sx={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 1.5 }} />
+                        <Typography variant="caption" color={row.photoCheck === 'mismatch' ? 'error' : 'text.secondary'}>
+                          {row.photoCheck === 'ok' ? t('verified') : row.photoCheck === 'mismatch' ? '' : t('unchecked')}
+                        </Typography>
+                      </Box>
+                    )}
+                    {row.advice && row.status !== 'on_time' && (
+                      <Alert severity={row.status === 'overdue' || row.status === 'needs_photo_check' ? 'error' : 'warning'} sx={{ mt: 1, py: 0 }}
+                        action={<ReadAloud text={pick(row.advice, lang)} compact />}>{pick(row.advice, lang)}</Alert>
                     )}
                     {last && last.stage === row.stage && (
-                      <Button size="small" color="inherit" startIcon={<UndoIcon />} disabled={busy}
+                      <Button size="small" color="inherit" startIcon={<UndoIcon />} disabled={busy} sx={{ mt: 0.5 }}
                         onClick={() => act(() => cropsApi.removeStage(cycle.id, row.stage))}>{t('remove')}</Button>
                     )}
-                  </Box>
-                </Box>
-              </Box>
+                  </>
+                )} />
             );
           })}
         </Stack>
@@ -324,7 +483,27 @@ function CycleCard({ cycle, crop, onChange, onDelete, t, lang }) {
         <RecordDialog cycle={cycle} stage={recording} t={t} lang={lang} onClose={() => setRecording(null)}
           onSaved={(c) => { setRecording(null); onChange(c); }} />
       )}
+      {editing && (
+        <SownDateDialog cycle={cycle} crop={crop} t={t} lang={lang} onClose={() => setEditing(false)}
+          onSaved={(c) => { setEditing(false); onChange(c); }} />
+      )}
     </Card>
+  );
+}
+
+function TimelineRow({ art, title, sub, action, last, done }) {
+  return (
+    <Box sx={{ display: 'flex', gap: 1.5 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        {art}
+        {!last && <Box sx={{ flexGrow: 1, width: 3, borderRadius: 2, bgcolor: done ? 'success.light' : 'divider', my: 0.5, minHeight: 12 }} />}
+      </Box>
+      <Box sx={{ pb: 2, flexGrow: 1, minWidth: 0, pt: 0.5 }}>
+        <Typography component="div" sx={{ fontWeight: 700 }}>{title}</Typography>
+        <Typography variant="body2" color="text.secondary" component="div">{sub}</Typography>
+        {action}
+      </Box>
+    </Box>
   );
 }
 

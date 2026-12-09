@@ -215,6 +215,7 @@ export const cropsApi = {
   },
   list: () => request('/crops/cycles'),
   create: (cycle) => request('/crops/cycles', { method: 'POST', json: cycle }),
+  update: (id, changes) => request(`/crops/cycles/${encodeURIComponent(id)}`, { method: 'PATCH', json: changes }),
   recordStage: (id, stage, { observedOn, photo, note }) => {
     const form = new FormData();
     form.append('observed_on', observedOn);

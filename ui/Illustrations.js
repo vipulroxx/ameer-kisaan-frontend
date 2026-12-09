@@ -175,3 +175,59 @@ export function CropArt({ group = 'cereal', ...props }) {
     </Svg>
   );
 }
+
+// One picture per growth stage, so a farmer can follow the timeline without reading.
+// kind: sowing | germination | transplant | vegetative | flowering | fruiting | harvest
+export function StageArt({ kind = 'vegetative', ...props }) {
+  const soil = <path d="M6 62 Q40 56 74 62 V72 H6Z" fill="#8d6e63" opacity="0.85" />;
+  const stem = (h) => <path d={`M40 62 V${62 - h}`} stroke={P} strokeWidth="3" strokeLinecap="round" />;
+  const leaf = (x, y, flip) => <path d={`M40 ${y} C${40 + (flip ? -1 : 1) * 14} ${y - 2} ${40 + (flip ? -1 : 1) * 18} ${y - 10} ${40 + (flip ? -1 : 1) * x} ${y - 16} C${40 + (flip ? -1 : 1) * 6} ${y - 14} 40 ${y - 8} 40 ${y}Z`} fill={flip ? PL : P} />;
+  const art = {
+    sowing: (
+      <g>
+        {soil}
+        {[22, 34, 46, 58].map((x, i) => <ellipse key={x} cx={x} cy={58 - (i % 2) * 2} rx="3" ry="4.5" fill={G} />)}
+        <path d="M54 12 C62 20 62 30 56 38" stroke={P} strokeWidth="3" fill="none" strokeLinecap="round" />
+        <path d="M46 10 Q56 4 64 12 L60 18 Q52 12 46 16Z" fill={PL} />
+      </g>
+    ),
+    germination: <g>{soil}<ellipse cx="40" cy="62" rx="6" ry="4" fill={G} />{stem(14)}{leaf(10, 50, false)}{leaf(10, 50, true)}</g>,
+    transplant: (
+      <g>
+        <path d="M6 58 Q40 52 74 58 V72 H6Z" fill="#4fc3f7" opacity="0.5" />{soil}
+        {[18, 40, 62].map((x) => (
+          <g key={x} stroke={P} strokeWidth="2.5" strokeLinecap="round" fill="none">
+            <path d={`M${x} 62 V40`} /><path d={`M${x} 50 Q${x - 7} 44 ${x - 9} 36`} /><path d={`M${x} 50 Q${x + 7} 44 ${x + 9} 36`} />
+          </g>
+        ))}
+      </g>
+    ),
+    vegetative: <g>{soil}{stem(40)}{leaf(16, 56, false)}{leaf(16, 52, true)}{leaf(14, 42, false)}{leaf(14, 38, true)}{leaf(10, 28, false)}</g>,
+    flowering: (
+      <g>{soil}{stem(40)}{leaf(16, 54, false)}{leaf(16, 48, true)}{leaf(12, 38, false)}
+        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="40" cy="12" rx="4" ry="7" fill={G} transform={`rotate(${a} 40 18)`} />)}
+        <circle cx="40" cy="18" r="4" fill="#fff" />
+      </g>
+    ),
+    fruiting: (
+      <g>{soil}<path d="M40 62 V24 Q44 14 54 10" stroke={P} strokeWidth="3" fill="none" strokeLinecap="round" />{leaf(16, 54, false)}{leaf(16, 48, true)}
+        {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={46 + i * 3} cy={26 - i * 4} rx="3" ry="5" fill={G} transform={`rotate(40 ${46 + i * 3} ${26 - i * 4})`} />)}
+      </g>
+    ),
+    harvest: (
+      <g>
+        {soil}
+        <path d="M24 62 L34 22 M30 62 L36 22 M36 62 L38 22 M42 62 L40 22 M48 62 L42 22" stroke={G} strokeWidth="3" strokeLinecap="round" />
+        <rect x="27" y="40" width="22" height="6" rx="2" fill="#8d6e63" />
+        <path d="M54 20 A16 16 0 0 1 70 40" stroke="#90a4ae" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M70 40 L64 58" stroke="#6d4c41" strokeWidth="5" strokeLinecap="round" />
+      </g>
+    ),
+  }[kind] || null;
+  return (
+    <Svg viewBox="0 0 80 72" {...props}>
+      <circle cx="40" cy="38" r="34" fill={T} />
+      {art}
+    </Svg>
+  );
+}

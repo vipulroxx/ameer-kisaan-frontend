@@ -34,3 +34,26 @@ export const daysBetween = (fromIso, toIso) => Math.round((new Date(`${toIso}T00
 
 // Mirrors crop_calendar.earliest_allowed: a stage seen before this day is the wrong stage or a wrong sowing date.
 export const earliestAllowed = (stage) => Math.max(0, Math.floor(stage.start * 0.6) - 1);
+
+// Sowing months (1–12) for each crop in the Jharkhand calendar, read from its sowing window.
+export const SOW_MONTHS = {
+  rice: [6, 7], maize: [6, 7], madua: [6, 7], arhar: [6, 7], urad: [7], groundnut: [6, 7],
+  wheat: [11, 12], chana: [10, 11], mustard: [10, 11], potato: [10, 11], tomato: [6, 7, 8, 9],
+};
+
+// Harvest months: sowing month + the harvest stage's usual days.
+export function harvestMonths(crop) {
+  const sow = SOW_MONTHS[crop.key] || [];
+  const h = crop.stages[crop.stages.length - 1];
+  const out = new Set();
+  sow.forEach((m) => [h.start, h.end].forEach((d) => out.add(((m - 1 + Math.round((d + 15) / 30)) % 12) + 1)));
+  return [...out].filter((m) => !sow.includes(m)).sort((a, b) => a - b);
+}
+
+// Days the crop is in the field, e.g. "110–140".
+export const fieldDays = (crop) => {
+  const h = crop.stages[crop.stages.length - 1];
+  return `${h.start}–${h.end}`;
+};
+
+export const KIND_COLORS = { sowing: '#8d6e63', germination: '#8bc34a', transplant: '#4caf50', vegetative: '#2e7d32', flowering: '#f9a825', fruiting: '#ef6c00', harvest: '#795548' };

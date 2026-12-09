@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import {
-  Box, Typography, Grid, Card, CardContent, CardActions, Button, Chip, Collapse, List, ListItem, ListItemIcon, ListItemText,
-  ToggleButtonGroup, ToggleButton,
+  Box, Typography, Grid, Card, CardContent, CardActions, Button, Chip, Collapse, Stack,
 } from '@mui/material';
+import ReadAloud from '../ui/ReadAloud';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import CheckIcon from '@mui/icons-material/Check';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import { useCopy, pick } from '../i18n';
@@ -101,6 +100,61 @@ export const SCHEMES = [
   },
 ];
 
+// The one thing each scheme gives, as a picture and a few big words.
+const LOOK = {
+  farmer_id: ['🪪', S('11-digit Farmer ID', '11 अंकों का किसान आईडी'), '#1e6f9f'],
+  jrfry: ['🌧️', S('₹4,000 / acre for crop loss', 'फसल नुकसान पर ₹4,000 / एकड़'), '#0277bd'],
+  jkrmy: ['🏦', S('Crop loan waiver', 'फसल ऋण माफ़ी'), '#6a1b9a'],
+  pmkisan: ['💰', S('₹6,000 every year', 'हर साल ₹6,000'), '#2e7d32'],
+  kcc: ['💳', S('Low-interest crop loan', 'कम ब्याज पर फसल ऋण'), '#a8760c'],
+  shc: ['🧪', S('Free soil test', 'मुफ़्त मिट्टी जाँच'), '#8d6e63'],
+  kusum: ['☀️', S('Solar pump on subsidy', 'अनुदान पर सोलर पंप'), '#ef6c00'],
+  enam: ['📈', S("Today's mandi prices", 'आज के मंडी भाव'), '#00897b'],
+};
+
+function SchemeCard({ s, open, onToggle, onAsk, t, lang }) {
+  const [icon, headline, tone] = LOOK[s.key] || ['📄', s.name, '#1f5130'];
+  const say = [pick(s.name, lang), pick(headline, lang), `${t('benefit')}: ${pick(s.benefit, lang)}`, `${t('who')}: ${pick(s.who, lang)}`,
+    `${t('docs')}: ${s.docs.map((d) => pick(d, lang)).join(', ')}`, `${t('how')}: ${s.how.map((d) => pick(d, lang)).join(' ')}`];
+  return (
+    <Card variant="outlined" sx={{ height: '100%', borderRadius: 3, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, bgcolor: `color-mix(in srgb, ${tone} 12%, transparent)` }}>
+        <Box aria-hidden sx={{ width: 56, height: 56, flexShrink: 0, borderRadius: 3, display: 'grid', placeItems: 'center', fontSize: 30, bgcolor: 'background.paper' }}>{icon}</Box>
+        <Box flexGrow={1} minWidth={0}>
+          <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', lineHeight: 1.25, color: `color-mix(in srgb, ${tone} 65%, var(--mui-palette-text-primary))` }}>{pick(headline, lang)}</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>{pick(s.name, lang)}</Typography>
+        </Box>
+        <ReadAloud text={say} compact />
+      </Box>
+      <CardContent sx={{ flexGrow: 1 }}>
+        <Box display="flex" gap={0.75} mb={1}><Chip size="small" label={t(s.scope)} color={s.scope === 'state' ? 'success' : 'default'} /></Box>
+        <Typography variant="body2"><span aria-hidden>🎁 </span><b>{t('benefit')}:</b> {pick(s.benefit, lang)}</Typography>
+        <Typography variant="body2" sx={{ mt: 0.75 }}><span aria-hidden>🧑‍🌾 </span><b>{t('who')}:</b> {pick(s.who, lang)}</Typography>
+        <Collapse in={open}>
+          <Typography variant="subtitle2" component="h2" sx={{ mt: 1.5, mb: 0.75 }}>{t('docs')}</Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+            {s.docs.map((d) => <Chip key={d.en} icon={<DescriptionOutlinedIcon />} label={pick(d, lang)} variant="outlined" sx={{ height: 'auto', py: 0.5, '& .MuiChip-label': { whiteSpace: 'normal' } }} />)}
+          </Box>
+          <Typography variant="subtitle2" component="h2" sx={{ mt: 1.5, mb: 0.75 }}>{t('how')}</Typography>
+          <Stack spacing={1}>
+            {s.how.map((d, i) => (
+              <Box key={d.en} sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start' }}>
+                <Box aria-hidden sx={{ width: 28, height: 28, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: '0.85rem', bgcolor: 'primary.main', color: 'primary.contrastText' }}>{i + 1}</Box>
+                <Typography variant="body2" sx={{ pt: 0.25 }}>{pick(d, lang)}</Typography>
+              </Box>
+            ))}
+          </Stack>
+        </Collapse>
+      </CardContent>
+      <CardActions sx={{ px: 2, pb: 2, flexWrap: 'wrap', gap: 1 }}>
+        <Button size="small" onClick={onToggle} aria-expanded={open}>{open ? t('hide') : t('details')}</Button>
+        <Button size="small" variant="contained" href={s.link} target="_blank" rel="noopener noreferrer" endIcon={<OpenInNewIcon fontSize="small" />}>{t('portal')}</Button>
+        {onAsk && <Button size="small" startIcon={<SpaOutlinedIcon />} onClick={() => onAsk(pick(s.ai, lang))}>{t('ask')}</Button>}
+      </CardActions>
+    </Card>
+  );
+}
+
 const GovernmentSchemes = ({ onAsk }) => {
   const { t, lang } = useCopy(COPY);
   const [scope, setScope] = useState('all');
@@ -110,48 +164,21 @@ const GovernmentSchemes = ({ onAsk }) => {
     <>
     <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Support />} />
     <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
-      <ToggleButtonGroup size="small" exclusive value={scope} onChange={(e, v) => v && setScope(v)} sx={{ mb: 2 }}>
-        <ToggleButton value="all">{t('all')}</ToggleButton>
-        <ToggleButton value="state">{t('state')}</ToggleButton>
-        <ToggleButton value="central">{t('central')}</ToggleButton>
-      </ToggleButtonGroup>
+      <Box role="group" aria-label={t('all')} sx={{ display: 'flex', gap: 1, mb: 2, flexWrap: 'wrap' }}>
+        {['all', 'state', 'central'].map((k) => (
+          <Chip key={k} clickable aria-pressed={scope === k} onClick={() => setScope(k)} label={t(k)}
+            color={scope === k ? 'primary' : 'default'} variant={scope === k ? 'filled' : 'outlined'} sx={{ minHeight: 40, fontSize: '0.95rem' }} />
+        ))}
+      </Box>
       <Grid container spacing={2}>
         {shown.map((s) => (
           <Grid item xs={12} md={6} key={s.key}>
-            <Card variant="outlined" sx={{ height: '100%', borderRadius: 3, display: 'flex', flexDirection: 'column' }}>
-              <CardContent sx={{ flexGrow: 1 }}>
-                <Box display="flex" justifyContent="space-between" gap={1} alignItems="flex-start">
-                  <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.05rem' }}>{pick(s.name, lang)}</Typography>
-                  <Chip size="small" label={t(s.scope)} color={s.scope === 'state' ? 'success' : 'default'} />
-                </Box>
-                <Typography variant="body2" sx={{ mt: 1 }}><b>{t('benefit')}:</b> {pick(s.benefit, lang)}</Typography>
-                <Typography variant="body2" sx={{ mt: 0.75 }}><b>{t('who')}:</b> {pick(s.who, lang)}</Typography>
-                <Collapse in={!!open[s.key]}>
-                  <Typography variant="subtitle2" sx={{ mt: 1.5 }}>{t('docs')}</Typography>
-                  <List dense disablePadding>
-                    {s.docs.map((d) => (
-                      <ListItem key={d.en} disableGutters><ListItemIcon sx={{ minWidth: 28 }}><DescriptionOutlinedIcon fontSize="small" /></ListItemIcon><ListItemText primary={pick(d, lang)} /></ListItem>
-                    ))}
-                  </List>
-                  <Typography variant="subtitle2" sx={{ mt: 1 }}>{t('how')}</Typography>
-                  <List dense disablePadding>
-                    {s.how.map((d) => (
-                      <ListItem key={d.en} disableGutters alignItems="flex-start"><ListItemIcon sx={{ minWidth: 28, mt: 0.5 }}><CheckIcon fontSize="small" color="success" /></ListItemIcon><ListItemText primary={pick(d, lang)} /></ListItem>
-                    ))}
-                  </List>
-                </Collapse>
-              </CardContent>
-              <CardActions sx={{ px: 2, pb: 2, flexWrap: 'wrap', gap: 1 }}>
-                <Button size="small" onClick={() => setOpen({ ...open, [s.key]: !open[s.key] })}>{open[s.key] ? t('hide') : t('details')}</Button>
-                <Button size="small" variant="contained" href={s.link} target="_blank" rel="noopener noreferrer" endIcon={<OpenInNewIcon fontSize="small" />}>{t('portal')}</Button>
-                {onAsk && <Button size="small" startIcon={<SpaOutlinedIcon />} onClick={() => onAsk(pick(s.ai, lang))}>{t('ask')}</Button>}
-              </CardActions>
-            </Card>
+            <SchemeCard s={s} open={!!open[s.key]} onToggle={() => setOpen({ ...open, [s.key]: !open[s.key] })} onAsk={onAsk} t={t} lang={lang} />
           </Grid>
         ))}
       </Grid>
       <Box sx={{ mt: 3, p: 2, borderRadius: 3, bgcolor: 'rgba(46,125,50,0.06)' }}>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>{t('helplines')}</Typography>
+        <Typography variant="subtitle2" component="h2" sx={{ fontWeight: 700, mb: 1 }}>{t('helplines')}</Typography>
         <HelplineList lang={lang} />
       </Box>
     </Box>
