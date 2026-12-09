@@ -23,6 +23,9 @@ import PersonIcon from '@mui/icons-material/Person';
 import ReplyIcon from '@mui/icons-material/Reply';
 import { forumApi, getCurrentUser, onSessionChange } from '../services/api';
 import { useCopy } from '../i18n';
+import ScreenHeader from '../ui/ScreenHeader';
+import EmptyState from '../ui/EmptyState';
+import { Conversation } from '../ui/Illustrations';
 
 const COPY = {
   en: {
@@ -140,9 +143,9 @@ const Forum = () => {
   const canModify = (post) => me && (post.authorId === me.id || me.role === 'admin');
 
   return (
-    <Box sx={{ padding: { xs: 2, sm: 3 }, backgroundColor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
-      <Typography variant="h5" sx={{ fontWeight: 'bold', marginBottom: 1 }}>{t('title')}</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ marginBottom: 2 }}>{t('intro')}</Typography>
+    <>
+    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Conversation />} />
+    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
 
       <form onSubmit={handleCommentSubmit} style={{ marginBottom: '20px' }}>
@@ -221,7 +224,7 @@ const Forum = () => {
         ))}
       </List>
       {loading && <CircularProgress size={24} />}
-      {!loading && posts.length === 0 && <Typography color="text.secondary">{t('none')}</Typography>}
+      {!loading && posts.length === 0 && <EmptyState art={<Conversation />} text={t('none')} />}
       {cursor && !loading && <Button onClick={() => load(cursor)}>{t('more')}</Button>}
 
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={closeMenu}>
@@ -239,6 +242,7 @@ const Forum = () => {
         {t('recent')}
       </Button>
     </Box>
+    </>
   );
 };
 

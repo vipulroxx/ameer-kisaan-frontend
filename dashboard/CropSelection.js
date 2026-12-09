@@ -106,8 +106,11 @@ const CropSelection = ({ trackCrop }) => {
   const [startCrop, setStartCrop] = useState(trackCrop || null);
   useEffect(() => { if (trackCrop) { setStartCrop(trackCrop); setTab(0); } }, [trackCrop]);
   return (
-    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
-      <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 2 }} variant="fullWidth">
+    <Box>
+      <Tabs value={tab} onChange={(e, v) => setTab(v)} variant="fullWidth" aria-label={t('myCrops')}
+        sx={{ mb: 2, p: 0.5, minHeight: 0, borderRadius: 999, bgcolor: 'surface.main', '& .MuiTabs-indicator': { display: 'none' },
+          '& .MuiTab-root': { minHeight: 40, borderRadius: 999 },
+          '& .MuiTab-root.Mui-selected': { bgcolor: 'background.paper', boxShadow: '0 2px 8px -4px rgba(0,0,0,0.3)' } }}>
         <Tab label={t('myCrops')} />
         <Tab label={t('guide')} />
       </Tabs>

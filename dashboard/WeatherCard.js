@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Box, Card, CardContent, Grid, Typography, MenuItem, TextField, Alert, Skeleton, Stack, Chip, useMediaQuery,
+  Box, Card, CardContent, Grid, Typography, MenuItem, TextField, Alert, Skeleton, Stack, useMediaQuery,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { Bar, Line } from 'react-chartjs-2';
 import '../../chartSetup';
-import { FaThermometerHalf, FaWind, FaTint, FaCloudRain, FaSun, FaMoon } from 'react-icons/fa';
+import { FaThermometerHalf, FaWind, FaTint, FaCloudRain, FaSun, FaMoon, FaCloud, FaCloudSun } from 'react-icons/fa';
 import { getPreferences, savePreferences } from '../services/preferences';
 import { useAppearance } from '../services/appearance';
+import ScreenHeader from '../ui/ScreenHeader';
+import { Sky } from '../ui/Illustrations';
 import { useCopy, DISTRICTS, districtName } from '../i18n';
 
 // Chart colours for each scheme (chart.js needs concrete colours, not CSS variables).
@@ -63,6 +65,15 @@ export const WEATHER_COPY = {
 };
 
 const locale = (lang) => (lang === 'hi' ? 'hi-IN' : 'en-IN');
+const weekday = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale(lang), { weekday: 'short' });
+const dayNum = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale(lang), { day: 'numeric', month: 'short' });
+// Icon and colour for a WMO weather code.
+const codeIcon = (code) => {
+  if (code >= 51) return [FaCloudRain, '#1e88e5'];
+  if (code >= 45) return [FaCloud, '#78909c'];
+  if (code >= 2) return [FaCloudSun, '#f2a33a'];
+  return [FaSun, '#f2a33a'];
+};
 const dayName = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric', month: 'short' });
 const hourName = (iso, lang) => new Date(iso).toLocaleTimeString(locale(lang), { hour: 'numeric' });
 
@@ -171,12 +182,12 @@ const WeatherDashboard = () => {
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1.5} mb={2}>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
-        <TextField select size="small" label={t('district')} value={district} onChange={(e) => choose(e.target.value)} sx={{ minWidth: 200 }}>
+      <ScreenHeader title={t('title')} art={<Sky />} action={(
+        <TextField select size="small" label={t('district')} value={district} onChange={(e) => choose(e.target.value)}
+          sx={{ minWidth: 200, bgcolor: 'background.paper', borderRadius: 1.5 }}>
           {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{d[lang]}</MenuItem>)}
         </TextField>
-      </Box>
+      )} />
       {error && <Alert severity="error">{error}</Alert>}
       {!w && !error && <Skeleton variant="rounded" height={260} />}
       {w && (
@@ -217,11 +228,23 @@ const WeatherDashboard = () => {
             <Card variant="outlined" sx={{ borderRadius: 3 }}>
               <CardContent>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{t('week')}</Typography>
-                <Box display="flex" gap={0.75} sx={{ overflowX: 'auto', py: 1 }}>
-                  {w.daily.time.map((d, i) => (
-                    <Chip key={d} variant="outlined" sx={{ height: 'auto', py: 0.5, '& .MuiChip-label': { whiteSpace: 'normal', textAlign: 'center' } }}
-                      label={<><b>{dayName(d, lang)}</b><br />{Math.round(w.daily.temperature_2m_min[i])}°–{Math.round(w.daily.temperature_2m_max[i])}° · {w.daily.precipitation_probability_max[i] ?? 0}%</>} />
-                  ))}
+                <Box component="ul" display="flex" gap={1} sx={{ overflowX: 'auto', py: 1, px: 0, m: 0, listStyle: 'none', scrollSnapType: 'x mandatory' }}>
+                  {w.daily.time.map((d, i) => {
+                    const [Icon, color] = codeIcon(w.daily.weather_code[i]);
+                    return (
+                      <Box component="li" key={d} sx={{
+                        flex: '0 0 78px', scrollSnapAlign: 'start', textAlign: 'center', py: 1.25, px: 0.5, borderRadius: 3,
+                        border: '1px solid', borderColor: i === 0 ? 'primary.main' : 'divider', bgcolor: i === 0 ? 'tint.main' : 'transparent',
+                      }}>
+                        <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{i === 0 ? t('today') : weekday(d, lang)}</Typography>
+                        <Typography variant="caption" color="text.secondary" display="block">{dayNum(d, lang)}</Typography>
+                        <Box aria-hidden sx={{ color, fontSize: 24, my: 0.75, display: 'flex', justifyContent: 'center' }}><Icon /></Box>
+                        <Typography sx={{ fontWeight: 700 }}>{Math.round(w.daily.temperature_2m_max[i])}°</Typography>
+                        <Typography variant="body2" color="text.secondary">{Math.round(w.daily.temperature_2m_min[i])}°</Typography>
+                        <Typography variant="caption" sx={{ color: 'info.main', fontWeight: 700 }}>{w.daily.precipitation_probability_max[i] ?? 0}%</Typography>
+                      </Box>
+                    );
+                  })}
                 </Box>
                 <Box sx={{ height: { xs: 260, sm: 300 } }}>
                   <Bar data={week} options={{ ...base, scales: { temp: { ...axis, position: 'left' }, rain: { ...axis, position: 'right', grid: { drawOnChartArea: false }, beginAtZero: true }, x: { ...axis, ticks: { ...axis.ticks, maxRotation: isPhone ? 45 : 0 } } } }} />

@@ -19,6 +19,7 @@ import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import { assistantApi } from '../services/api';
 import { getPreferences, savePreferences } from '../services/preferences';
 import { useCopy, DISTRICTS } from '../i18n';
+import { Helper } from '../ui/Illustrations';
 
 const COPY = {
   en: {
@@ -281,7 +282,10 @@ const KisaanAssistant = ({ initialQuestion }) => {
     loadChats();
   };
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, busy]);
+  // Follow the conversation; an empty chat stays at the top so the welcome is visible.
+  useEffect(() => {
+    if (messages.length || busy) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages, busy]);
 
   const chooseDistrict = (value) => {
     setDistrict(value);
@@ -372,7 +376,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
         <Box sx={{ maxWidth: 760, mx: 'auto' }}>
           {empty && (
             <Box sx={{ textAlign: 'center', pt: { xs: 3, sm: 6 }, pb: 2 }}>
-              <Avatar sx={{ bgcolor: 'primary.light', width: 56, height: 56, mx: 'auto', mb: 2 }}><SpaOutlinedIcon /></Avatar>
+              <Box aria-hidden sx={{ width: { xs: 110, sm: 132 }, mx: 'auto', mb: 1.5 }}><Helper /></Box>
               <Typography variant="h5" sx={{ fontWeight: 700, fontSize: { xs: '1.3rem', sm: '1.6rem' } }}>{t('hello')}</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 3, maxWidth: 460, mx: 'auto' }}>{t('helloSub')}</Typography>
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.25, textAlign: 'left' }}>
