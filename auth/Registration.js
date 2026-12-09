@@ -49,7 +49,7 @@ const COPY = {
   en: {
     ...ID_COPY.en,
     title: 'Create your account', subtitle: 'Free for farmers and home gardeners in Jharkhand.',
-    username: 'Your name', email: 'Email', phone: 'Mobile number', password: 'Password', show: 'Show password', hide: 'Hide password',
+    username: 'Your name', email: 'Email', phone: 'Mobile number (optional)', phoneHelp: 'Only used if an agriculture officer needs to call about a report you file.', password: 'Password', show: 'Show password', hide: 'Hide password',
     crops: 'Crops you grow', cropsHelp: 'Choose from the list or type your own',
     userType: 'I am a', farmer: 'Farmer', gardener: 'Home gardener', create: 'Create account', creating: 'Creating account…',
     have: 'Already have an account?', login: 'Log in', fix: 'Please fix the highlighted fields.',
@@ -58,7 +58,7 @@ const COPY = {
   hi: {
     ...ID_COPY.hi,
     title: 'अपना खाता बनाएँ', subtitle: 'झारखंड के किसानों और घर में बागवानी करने वालों के लिए निःशुल्क।',
-    username: 'आपका नाम', email: 'ईमेल', phone: 'मोबाइल नंबर', password: 'पासवर्ड', show: 'पासवर्ड दिखाएँ', hide: 'पासवर्ड छिपाएँ',
+    username: 'आपका नाम', email: 'ईमेल', phone: 'मोबाइल नंबर (ज़रूरी नहीं)', phoneHelp: 'सिर्फ़ तब काम आएगा जब कृषि अधिकारी को आपकी रिपोर्ट के बारे में फ़ोन करना हो।', password: 'पासवर्ड', show: 'पासवर्ड दिखाएँ', hide: 'पासवर्ड छिपाएँ',
     crops: 'आप कौन सी फसलें उगाते हैं', cropsHelp: 'सूची से चुनें या ख़ुद लिखें',
     userType: 'मैं हूँ', farmer: 'किसान', gardener: 'घर का बागवान', create: 'खाता बनाएँ', creating: 'खाता बन रहा है…',
     have: 'पहले से खाता है?', login: 'लॉग इन करें', fix: 'कृपया लाल निशान वाले खाने ठीक करें।',
@@ -130,7 +130,8 @@ const Registration = ({ onRegister, error, toggleForm }) => {
       return;
     }
     setFormError('');
-    const payload = { ...u, username: u.username.trim(), email: u.email.trim(), phoneNumber: u.phoneNumber.trim() };
+    const { phoneNumber, ...rest } = u;
+    const payload = { ...rest, username: u.username.trim(), email: u.email.trim(), ...(phoneNumber.trim() ? { phoneNumber: phoneNumber.trim() } : {}) };
     if (!payload.farmId) payload.farmId = null;
     setSubmitting(true);
     Promise.resolve(onRegister(payload)).finally(() => setSubmitting(false));
@@ -159,8 +160,8 @@ const Registration = ({ onRegister, error, toggleForm }) => {
               <TextField name="email" type="email" label={t('email')} fullWidth required value={u.email} onChange={change} autoComplete="email" helperText=" " />
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField name="phoneNumber" type="tel" label={t('phone')} fullWidth required value={u.phoneNumber} onChange={change} onBlur={blur}
-                autoComplete="tel" inputProps={{ inputMode: 'tel' }} error={!!errors.phoneNumber} helperText={helper('phoneNumber')} />
+              <TextField name="phoneNumber" type="tel" label={t('phone')} fullWidth value={u.phoneNumber} onChange={change} onBlur={blur}
+                autoComplete="tel" inputProps={{ inputMode: 'tel' }} error={!!errors.phoneNumber} helperText={helper('phoneNumber', t('phoneHelp'))} />
             </Grid>
             <Grid item xs={12}>
               <TextField name="password" type={showPw ? 'text' : 'password'} label={t('password')} fullWidth required value={u.password} onChange={change}

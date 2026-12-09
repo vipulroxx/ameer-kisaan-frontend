@@ -73,6 +73,7 @@ describe('form validators (same rules as the API)', () => {
     expect(RULES.farmId('12345')).toBe('farmId');
     expect(RULES.phoneNumber('+91 9876543210')).toBe('');
     expect(RULES.phoneNumber('5876543210')).toBe('phone');
+    expect(RULES.phoneNumber('')).toBe(''); // optional
   });
   it('password checks mirror the server', () => {
     expect(passwordChecks('green-fields-2026', 'ram@x.com')).toEqual({ length: true, lettersNumbers: true, notEmail: true });
