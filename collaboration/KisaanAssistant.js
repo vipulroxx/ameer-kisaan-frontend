@@ -19,8 +19,12 @@ import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import { assistantApi } from '../services/api';
 import { getPreferences, savePreferences } from '../services/preferences';
-import { useCopy, DISTRICTS } from '../i18n';
+import { useCopy, DISTRICTS, pick } from '../i18n';
 import { Helper } from '../ui/Illustrations';
+import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import ActionCard from './ActionCard';
+import { SCHEMES, LOOK } from '../ecommerce/GovernmentSchemes';
 
 const COPY = {
   en: {
@@ -46,7 +50,7 @@ const COPY = {
     sources: 'Sources',
     allDistricts: 'Any district',
     working: ['Searching the farm guides…', 'Checking the web and weather…', 'Writing the answer…'],
-    steps: { guides: 'Guides', web: 'Web', weather: 'Weather', farm: 'Your farm' }, farmSource: 'Your crops, stock and reports', followUps: 'You could also ask',
+    steps: { guides: 'Guides', web: 'Web', weather: 'Weather', farm: 'Your farm', community: 'Chaupal' }, farmSource: 'Your crops, stock and reports', communitySource: 'Kisaan Chaupal post', schemeLinks: 'Scheme details', followUps: 'You could also ask',
     disclaimer: 'Kisaan AI can make mistakes: check doses on the label. It reads your crops, stock and reports, never your name, phone or email. Answers come from Groq and Google AI.',
     suggestions: [
       ['crop', 'When should I sow wheat in Jharkhand and which varieties are good?'],
@@ -79,7 +83,7 @@ const COPY = {
     sources: 'स्रोत',
     allDistricts: 'कोई भी ज़िला',
     working: ['खेती गाइड में खोज रहे हैं…', 'वेब और मौसम देख रहे हैं…', 'जवाब लिख रहे हैं…'],
-    steps: { guides: 'गाइड', web: 'वेब', weather: 'मौसम', farm: 'आपका खेत' }, farmSource: 'आपकी फसलें, भंडार और शिकायतें', followUps: 'आप यह भी पूछ सकते हैं',
+    steps: { guides: 'गाइड', web: 'वेब', weather: 'मौसम', farm: 'आपका खेत', community: 'चौपाल' }, farmSource: 'आपकी फसलें, भंडार और शिकायतें', communitySource: 'किसान चौपाल की पोस्ट', schemeLinks: 'योजना की पूरी जानकारी', followUps: 'आप यह भी पूछ सकते हैं',
     disclaimer: 'किसान AI से गलती हो सकती है: दवा की मात्रा लेबल पर जाँचें। यह आपकी फसलें, भंडार और शिकायतें पढ़ता है, नाम, फ़ोन या ईमेल नहीं। जवाब Groq और Google AI से आते हैं।',
     suggestions: [
       ['crop', 'झारखंड में गेहूँ की बुवाई कब करें और कौन सी किस्म अच्छी है?'],
@@ -91,7 +95,7 @@ const COPY = {
   },
 };
 
-const STEP_ICONS = { guides: MenuBookOutlinedIcon, web: PublicOutlinedIcon, weather: WbSunnyOutlinedIcon, farm: SpaOutlinedIcon };
+const STEP_ICONS = { guides: MenuBookOutlinedIcon, web: PublicOutlinedIcon, weather: WbSunnyOutlinedIcon, farm: SpaOutlinedIcon, community: ForumOutlinedIcon };
 const SUGGESTION_ICONS = { crop: SpaOutlinedIcon, pest: SpaOutlinedIcon, weather: WbSunnyOutlinedIcon, scheme: MenuBookOutlinedIcon };
 
 // **bold**, "- " bullets and [n] citations, without rendering any HTML from the model.
@@ -216,12 +220,34 @@ function Sources({ sources, t }) {
         {sources.map((s, i) => {
           const Icon = STEP_ICONS[s.kind === 'guide' ? 'guides' : s.kind] || MenuBookOutlinedIcon;
           const chip = (
-            <Chip size="small" icon={<Icon sx={{ fontSize: 15 }} />} label={`${i + 1}. ${s.kind === 'farm' ? t('farmSource') : s.title}`}
+            <Chip size="small" icon={<Icon sx={{ fontSize: 15 }} />} label={`${i + 1}. ${s.kind === 'farm' ? t('farmSource') : s.kind === 'community' ? t('communitySource') : s.title}`}
               clickable={!!s.url} sx={{ maxWidth: 260, bgcolor: 'action.hover', fontSize: '0.75rem' }} />
           );
           return s.url
             ? <Link key={i} href={s.url} target="_blank" rel="noopener noreferrer" underline="none">{chip}</Link>
             : <React.Fragment key={i}>{chip}</React.Fragment>;
+        })}
+      </Box>
+    </Box>
+  );
+}
+
+// Scheme cards an answer talks about: one tap opens the full card on the Schemes screen.
+function SchemeLinks({ keys, onOpen, t, lang }) {
+  const found = (keys || []).map((k) => SCHEMES.find((s) => s.key === k)).filter(Boolean);
+  if (!found.length || !onOpen) return null;
+  return (
+    <Box sx={{ mt: 1.5 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>{t('schemeLinks')}</Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 0.75 }}>
+        {found.map((s) => {
+          const [icon, headline] = LOOK[s.key] || ['📄', s.name];
+          return (
+            <Button key={s.key} variant="outlined" onClick={() => onOpen(s.key)} startIcon={<span aria-hidden>{icon}</span>}
+              endIcon={<DescriptionOutlinedIcon fontSize="small" />} sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 700 }}>
+              {pick(headline, lang)}
+            </Button>
+          );
         })}
       </Box>
     </Box>
@@ -248,7 +274,7 @@ function Thinking({ t }) {
 }
 
 // `initialQuestion` (from "Ask Kisaan AI" buttons elsewhere in the app) is asked once on open.
-const KisaanAssistant = ({ initialQuestion }) => {
+const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
   const { t, lang, setLang } = useCopy(COPY);
   const [messages, setMessages] = useState([]);
   const [question, setQuestion] = useState('');
@@ -321,7 +347,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
     try {
       const res = await assistantApi.ask(text, lang, district || null, conversationId);
       if (res.conversationId) setConversationId(res.conversationId);
-      setMessages((m) => [...m, { role: 'assistant', text: res.answer, grounded: res.grounded, sources: res.sources, steps: res.steps, followUps: res.followUps || [] }]);
+      setMessages((m) => [...m, { role: 'assistant', text: res.answer, grounded: res.grounded, sources: res.sources, steps: res.steps, followUps: res.followUps || [], actions: res.actions || [], schemes: res.schemes || [] }]);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -428,6 +454,8 @@ const KisaanAssistant = ({ initialQuestion }) => {
                 <Steps steps={m.steps} t={t} />
                 <RichText text={m.text} sources={m.sources} />
                 <Sources sources={m.sources} t={t} />
+                {(m.actions || []).map((a, k) => <ActionCard key={k} action={a} onOpen={onOpen} />)}
+                <SchemeLinks keys={m.schemes} onOpen={onOpenScheme} t={t} lang={lang} />
                 <AnswerActions text={m.text} lang={lang} t={t} />
                 {i === messages.length - 1 && !busy && <FollowUps items={m.followUps} onPick={ask} t={t} />}
               </Box>

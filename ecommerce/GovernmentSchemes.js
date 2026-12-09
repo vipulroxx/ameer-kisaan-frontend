@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box, Typography, Grid, Card, CardContent, CardActions, Button, Chip, Collapse, Stack,
 } from '@mui/material';
@@ -101,7 +101,7 @@ export const SCHEMES = [
 ];
 
 // The one thing each scheme gives, as a picture and a few big words.
-const LOOK = {
+export const LOOK = {
   farmer_id: ['🪪', S('11-digit Farmer ID', '11 अंकों का किसान आईडी'), '#1e6f9f'],
   jrfry: ['🌧️', S('₹4,000 / acre for crop loss', 'फसल नुकसान पर ₹4,000 / एकड़'), '#0277bd'],
   jkrmy: ['🏦', S('Crop loan waiver', 'फसल ऋण माफ़ी'), '#6a1b9a'],
@@ -155,10 +155,18 @@ function SchemeCard({ s, open, onToggle, onAsk, t, lang }) {
   );
 }
 
-const GovernmentSchemes = ({ onAsk }) => {
+// `focus` (a scheme key, e.g. from a Kisaan AI answer) opens that card and scrolls to it.
+const GovernmentSchemes = ({ onAsk, focus }) => {
   const { t, lang } = useCopy(COPY);
   const [scope, setScope] = useState('all');
-  const [open, setOpen] = useState({});
+  const [open, setOpen] = useState(focus ? { [focus]: true } : {});
+  useEffect(() => {
+    if (!focus) return;
+    setScope('all');
+    setOpen((o) => ({ ...o, [focus]: true }));
+    const id = setTimeout(() => document.getElementById(`scheme-${focus}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    return () => clearTimeout(id);
+  }, [focus]);
   const shown = SCHEMES.filter((s) => scope === 'all' || s.scope === scope);
   return (
     <>
@@ -172,7 +180,7 @@ const GovernmentSchemes = ({ onAsk }) => {
       </Box>
       <Grid container spacing={2}>
         {shown.map((s) => (
-          <Grid item xs={12} md={6} key={s.key}>
+          <Grid item xs={12} md={6} key={s.key} id={`scheme-${s.key}`} sx={{ scrollMarginTop: 16 }}>
             <SchemeCard s={s} open={!!open[s.key]} onToggle={() => setOpen({ ...open, [s.key]: !open[s.key] })} onAsk={onAsk} t={t} lang={lang} />
           </Grid>
         ))}
