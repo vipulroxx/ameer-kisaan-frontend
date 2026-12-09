@@ -5,9 +5,12 @@ import { assistantApi } from '../services/api';
 import { savePreferences } from '../services/preferences';
 import { LanguageProvider } from '../i18n';
 
-jest.mock('../services/api', () => ({ assistantApi: { ask: jest.fn(), history: jest.fn(), clear: jest.fn() } }));
+jest.mock('../services/api', () => ({
+  assistantApi: { ask: jest.fn(), history: jest.fn(), clear: jest.fn(), conversations: jest.fn() },
+}));
 
 const ANSWER = {
+  conversationId: 'c'.repeat(32),
   answer: 'Water **weekly** [1]', grounded: true,
   sources: [{ title: 'Wheat guide', kind: 'guide' }, { title: 'Wheat - Wikipedia', kind: 'web', url: 'https://en.wikipedia.org/wiki/Wheat' }],
   steps: [{ tool: 'guides', query: 'wheat', results: 1 }, { tool: 'web', query: 'wheat', results: 1 }],
@@ -32,7 +35,7 @@ it('asks in the app language with the saved district', async () => {
   savePreferences({ district: 'Gumla' });
   render(<KisaanAssistant />);
   await ask('How to water wheat?');
-  expect(assistantApi.ask).toHaveBeenCalledWith('How to water wheat?', 'en', 'Gumla');
+  expect(assistantApi.ask).toHaveBeenCalledWith('How to water wheat?', 'en', 'Gumla', null);
   expect(await screen.findByText('weekly')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /Wheat - Wikipedia/ })).toHaveAttribute('href', 'https://en.wikipedia.org/wiki/Wheat');
 });
@@ -40,22 +43,56 @@ it('asks in the app language with the saved district', async () => {
 it('asks in Hindi when the app is in Hindi', async () => {
   render(<LanguageProvider><KisaanAssistant /></LanguageProvider>);
   await ask('गेहूं में पानी कब दें?');
-  expect(assistantApi.ask).toHaveBeenCalledWith('गेहूं में पानी कब दें?', 'hi', null);
+  expect(assistantApi.ask).toHaveBeenCalledWith('गेहूं में पानी कब दें?', 'hi', null, null);
 });
 
 it('asks the question passed in from another screen once', async () => {
   render(<KisaanAssistant initialQuestion="What to do about locusts?" />);
   await waitFor(() => expect(assistantApi.ask).toHaveBeenCalledTimes(1));
-  expect(assistantApi.ask).toHaveBeenCalledWith('What to do about locusts?', 'en', null);
+  expect(assistantApi.ask).toHaveBeenCalledWith('What to do about locusts?', 'en', null, null);
 });
 
-it('new chat clears the conversation', async () => {
+it('follow-ups continue the chat; new chat starts another without deleting the old one', async () => {
   render(<KisaanAssistant />);
   await ask('How to water wheat?');
   await screen.findByText('weekly');
+  assistantApi.ask.mockClear();
+  await ask('And in winter?');
+  expect(assistantApi.ask).toHaveBeenCalledWith('And in winter?', 'en', null, 'c'.repeat(32));
+  await waitFor(() => expect(screen.getAllByText('weekly')).toHaveLength(2));
   fireEvent.click(screen.getByRole('button', { name: /New chat/ }));
-  await waitFor(() => expect(assistantApi.clear).toHaveBeenCalled());
   expect(screen.queryByText('weekly')).not.toBeInTheDocument();
+  expect(assistantApi.clear).not.toHaveBeenCalled();
+  assistantApi.ask.mockClear();
+  await ask('Paddy pests?');
+  expect(assistantApi.ask).toHaveBeenCalledWith('Paddy pests?', 'en', null, null);
+});
+
+it('reopens the latest chat on load and lists, opens and deletes past chats', async () => {
+  const old = 'a'.repeat(32);
+  assistantApi.history.mockImplementation((id) => Promise.resolve(id === old
+    ? { conversationId: old, items: [{ question: 'Old wheat question', answer: 'Old **answer**', grounded: true, sources: [] }] }
+    : { conversationId: 'b'.repeat(32), items: [{ question: 'Latest question', answer: 'Latest answer', grounded: true, sources: [] }] }));
+  assistantApi.conversations.mockResolvedValue({ items: [
+    { id: 'b'.repeat(32), title: 'Latest question', count: 1, updatedAt: 1765000000 },
+    { id: old, title: 'Old wheat question', count: 3, updatedAt: 1764000000 },
+  ] });
+  render(<KisaanAssistant />);
+  expect(await screen.findByText('Latest answer')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Past chats' }));
+  expect(await screen.findByText(/3 questions/)).toBeInTheDocument();
+  fireEvent.click(screen.getByText('Old wheat question'));
+  expect(await screen.findByText('Old')).toBeInTheDocument();
+  expect(assistantApi.history).toHaveBeenLastCalledWith(old);
+
+  await ask('And how much water?');
+  expect(assistantApi.ask).toHaveBeenLastCalledWith('And how much water?', 'en', null, old);
+  expect(await screen.findByText('weekly')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Past chats' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Delete this chat: Old wheat question/ }));
+  await waitFor(() => expect(assistantApi.clear).toHaveBeenCalledWith(old));
 });
 
 it('shows the server error', async () => {

@@ -187,11 +187,23 @@ export const adminApi = {
 };
 
 export const assistantApi = {
-  ask: (question, language = 'en', district = null) => request('/assistant/ask', {
-    method: 'POST', json: district ? { question, language, district } : { question, language },
+  // conversationId continues a chat; null starts a new one (the reply carries its id).
+  ask: (question, language = 'en', district = null, conversationId = null) => request('/assistant/ask', {
+    method: 'POST',
+    json: {
+      question, language, ...(district ? { district } : {}), ...(conversationId ? { conversation_id: conversationId } : {}),
+    },
   }),
-  history: () => request('/assistant/history'),
-  clear: () => request('/assistant/history', { method: 'DELETE' }),
+  // One chat's messages, newest first; without an id, the latest chat.
+  history: (conversationId = null) => request(
+    `/assistant/history${conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ''}`,
+  ),
+  conversations: () => request('/assistant/conversations'),
+  // Delete one chat (or, without an id, all of them).
+  clear: (conversationId = null) => request(
+    `/assistant/history${conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ''}`,
+    { method: 'DELETE' },
+  ),
 };
 
 // Crop seasons tracked stage by stage (rules live in the API: app/services/crop_calendar.py).
