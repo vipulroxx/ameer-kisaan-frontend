@@ -3,7 +3,8 @@ import { Box, Typography, Card, CardActionArea, Skeleton, Stack, ButtonBase } fr
 import {
   FaSeedling, FaLeaf, FaBug, FaLandmark, FaWarehouse, FaComments, FaChevronRight, FaPhoneAlt, FaRobot, FaTint, FaCloudRain,
 } from 'react-icons/fa';
-import { fetchWeather, farmAdvisories, codeText, WEATHER_COPY } from './WeatherCard';
+import { fetchWeather, farmAdvisories, codeText, WEATHER_COPY, weatherSay } from './WeatherCard';
+import ReadAloud from '../ui/ReadAloud';
 import { getPreferences } from '../services/preferences';
 import { useCopy, districtName } from '../i18n';
 
@@ -72,9 +73,13 @@ function WeatherSummary({ onOpen }) {
   if (!w) return <Skeleton variant="rounded" height={176} sx={{ borderRadius: 5 }} />;
 
   return (
-    <Card sx={{ border: 0, color: '#fff', background: sky(w.current.weather_code, w.current.is_day), borderRadius: 5 }}>
+    <Card sx={{ border: 0, color: '#fff', background: sky(w.current.weather_code, w.current.is_day), borderRadius: 5, position: 'relative' }}>
+      <ReadAloud compact text={[weatherSay(w, t, lang, district), advice?.text]}
+        sx={{ position: 'absolute', top: 12, right: 12, zIndex: 1, bgcolor: 'rgba(255,255,255,0.22)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.32)' } }} />
       <CardActionArea onClick={onOpen} sx={{ p: { xs: 2.25, sm: 3 } }} aria-label={`${today('weatherCta')}: ${districtName(district, lang)}`}>
-        <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 600 }}>{districtName(district, lang)}</Typography>
+        <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 600 }}>{districtName(district, lang)}</Typography>
+        </Box>
         <Box display="flex" alignItems="flex-end" justifyContent="space-between" gap={2}>
           <Box>
             <Typography sx={{ fontSize: { xs: '3.25rem', sm: '3.75rem' }, fontWeight: 700, lineHeight: 1 }}>

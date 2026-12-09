@@ -1,22 +1,29 @@
 import React, { useState } from 'react';
 import {
   Box, Typography, Grid, Card, CardActionArea, CardContent, Dialog, DialogTitle, DialogContent, DialogActions,
-  Button, List, ListItem, ListItemIcon, ListItemText, Chip, Link, Stack,
+  Button, Chip, Link, Stack,
 } from '@mui/material';
 import {
   FaBug, FaLeaf, FaCloudRain, FaGlobeAsia, FaWater, FaMoneyBillWave, FaToolbox, FaTruck, FaUsers, FaGavel,
   FaFire, FaTree, FaBiohazard,
 } from 'react-icons/fa';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import PhoneInTalkOutlinedIcon from '@mui/icons-material/PhoneInTalkOutlined';
 import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import { useCopy, pick } from '../i18n';
+import ReadAloud from '../ui/ReadAloud';
 import { RISKS, HELPLINES } from './riskData';
 
-const ICONS = {
+export const ICONS = {
   bug: FaBug, leaf: FaLeaf, rain: FaCloudRain, soil: FaGlobeAsia, water: FaWater, money: FaMoneyBillWave, tools: FaToolbox,
   truck: FaTruck, people: FaUsers, gavel: FaGavel, fire: FaFire, tree: FaTree, hazard: FaBiohazard,
+};
+
+// One colour per kind of problem so the tiles are easy to tell apart.
+export const TONES = {
+  pest: '#c62828', disease: '#6a8f1f', weather: '#1e88e5', soil_climate: '#8d6e63', natural_calamity: '#0277bd', economic: '#a8760c',
+  tools: '#546e7a', transport: '#5d4037', local_people: '#6a1b9a', bribery: '#ad1457', wildfire: '#e65100', forest: '#2e7d32',
+  biohazard: '#7b1fa2', other: '#607d8b',
 };
 
 const COPY = {
@@ -60,7 +67,7 @@ const RiskGuide = ({ onReport, onAsk }) => {
               <Card variant="outlined" sx={{ height: '100%', borderRadius: 3 }}>
                 <CardActionArea onClick={() => setOpen(r.key)} sx={{ height: '100%', alignItems: 'flex-start' }}>
                   <CardContent sx={{ p: 1.75 }}>
-                    <Box sx={{ color: 'primary.main', fontSize: 22, mb: 0.5 }}><I /></Box>
+                    <Box aria-hidden sx={{ width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 20, color: '#fff', bgcolor: TONES[r.key] || TONES.other, mb: 1 }}><I /></Box>
                     <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1.25 }}>{r[lang]}</Typography>
                     <Typography variant="caption" color="text.secondary">{pick(r.sum, lang)}</Typography>
                   </CardContent>
@@ -79,19 +86,23 @@ const RiskGuide = ({ onReport, onAsk }) => {
         {risk && (
           <>
             <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box sx={{ color: 'primary.main', display: 'flex' }}><Icon /></Box>{risk[lang]}
+              <Box aria-hidden sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', color: '#fff', bgcolor: TONES[risk.key] || TONES.other }}><Icon /></Box>
+              <Box component="span" sx={{ flexGrow: 1 }}>{risk[lang]}</Box>
+              <ReadAloud text={[risk[lang], pick(risk.sum, lang), t('steps'), ...pick(risk.steps, lang).map((x, i) => `${i + 1}. ${x}`)]} />
             </DialogTitle>
             <DialogContent dividers>
               <Typography variant="body2" color="text.secondary" gutterBottom>{pick(risk.sum, lang)}</Typography>
               <Typography variant="subtitle2" sx={{ mt: 1.5, fontWeight: 700 }}>{t('steps')}</Typography>
-              <List dense>
-                {pick(risk.steps, lang).map((s) => (
-                  <ListItem key={s} alignItems="flex-start" disableGutters>
-                    <ListItemIcon sx={{ minWidth: 32, mt: 0.5 }}><CheckCircleOutlineIcon color="success" fontSize="small" /></ListItemIcon>
-                    <ListItemText primary={s} />
-                  </ListItem>
+              {/* Numbered steps, one card each, each with its own listen button. */}
+              <Stack spacing={1} sx={{ mt: 1 }}>
+                {pick(risk.steps, lang).map((s, i) => (
+                  <Box key={s} sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', p: 1.25, borderRadius: 2, bgcolor: 'tint.main' }}>
+                    <Box aria-hidden sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 800, bgcolor: 'primary.main', color: 'primary.contrastText' }}>{i + 1}</Box>
+                    <Typography variant="body2" sx={{ flexGrow: 1, pt: 0.5 }}>{s}</Typography>
+                    <ReadAloud text={s} compact />
+                  </Box>
                 ))}
-              </List>
+              </Stack>
               <Typography variant="subtitle2" sx={{ mt: 1, mb: 1, fontWeight: 700 }}>{t('call')}</Typography>
               <HelplineList keys={risk.contacts} lang={lang} />
               <Chip sx={{ mt: 2 }} icon={<SpaOutlinedIcon />} label={`${t('ask')}: “${pick(risk.ai, lang)}”`} onClick={() => { setOpen(null); onAsk?.(pick(risk.ai, lang)); }} clickable variant="outlined" />
