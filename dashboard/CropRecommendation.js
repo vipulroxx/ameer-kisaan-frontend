@@ -6,6 +6,8 @@ import CheckIcon from '@mui/icons-material/Check';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { cropsApi } from '../services/api';
 import { useCopy, pick } from '../i18n';
+import ScreenHeader from '../ui/ScreenHeader';
+import { FieldScene } from '../ui/Illustrations';
 
 const COPY = {
   en: {
@@ -111,9 +113,9 @@ const CropRecommendation = ({ onTrack }) => {
   const set = (k) => (v) => setQ({ ...q, [k]: v });
 
   return (
+    <>
+    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<FieldScene />} />
     <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
-      <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>{t('intro')}</Typography>
       <Grid container spacing={2.5}>
         <Grid item xs={12} md={5}>
           <Stack spacing={2.25}>
@@ -156,6 +158,7 @@ const CropRecommendation = ({ onTrack }) => {
         </Grid>
       </Grid>
     </Box>
+    </>
   );
 };
 

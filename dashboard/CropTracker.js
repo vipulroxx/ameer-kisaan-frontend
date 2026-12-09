@@ -15,6 +15,9 @@ import { cropsApi } from '../services/api';
 import { getPreferences } from '../services/preferences';
 import { useCopy, pick, DISTRICTS, districtName } from '../i18n';
 import { STATUS, addDays, fmtDate, todayIso, isoDate, daysBetween, earliestAllowed } from './cropCopy';
+import ScreenHeader from '../ui/ScreenHeader';
+import EmptyState from '../ui/EmptyState';
+import { Sprout } from '../ui/Illustrations';
 
 const COPY = {
   en: {
@@ -354,14 +357,13 @@ const CropTracker = ({ startCrop, onStarted }) => {
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={1}>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAdding(true)} disabled={!crops.length}>{t('start')}</Button>
-      </Box>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('intro')}</Typography>
+      <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Sprout />}
+        action={<Button variant="contained" startIcon={<AddIcon />} onClick={() => setAdding(true)} disabled={!crops.length}>{t('start')}</Button>} />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
       {loading && <CircularProgress size={24} />}
-      {!loading && !cycles.length && !error && <Alert severity="info">{t('none')}</Alert>}
+      {!loading && !cycles.length && !error && (
+        <EmptyState art={<Sprout />} text={t('none')} />
+      )}
       <Grid container spacing={2}>
         {cycles.map((c) => (
           <Grid item xs={12} md={6} key={c.id}>

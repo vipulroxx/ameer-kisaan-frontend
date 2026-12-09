@@ -9,6 +9,8 @@ import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import { useCopy, pick } from '../i18n';
 import { HelplineList } from '../risk_management/RiskGuide';
+import ScreenHeader from '../ui/ScreenHeader';
+import { Support } from '../ui/Illustrations';
 
 const COPY = {
   en: {
@@ -105,9 +107,9 @@ const GovernmentSchemes = ({ onAsk }) => {
   const [open, setOpen] = useState({});
   const shown = SCHEMES.filter((s) => scope === 'all' || s.scope === scope);
   return (
+    <>
+    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Support />} />
     <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
-      <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('intro')}</Typography>
       <ToggleButtonGroup size="small" exclusive value={scope} onChange={(e, v) => v && setScope(v)} sx={{ mb: 2 }}>
         <ToggleButton value="all">{t('all')}</ToggleButton>
         <ToggleButton value="state">{t('state')}</ToggleButton>
@@ -153,6 +155,7 @@ const GovernmentSchemes = ({ onAsk }) => {
         <HelplineList lang={lang} />
       </Box>
     </Box>
+    </>
   );
 };
 

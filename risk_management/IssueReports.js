@@ -9,6 +9,9 @@ import { getPreferences } from '../services/preferences';
 import { useCopy, pick, DISTRICTS, districtName } from '../i18n';
 import { RISKS } from './riskData';
 import { CROP_OPTIONS } from '../auth/userDisplay';
+import ScreenHeader from '../ui/ScreenHeader';
+import EmptyState from '../ui/EmptyState';
+import { Inspect } from '../ui/Illustrations';
 
 export const CATEGORY_LABELS = {
   ...Object.fromEntries(RISKS.map((r) => [r.key, { en: r.en, hi: r.hi }])),
@@ -120,9 +123,9 @@ const IssueReports = ({ prefill }) => {
   const set = (k) => (e) => { setForm({ ...form, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }); };
 
   return (
+    <>
+    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Inspect />} />
     <Box ref={top} sx={{ p: { xs: 2, sm: 3 }, backgroundColor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', scrollMarginTop: 16 }}>
-      <Typography variant="h6" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
-      <Typography variant="body2" color="text.secondary" gutterBottom>{t('intro')}</Typography>
       {message && <Alert severity={message.type} sx={{ my: 2 }} onClose={() => setMessage(null)}>{message.text}</Alert>}
       <Box component="form" onSubmit={submit} noValidate sx={{ mt: 2 }}>
         <Grid container spacing={2}>
@@ -173,7 +176,7 @@ const IssueReports = ({ prefill }) => {
 
       <Typography variant="h6" sx={{ mt: 4, fontWeight: 700 }} gutterBottom>{t('mine')}</Typography>
       {loading && <CircularProgress size={24} />}
-      {!loading && reports.length === 0 && <Typography color="text.secondary">{t('none')}</Typography>}
+      {!loading && reports.length === 0 && <EmptyState art={<Inspect />} text={t('none')} />}
       <Grid container spacing={2}>
         {reports.map((r) => {
           const st = STATUS_LABELS[r.status] || STATUS_LABELS.open;
@@ -205,6 +208,7 @@ const IssueReports = ({ prefill }) => {
         })}
       </Grid>
     </Box>
+    </>
   );
 };
 

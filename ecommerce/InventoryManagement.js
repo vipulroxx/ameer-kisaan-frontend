@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert, CircularProgress, Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton,
   TextField, Button, Dialog, DialogActions, DialogContent, DialogTitle, Tooltip, Card, CardContent, useMediaQuery, MenuItem,
-  Grid, Chip, ToggleButtonGroup, ToggleButton,
+  Grid, Chip,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import EditIcon from '@mui/icons-material/Edit';
@@ -11,6 +11,9 @@ import AddIcon from '@mui/icons-material/Add';
 import { inventoryApi } from '../services/api';
 import { useCopy, pick } from '../i18n';
 import { todayIso } from '../dashboard/cropCopy';
+import ScreenHeader from '../ui/ScreenHeader';
+import EmptyState from '../ui/EmptyState';
+import { Harvest } from '../ui/Illustrations';
 
 const S = (en, hi) => ({ en, hi });
 export const CATEGORIES = {
@@ -174,22 +177,26 @@ const InventoryManagement = () => {
   );
 
   return (
+    <>
+    <ScreenHeader title={t('title')} subtitle={t('intro')} art={<Harvest />}
+      action={<Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditing(null)}>{t('add')}</Button>} />
     <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditing(null)}>{t('add')}</Button>
-      </Box>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('intro')}</Typography>
       <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={2}>
-        <ToggleButtonGroup size="small" exclusive value={filter} onChange={(e, v) => v && setFilter(v)} sx={{ flexWrap: 'wrap' }}>
-          <ToggleButton value="all">{t('all')}</ToggleButton>
-          {Object.entries(CATEGORIES).map(([k, v]) => <ToggleButton key={k} value={k}>{pick(v, lang)}</ToggleButton>)}
-        </ToggleButtonGroup>
+        {/* One scrollable row of pills; aria-pressed tells screen readers which is on. */}
+        <Box role="group" aria-label={t('category')} sx={{ display: 'flex', gap: 1, overflowX: 'auto', pb: 0.5, maxWidth: '100%' }}>
+          {[['all', t('all')], ...Object.entries(CATEGORIES).map(([k, v]) => [k, pick(v, lang)])].map(([k, label]) => (
+            <Chip key={k} label={label} clickable aria-pressed={filter === k} onClick={() => setFilter(k)}
+              color={filter === k ? 'primary' : 'default'} variant={filter === k ? 'filled' : 'outlined'}
+              sx={{ flexShrink: 0, minHeight: 36 }} />
+          ))}
+        </Box>
         {shown.length > 0 && <Chip color="success" label={t('total', { v: money(total, lang) })} />}
       </Box>
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
       {loading && <CircularProgress size={24} />}
-      {!loading && items.length === 0 && <Typography color="text.secondary">{t('empty')}</Typography>}
+      {!loading && items.length === 0 && (
+        <EmptyState art={<Harvest />} text={t('empty')} />
+      )}
       {shown.length > 0 && (isPhone ? (
         <Box sx={{ display: 'grid', gap: 1.5 }}>
           {shown.map((i) => (
@@ -235,6 +242,7 @@ const InventoryManagement = () => {
       ))}
       {editing !== undefined && <ItemDialog item={editing} t={t} lang={lang} onClose={() => setEditing(undefined)} onSaved={saved} />}
     </Box>
+    </>
   );
 };
 
