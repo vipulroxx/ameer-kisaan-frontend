@@ -141,7 +141,7 @@ const Registration = ({ onRegister, error, toggleForm }) => {
 
   return (
     <Box display="flex" justifyContent="center" sx={{ py: { xs: 1, sm: 4 } }}>
-      <Box sx={{ width: '100%', maxWidth: 560, p: { xs: 2.5, sm: 4 }, borderRadius: 3, bgcolor: '#fff', border: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ width: '100%', maxWidth: 560, p: { xs: 2.5, sm: 4 }, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
         <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
           <Box>
             <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>

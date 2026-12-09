@@ -7,7 +7,14 @@ import { Bar, Line } from 'react-chartjs-2';
 import '../../chartSetup';
 import { FaThermometerHalf, FaWind, FaTint, FaCloudRain, FaSun, FaMoon } from 'react-icons/fa';
 import { getPreferences, savePreferences } from '../services/preferences';
+import { useAppearance } from '../services/appearance';
 import { useCopy, DISTRICTS, districtName } from '../i18n';
+
+// Chart colours for each scheme (chart.js needs concrete colours, not CSS variables).
+const CHART = {
+  light: { hot: '#d84315', cold: '#1565c0', rain: 'rgba(30,136,229,0.45)', rainFill: 'rgba(30,136,229,0.15)', rainLine: '#1e88e5', grid: 'rgba(23,35,26,0.08)', text: '#46534a' },
+  dark: { hot: '#ff9e66', cold: '#7cb8ff', rain: 'rgba(108,195,245,0.5)', rainFill: 'rgba(108,195,245,0.18)', rainLine: '#6cc3f5', grid: 'rgba(233,240,234,0.10)', text: '#aebcb2' },
+};
 
 // District headquarters, same table as the API's agent tools.
 export const COORDS = {
@@ -123,6 +130,7 @@ const WeatherDashboard = () => {
   const { t, lang } = useCopy(COPY);
   const theme = useTheme();
   const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
+  const c = CHART[useAppearance().isDark ? 'dark' : 'light'];
   const [district, setDistrict] = useState(() => getPreferences().district || 'Ranchi');
   const [w, setW] = useState(null);
   const [error, setError] = useState('');
@@ -141,9 +149,9 @@ const WeatherDashboard = () => {
   const week = w && {
     labels: w.daily.time.map((d) => dayName(d, lang)),
     datasets: [
-      { type: 'bar', label: t('rainMm'), data: w.daily.precipitation_sum, backgroundColor: 'rgba(33,150,243,0.45)', yAxisID: 'rain' },
-      { type: 'line', label: t('max'), data: w.daily.temperature_2m_max, borderColor: '#e65100', backgroundColor: '#e65100', tension: 0.3, yAxisID: 'temp' },
-      { type: 'line', label: t('min'), data: w.daily.temperature_2m_min, borderColor: '#1565c0', backgroundColor: '#1565c0', tension: 0.3, yAxisID: 'temp' },
+      { type: 'bar', label: t('rainMm'), data: w.daily.precipitation_sum, backgroundColor: c.rain, yAxisID: 'rain' },
+      { type: 'line', label: t('max'), data: w.daily.temperature_2m_max, borderColor: c.hot, backgroundColor: c.hot, tension: 0.3, yAxisID: 'temp' },
+      { type: 'line', label: t('min'), data: w.daily.temperature_2m_min, borderColor: c.cold, backgroundColor: c.cold, tension: 0.3, yAxisID: 'temp' },
     ],
   };
   const start = w ? Math.max(0, w.hourly.time.findIndex((x) => new Date(x) >= new Date())) : 0;
@@ -151,11 +159,15 @@ const WeatherDashboard = () => {
   const hours = w && {
     labels: slice(w.hourly.time).map((x) => hourName(x, lang)),
     datasets: [
-      { label: t('temp'), data: slice(w.hourly.temperature_2m), borderColor: '#e65100', pointRadius: 0, tension: 0.3, yAxisID: 'temp' },
-      { label: t('rainChance'), data: slice(w.hourly.precipitation_probability), borderColor: '#1e88e5', backgroundColor: 'rgba(30,136,229,0.15)', fill: true, pointRadius: 0, tension: 0.3, yAxisID: 'pct' },
+      { label: t('temp'), data: slice(w.hourly.temperature_2m), borderColor: c.hot, pointRadius: 0, tension: 0.3, yAxisID: 'temp' },
+      { label: t('rainChance'), data: slice(w.hourly.precipitation_probability), borderColor: c.rainLine, backgroundColor: c.rainFill, fill: true, pointRadius: 0, tension: 0.3, yAxisID: 'pct' },
     ],
   };
-  const base = { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } } };
+  const axis = { grid: { color: c.grid }, ticks: { color: c.text } };
+  const base = {
+    responsive: true, maintainAspectRatio: false, color: c.text, interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { position: 'bottom', labels: { color: c.text, usePointStyle: true } } },
+  };
 
   return (
     <Box>
@@ -212,7 +224,7 @@ const WeatherDashboard = () => {
                   ))}
                 </Box>
                 <Box sx={{ height: { xs: 260, sm: 300 } }}>
-                  <Bar data={week} options={{ ...base, scales: { temp: { position: 'left' }, rain: { position: 'right', grid: { drawOnChartArea: false }, beginAtZero: true }, x: { ticks: { maxRotation: isPhone ? 45 : 0 } } } }} />
+                  <Bar data={week} options={{ ...base, scales: { temp: { ...axis, position: 'left' }, rain: { ...axis, position: 'right', grid: { drawOnChartArea: false }, beginAtZero: true }, x: { ...axis, ticks: { ...axis.ticks, maxRotation: isPhone ? 45 : 0 } } } }} />
                 </Box>
               </CardContent>
             </Card>
@@ -222,7 +234,7 @@ const WeatherDashboard = () => {
               <CardContent>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>{t('hourly')}</Typography>
                 <Box sx={{ height: { xs: 260, sm: 352 } }}>
-                  <Line data={hours} options={{ ...base, scales: { temp: { position: 'left' }, pct: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false } }, x: { ticks: { maxTicksLimit: isPhone ? 6 : 12, maxRotation: 0 } } } }} />
+                  <Line data={hours} options={{ ...base, scales: { temp: { ...axis, position: 'left' }, pct: { ...axis, position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false } }, x: { ...axis, ticks: { ...axis.ticks, maxTicksLimit: isPhone ? 6 : 12, maxRotation: 0 } } } }} />
                 </Box>
               </CardContent>
             </Card>

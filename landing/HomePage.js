@@ -204,7 +204,7 @@ const HomePage = ({ isAuthenticated }) => {
 
   return (
     <Box lang={lang} sx={{ bgcolor: 'background.default', overflowX: 'hidden' }}>
-      <AppBar position="sticky" color="primary">
+      <AppBar position="sticky" color="inherit" sx={{ bgcolor: 'brand.main', color: 'brand.contrastText' }}>
         <Toolbar sx={{ gap: 1 }}>
           <Typography variant="h6" component="span" sx={{ color: 'secondary.main', fontWeight: 800, letterSpacing: '0.06em', flexGrow: 1, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
             AMEER KISAAN
@@ -268,7 +268,7 @@ const HomePage = ({ isAuthenticated }) => {
               </Button>
               {!isAuthenticated && (
                 <Button component={RouterLink} to="/login" variant="contained" size="large"
-                  sx={{ bgcolor: alpha('#fff', 0.92), color: 'primary.main', '&:hover': { bgcolor: '#fff' } }}>
+                  sx={{ bgcolor: alpha('#fff', 0.92), color: 'brand.main', backgroundImage: 'none', '&:hover': { bgcolor: '#fff' } }}>
                   {t.login}
                 </Button>
               )}
@@ -278,7 +278,7 @@ const HomePage = ({ isAuthenticated }) => {
       </Box>
 
       {/* Install + share */}
-      <Box component="section" aria-labelledby="spread-title" sx={{ bgcolor: 'primary.dark', color: '#fff', py: { xs: 4, md: 5 }, px: 2, textAlign: 'center' }}>
+      <Box component="section" aria-labelledby="spread-title" sx={{ bgcolor: 'brand.main', color: '#fff', py: { xs: 4, md: 5 }, px: 2, textAlign: 'center' }}>
         <Typography id="spread-title" variant="h2" sx={{ color: 'secondary.main', fontSize: { xs: '1.35rem', md: '1.8rem' }, textWrap: 'balance' }}>
           {t.spreadTitle}
         </Typography>
@@ -309,7 +309,7 @@ const HomePage = ({ isAuthenticated }) => {
       </Dialog>
 
       {/* Posters (images instead of videos: ~150 KB instead of ~24 MB on Render's free bandwidth) */}
-      <Box component="section" aria-labelledby="posters-title" sx={{ bgcolor: '#f1ead6', py: { xs: 6, md: 8 } }}>
+      <Box component="section" aria-labelledby="posters-title" sx={{ bgcolor: 'surface.main', py: { xs: 6, md: 8 } }}>
         <Container maxWidth="lg">
           <Typography id="posters-title" variant="h2" sx={{ ...sectionTitle, mb: 1.5 }}>{t.postersTitle}</Typography>
           <Typography color="text.secondary" sx={{ textAlign: 'center', mb: { xs: 3, md: 4 }, fontSize: '1.05rem' }}>{t.postersSub}</Typography>
@@ -325,7 +325,7 @@ const HomePage = ({ isAuthenticated }) => {
                     decoding="async"
                     width={1280}
                     height={720}
-                    sx={{ width: '100%', height: 'auto', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block', bgcolor: 'primary.dark' }}
+                    sx={{ width: '100%', height: 'auto', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block', bgcolor: 'brand.main' }}
                   />
                   <CardContent sx={{ p: 3 }}>
                     <Typography variant="h6" component="h3" sx={{ color: 'primary.main' }}>{title}</Typography>
@@ -346,7 +346,7 @@ const HomePage = ({ isAuthenticated }) => {
             <Reveal key={title} delay={i * 0.05} style={{ height: '100%' }}>
               <Card sx={{ height: '100%', transition: 'transform .2s, box-shadow .2s', '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 10px 24px rgba(31,77,43,0.12)' } }}>
                 <CardContent sx={{ p: 3 }}>
-                  <Box aria-hidden sx={{ width: 48, height: 48, borderRadius: 3, bgcolor: '#e6f0e3', color: 'primary.light', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem' }}>
+                  <Box aria-hidden sx={{ width: 48, height: 48, borderRadius: 3, bgcolor: 'tint.main', color: 'primary.light', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem' }}>
                     <Icon />
                   </Box>
                   <Typography variant="h6" component="h3" sx={{ mt: 1.75, color: 'primary.main' }}>{title}</Typography>
@@ -359,7 +359,7 @@ const HomePage = ({ isAuthenticated }) => {
       </Container>
 
       {/* How it works */}
-      <Box component="section" sx={{ bgcolor: '#f1ead6', py: { xs: 6, md: 8 } }}>
+      <Box component="section" sx={{ bgcolor: 'surface.main', py: { xs: 6, md: 8 } }}>
         <Container maxWidth="lg">
           <Typography variant="h2" sx={sectionTitle}>{t.stepsTitle}</Typography>
           <Box component="ol" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gap: 2.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' } }}>
@@ -369,7 +369,7 @@ const HomePage = ({ isAuthenticated }) => {
                   <Card sx={{ height: '100%', position: 'relative', textAlign: 'center' }}>
                     <CardContent sx={{ p: 3.5 }}>
                       <Typography sx={{ position: 'absolute', top: 14, left: 16, fontWeight: 800, color: 'secondary.dark' }}>{i + 1}</Typography>
-                      <Box aria-hidden sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: 'primary.main', color: 'secondary.main', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.7rem' }}>
+                      <Box aria-hidden sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: 'brand.main', color: 'secondary.main', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.7rem' }}>
                         <Icon />
                       </Box>
                       <Typography variant="h6" component="h3" sx={{ mt: 1.75, color: 'primary.main' }}>{title}</Typography>
@@ -406,7 +406,7 @@ const HomePage = ({ isAuthenticated }) => {
       </Container>
 
       {/* Closing call to action */}
-      <Box component="section" sx={{ bgcolor: 'primary.main', color: '#fff', textAlign: 'center', py: { xs: 6, md: 8 }, px: 2 }}>
+      <Box component="section" sx={{ bgcolor: 'brand.main', color: '#fff', textAlign: 'center', py: { xs: 6, md: 8 }, px: 2 }}>
         <Reveal>
           <Typography variant="h2" sx={{ color: 'secondary.main', fontSize: { xs: '1.6rem', md: '2.4rem' }, maxWidth: 760, mx: 'auto', textWrap: 'balance' }}>
             {t.ctaTitle}
@@ -424,7 +424,7 @@ const HomePage = ({ isAuthenticated }) => {
         </Reveal>
       </Box>
 
-      <Box component="footer" sx={{ bgcolor: 'primary.dark', color: alpha('#fff', 0.75), textAlign: 'center', py: 2.25, px: 2, fontSize: '0.9rem' }}>
+      <Box component="footer" sx={{ bgcolor: 'brand.main', color: alpha('#fff', 0.78), textAlign: 'center', py: 2.25, px: 2, fontSize: '0.9rem' }}>
         <Box component="span" sx={{ display: 'block', mb: 0.5 }}>{t.notGov}</Box>
         Ameer Kisaan © {new Date().getFullYear()}. {t.rights}
       </Box>

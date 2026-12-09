@@ -75,9 +75,21 @@ it('saves the start screen and district', () => {
   fireEvent.click(within(screen.getByRole('listbox')).getByText('Community Forum'));
   fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Your district' }));
   fireEvent.click(within(screen.getByRole('listbox')).getByText('Gumla'));
-  expect(getPreferences()).toEqual({ startTab: 'forum', district: 'Gumla' });
+  expect(getPreferences()).toMatchObject({ startTab: 'forum', district: 'Gumla' });
   fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
-  expect(getPreferences()).toEqual({ startTab: 'weather', district: '' });
+  expect(getPreferences()).toMatchObject({ startTab: 'weather', district: '' });
+});
+
+it('changes the theme and text size', () => {
+  renderSettings();
+  fireEvent.click(screen.getByRole('button', { name: 'Largest text' }));
+  expect(getPreferences().textSize).toBe('larger');
+  expect(document.documentElement.style.fontSize).toBe('125%');
+  fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
+  expect(window.localStorage.getItem('mui-mode')).toBe('dark');
+  fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+  expect(document.documentElement.style.fontSize).toBe('100%');
+  expect(window.localStorage.getItem('mui-mode')).toBe('system');
 });
 
 it('switches the whole app to Hindi', () => {

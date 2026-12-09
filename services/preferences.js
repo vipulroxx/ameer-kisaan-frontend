@@ -9,6 +9,7 @@ const KEY = 'ak-preferences';
 export const DEFAULT_PREFERENCES = {
   startTab: 'weather',
   district: '',
+  textSize: 'normal', // normal | large | larger (see appearance.js)
 };
 
 export function getPreferences() {

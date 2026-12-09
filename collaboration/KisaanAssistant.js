@@ -341,13 +341,13 @@ const KisaanAssistant = ({ initialQuestion }) => {
   return (
     <Paper elevation={0} sx={{
       display: 'flex', flexDirection: 'column', height: { xs: 'calc(100dvh - 190px)', sm: 'min(78vh, 760px)' }, minHeight: 480,
-      borderRadius: 4, border: '1px solid', borderColor: 'divider', overflow: 'hidden', bgcolor: '#fcfdfb',
+      borderRadius: 4, border: '1px solid', borderColor: 'divider', overflow: 'hidden', bgcolor: 'background.paper',
     }}>
       {/* Header */}
-      <Box sx={{ px: { xs: 1.5, sm: 2.5 }, py: 1.25, display: 'flex', alignItems: 'center', gap: 1.25, borderBottom: '1px solid', borderColor: 'divider', bgcolor: '#fff' }}>
-        <Avatar sx={{ bgcolor: 'primary.main', width: 36, height: 36 }}><SpaOutlinedIcon fontSize="small" /></Avatar>
+      <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 1, display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1.25 }, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+        <Avatar sx={{ bgcolor: 'primary.main', width: 36, height: 36, display: { xs: 'none', sm: 'flex' } }}><SpaOutlinedIcon fontSize="small" /></Avatar>
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.2 }}>{t('title')}</Typography>
+          <Typography variant="subtitle1" noWrap sx={{ fontWeight: 700, lineHeight: 1.2 }}>{t('title')}</Typography>
           <Typography variant="caption" color="text.secondary" noWrap sx={{ display: { xs: 'none', sm: 'block' } }}>{t('subtitle')}</Typography>
         </Box>
         <Select size="small" value={district} displayEmpty onChange={(e) => chooseDistrict(e.target.value)}
@@ -355,8 +355,9 @@ const KisaanAssistant = ({ initialQuestion }) => {
           <MenuItem value="">{t('allDistricts')}</MenuItem>
           {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{d[lang]}</MenuItem>)}
         </Select>
+        {/* The top bar already switches language on phones. */}
         <Tooltip title={lang === 'hi' ? 'Switch to English' : 'हिंदी में बदलें'}>
-          <Chip size="small" label={lang === 'hi' ? 'EN' : 'हिं'} onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} sx={{ fontWeight: 700 }} />
+          <Chip size="small" label={lang === 'hi' ? 'EN' : 'हिं'} onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} sx={{ fontWeight: 700, display: { xs: 'none', sm: 'inline-flex' } }} />
         </Tooltip>
         <Tooltip title={t('pastChats')}>
           <IconButton size="small" onClick={showPastChats} disabled={busy} aria-label={t('pastChats')}><HistoryRoundedIcon fontSize="small" /></IconButton>
@@ -379,9 +380,9 @@ const KisaanAssistant = ({ initialQuestion }) => {
                   const Icon = SUGGESTION_ICONS[kind];
                   return (
                     <Paper key={s} variant="outlined" component="button" type="button" onClick={() => ask(s)}
-                      sx={{ p: 1.5, display: 'flex', gap: 1.25, alignItems: 'flex-start', cursor: 'pointer', borderRadius: 3, bgcolor: '#fff',
+                      sx={{ p: 1.5, display: 'flex', gap: 1.25, alignItems: 'flex-start', cursor: 'pointer', borderRadius: 3, bgcolor: 'background.paper',
                         font: 'inherit', textAlign: 'left', color: 'text.primary', transition: 'border-color .15s, background .15s',
-                        '&:hover': { borderColor: 'primary.main', bgcolor: 'rgba(46,125,50,0.04)' } }}>
+                        '&:hover': { borderColor: 'primary.main', bgcolor: 'action.hover' } }}>
                       <Icon sx={{ color: 'primary.main', mt: 0.25 }} fontSize="small" />
                       <Typography variant="body2">{s}</Typography>
                     </Paper>
@@ -393,7 +394,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
 
           {messages.map((m, i) => (m.role === 'user' ? (
             <Box key={i} sx={{ display: 'flex', justifyContent: 'flex-end', my: 1.5 }}>
-              <Box sx={{ maxWidth: '85%', px: 2, py: 1.25, borderRadius: '18px 18px 4px 18px', bgcolor: 'primary.main', color: '#fff', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              <Box sx={{ maxWidth: '85%', px: 2, py: 1.25, borderRadius: '18px 18px 4px 18px', bgcolor: 'primary.main', color: 'primary.contrastText', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                 <Typography variant="body1">{m.text}</Typography>
               </Box>
             </Box>
@@ -414,11 +415,11 @@ const KisaanAssistant = ({ initialQuestion }) => {
       </Box>
 
       {/* Composer */}
-      <Box sx={{ px: { xs: 1.25, sm: 3 }, pb: 1.5, pt: 1, bgcolor: '#fcfdfb' }}>
+      <Box sx={{ px: { xs: 1.25, sm: 3 }, pb: 1.5, pt: 1, bgcolor: 'background.paper' }}>
         <Box sx={{ maxWidth: 760, mx: 'auto' }}>
           {error && <Alert severity="error" sx={{ mb: 1 }} onClose={() => setError('')}>{error}</Alert>}
           <Paper component="form" elevation={0} onSubmit={(e) => { e.preventDefault(); ask(); }}
-            sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.5, pl: 2, pr: 0.75, py: 0.75, borderRadius: 6, border: '1px solid', borderColor: 'divider', bgcolor: '#fff',
+            sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.5, pl: 2, pr: 0.75, py: 0.75, borderRadius: 6, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper',
               boxShadow: '0 2px 12px rgba(0,0,0,0.05)', '&:focus-within': { borderColor: 'primary.main' } }}>
             <InputBase fullWidth multiline maxRows={5} placeholder={t('placeholder')} value={question}
               onChange={(e) => setQuestion(e.target.value)} inputProps={{ maxLength: 1000, 'aria-label': t('placeholder') }}
@@ -430,7 +431,7 @@ const KisaanAssistant = ({ initialQuestion }) => {
               </IconButton>
             </Tooltip>
             <IconButton type="submit" aria-label={t('send')} disabled={busy || !question.trim()}
-              sx={{ bgcolor: 'primary.main', color: '#fff', '&:hover': { bgcolor: 'primary.dark' }, '&.Mui-disabled': { bgcolor: 'grey.300', color: '#fff' } }}>
+              sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.dark' }, '&.Mui-disabled': { bgcolor: 'action.disabledBackground', color: 'action.disabled' } }}>
               <ArrowUpwardRoundedIcon />
             </IconButton>
           </Paper>

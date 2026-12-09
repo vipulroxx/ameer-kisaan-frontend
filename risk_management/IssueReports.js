@@ -120,7 +120,7 @@ const IssueReports = ({ prefill }) => {
   const set = (k) => (e) => { setForm({ ...form, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }); };
 
   return (
-    <Box ref={top} sx={{ p: { xs: 2, sm: 3 }, backgroundColor: '#fff', borderRadius: 3, border: '1px solid', borderColor: 'divider', scrollMarginTop: 16 }}>
+    <Box ref={top} sx={{ p: { xs: 2, sm: 3 }, backgroundColor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', scrollMarginTop: 16 }}>
       <Typography variant="h6" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
       <Typography variant="body2" color="text.secondary" gutterBottom>{t('intro')}</Typography>
       {message && <Alert severity={message.type} sx={{ my: 2 }} onClose={() => setMessage(null)}>{message.text}</Alert>}

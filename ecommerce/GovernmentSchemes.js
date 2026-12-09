@@ -105,7 +105,7 @@ const GovernmentSchemes = ({ onAsk }) => {
   const [open, setOpen] = useState({});
   const shown = SCHEMES.filter((s) => scope === 'all' || s.scope === scope);
   return (
-    <Box sx={{ bgcolor: '#fff', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
       <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('intro')}</Typography>
       <ToggleButtonGroup size="small" exclusive value={scope} onChange={(e, v) => v && setScope(v)} sx={{ mb: 2 }}>

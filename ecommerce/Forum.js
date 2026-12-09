@@ -140,7 +140,7 @@ const Forum = () => {
   const canModify = (post) => me && (post.authorId === me.id || me.role === 'admin');
 
   return (
-    <Box sx={{ padding: { xs: 2, sm: 3 }, backgroundColor: '#fff', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ padding: { xs: 2, sm: 3 }, backgroundColor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
       <Typography variant="h5" sx={{ fontWeight: 'bold', marginBottom: 1 }}>{t('title')}</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ marginBottom: 2 }}>{t('intro')}</Typography>
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}

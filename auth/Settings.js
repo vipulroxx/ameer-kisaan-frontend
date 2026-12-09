@@ -18,6 +18,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { authApi } from '../services/api';
 import { getPreferences, savePreferences, resetPreferences } from '../services/preferences';
+import { TEXT_SIZES, setTextSize, applyTextSize, useAppearance } from '../services/appearance';
 import { passwordChecks as baseChecks } from '../utils/validators';
 import { useCopy, DISTRICTS } from '../i18n';
 
@@ -38,6 +39,10 @@ const COPY = {
       start: 'Start screen', startHelp: 'The screen you land on after signing in.',
       district: 'Your district', districtHelp: 'Used for the weather forecast and local answers from Kisaan AI.', none: 'Not set',
       reset: 'Reset to defaults', saved: 'Preference saved on this device', wasReset: 'Preferences reset',
+      theme: 'Theme', themeHelp: 'Dark is easier on the eyes at night and saves battery on many phones.',
+      themes: { system: 'Same as phone', light: 'Light', dark: 'Dark' },
+      textSize: 'Text size', textSizeHelp: 'Make all text in the app bigger.', sizes: { normal: 'A', large: 'A+', larger: 'A++' },
+      sizeNames: { normal: 'Normal text', large: 'Large text', larger: 'Largest text' },
     },
     sessions: {
       title: 'Sign-in & devices', signOut: 'Sign out of this device',
@@ -80,6 +85,10 @@ const COPY = {
       start: 'शुरुआती स्क्रीन', startHelp: 'लॉग इन के बाद यही स्क्रीन खुलेगी।',
       district: 'आपका ज़िला', districtHelp: 'मौसम पूर्वानुमान और किसान AI के स्थानीय जवाबों के लिए।', none: 'नहीं चुना',
       reset: 'पहले जैसा करें', saved: 'पसंद इस डिवाइस पर सहेजी गई', wasReset: 'पसंद पहले जैसी कर दी गई',
+      theme: 'थीम', themeHelp: 'रात में डार्क थीम आँखों को आराम देती है और कई फ़ोन में बैटरी बचाती है।',
+      themes: { system: 'फ़ोन जैसी', light: 'हल्की', dark: 'डार्क' },
+      textSize: 'अक्षरों का आकार', textSizeHelp: 'ऐप के सारे अक्षर बड़े करें।', sizes: { normal: 'अ', large: 'अ+', larger: 'अ++' },
+      sizeNames: { normal: 'सामान्य अक्षर', large: 'बड़े अक्षर', larger: 'सबसे बड़े अक्षर' },
     },
     sessions: {
       title: 'लॉग इन और डिवाइस', signOut: 'इस डिवाइस से लॉग आउट करें',
@@ -228,6 +237,7 @@ function PreferencesSection({ tabs, t, lang, setLang }) {
   const [prefs, setPrefs] = useState(getPreferences);
   const [toast, setToast] = useState('');
   const update = (changes) => { setPrefs(savePreferences(changes)); setToast(t('prefs.saved')); };
+  const { mode, setMode } = useAppearance();
 
   return (
     <Section id="preferences" title={t('prefs.title')} icon={<TuneOutlinedIcon />} subtitle={t('prefs.subtitle')}>
@@ -237,6 +247,24 @@ function PreferencesSection({ tabs, t, lang, setLang }) {
             onChange={(e, v) => { if (v) { setLang(v); setToast(t('prefs.saved')); } }}>
             <ToggleButton value="hi">हिन्दी</ToggleButton>
             <ToggleButton value="en">English</ToggleButton>
+          </ToggleButtonGroup>
+        </Row>
+        <Divider />
+        <Row title={t('prefs.theme')} help={t('prefs.themeHelp')}>
+          <ToggleButtonGroup exclusive size="small" value={mode} aria-label={t('prefs.theme')}
+            onChange={(e, v) => { if (v) { setMode(v); setToast(t('prefs.saved')); } }}>
+            {['system', 'light', 'dark'].map((m) => <ToggleButton key={m} value={m}>{t(`prefs.themes.${m}`)}</ToggleButton>)}
+          </ToggleButtonGroup>
+        </Row>
+        <Divider />
+        <Row title={t('prefs.textSize')} help={t('prefs.textSizeHelp')}>
+          <ToggleButtonGroup exclusive size="small" value={prefs.textSize} aria-label={t('prefs.textSize')}
+            onChange={(e, v) => { if (v) { setTextSize(v); setPrefs(getPreferences()); setToast(t('prefs.saved')); } }}>
+            {Object.keys(TEXT_SIZES).map((k, i) => (
+              <ToggleButton key={k} value={k} aria-label={t(`prefs.sizeNames.${k}`)} sx={{ minWidth: 52, fontWeight: 700, fontSize: `${1 + i * 0.15}rem` }}>
+                {t(`prefs.sizes.${k}`)}
+              </ToggleButton>
+            ))}
           </ToggleButtonGroup>
         </Row>
         <Divider />
@@ -255,7 +283,7 @@ function PreferencesSection({ tabs, t, lang, setLang }) {
           </TextField>
         </Row>
         <Box>
-          <Button size="small" onClick={() => { setPrefs(resetPreferences()); setToast(t('prefs.wasReset')); }}>{t('prefs.reset')}</Button>
+          <Button size="small" onClick={() => { setPrefs(resetPreferences()); applyTextSize('normal'); setMode('system'); setToast(t('prefs.wasReset')); }}>{t('prefs.reset')}</Button>
         </Box>
       </Box>
       <Snackbar open={!!toast} autoHideDuration={2500} onClose={() => setToast('')} message={toast}
