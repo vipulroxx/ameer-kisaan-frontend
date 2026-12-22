@@ -53,3 +53,12 @@ it('uses the browser install prompt when one is offered', async () => {
   expect(event.prompt).toHaveBeenCalled();
   expect(screen.queryByText('अमीर किसान को होम स्क्रीन पर जोड़ें')).toBeNull();
 });
+
+it('shows the demo video in the chosen language and downloads it only on play', () => {
+  renderHome();
+  const video = screen.getByLabelText('वीडियो: अमीर किसान ऐप की झलक');
+  expect(video).toHaveAttribute('src', expect.stringContaining('/videos/demo-hi.mp4'));
+  expect(video).toHaveAttribute('preload', 'none');
+  fireEvent.click(screen.getAllByRole('button', { name: /English/ })[0]);
+  expect(screen.getByLabelText('Video: a tour of the Ameer Kisaan app')).toHaveAttribute('src', expect.stringContaining('/videos/demo-en.mp4'));
+});
