@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import { baseLang, LANGUAGES, useCopy } from '../i18n';
+import { sameSentence } from './sync';
 import { hasTutorial, markTutorialSeen, tutorialSeen } from './tutorials';
 
 const COPY = {
@@ -44,9 +45,19 @@ function TutorialDialog({ view, required, onDone, onLater }) {
     // Browsers may refuse to start sound without a tap; then the big play button is shown.
     video?.play?.()?.catch((e) => { if (e?.name === 'NotAllowedError') setStatus('blocked'); });
   }, [video]);
+  // Another language: carry on from the start of the sentence that was playing (paused stays paused).
+  const at = useRef({ lang: baseLang(lang), time: 0 }); // where the person is, in which recording
+  const resume = () => {
+    const to = baseLang(lang);
+    const time = sameSentence(view, at.current.lang, to, at.current.time);
+    at.current = { lang: to, time };
+    if (video && time > 0) video.currentTime = time;
+  };
+  const paused = useRef(false);
+  paused.current = status === 'paused';
   useEffect(() => {
     setStuck(false);
-    play();
+    if (!paused.current) play();
   }, [src, play]);
   useEffect(() => {
     if (status !== 'loading') return undefined;
@@ -69,10 +80,12 @@ function TutorialDialog({ view, required, onDone, onLater }) {
         <Box
           component="video" ref={setVideo} src={`${src}.mp4`} poster={`${src}.jpg`} aria-label={t('video', { screen })}
           controls controlsList="nodownload" playsInline preload="auto"
+          onLoadedMetadata={resume}
+          onTimeUpdate={(e) => { if (at.current.lang === baseLang(lang)) at.current.time = e.currentTarget.currentTime; }}
           onPlaying={() => { setStatus('playing'); setStuck(false); }}
           onWaiting={() => setStatus('loading')}
           onPause={() => setStatus((s) => (s === 'playing' ? 'paused' : s))}
-          onEnded={() => { setStatus('ended'); setFinished(true); }}
+          onEnded={() => { at.current.time = 0; setStatus('ended'); setFinished(true); }}
           onError={() => setStatus('error')}
           sx={{ display: 'block', width: '100%', height: { xs: 'calc(100dvh - 190px)', sm: 'min(calc(100dvh - 260px), 660px)' }, objectFit: 'contain' }}
         />
