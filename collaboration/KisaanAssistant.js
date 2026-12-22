@@ -51,7 +51,7 @@ const COPY = {
     allDistricts: 'Any district',
     working: ['Searching the farm guides…', 'Checking the web and weather…', 'Writing the answer…'],
     steps: { guides: 'Guides', web: 'Web', weather: 'Weather', farm: 'Your farm', community: 'Chaupal' }, farmSource: 'Your crops, stock and reports', communitySource: 'Kisaan Chaupal post', schemeLinks: 'Scheme details', followUps: 'You could also ask',
-    disclaimer: 'Kisaan AI can make mistakes: check doses on the label. It reads your crops, stock and reports, never your name, phone or email. Answers come from Groq and Google AI.',
+    disclaimer: 'Kisaan AI can make mistakes: check doses on the label. Your crops, stock and reports stay inside Ameer Kisaan. Only your question goes to Groq and Google AI, so do not type private details.',
     suggestions: [
       ['crop', 'When should I sow wheat in Jharkhand and which varieties are good?'],
       ['pest', 'Brown planthopper in my paddy — what should I do?'],
@@ -84,7 +84,7 @@ const COPY = {
     allDistricts: 'कोई भी ज़िला',
     working: ['खेती गाइड में खोज रहे हैं…', 'वेब और मौसम देख रहे हैं…', 'जवाब लिख रहे हैं…'],
     steps: { guides: 'गाइड', web: 'वेब', weather: 'मौसम', farm: 'आपका खेत', community: 'चौपाल' }, farmSource: 'आपकी फसलें, भंडार और शिकायतें', communitySource: 'किसान चौपाल की पोस्ट', schemeLinks: 'योजना की पूरी जानकारी', followUps: 'आप यह भी पूछ सकते हैं',
-    disclaimer: 'किसान AI से गलती हो सकती है: दवा की मात्रा लेबल पर जाँचें। यह आपकी फसलें, भंडार और शिकायतें पढ़ता है, नाम, फ़ोन या ईमेल नहीं। जवाब Groq और Google AI से आते हैं।',
+    disclaimer: 'किसान AI से गलती हो सकती है: दवा की मात्रा लेबल पर जाँचें। आपकी फसलें, भंडार और शिकायतें अमीर किसान के अंदर ही रहती हैं। सिर्फ़ आपका सवाल Groq और Google AI को जाता है, इसलिए निजी जानकारी न लिखें।',
     suggestions: [
       ['crop', 'झारखंड में गेहूँ की बुवाई कब करें और कौन सी किस्म अच्छी है?'],
       ['pest', 'धान में भूरा माहू (ब्राउन प्लांटहॉपर) लगा है, क्या करें?'],

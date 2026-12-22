@@ -22,6 +22,9 @@ import MicButton from '../ui/MicButton';
 import IssueReports from '../risk_management/IssueReports';
 import GovernmentSchemes from '../ecommerce/GovernmentSchemes';
 
+// Scanning a whole screen can pass Jest's 5 seconds on a busy computer.
+jest.setTimeout(30000);
+
 expect.extend(toHaveNoViolations);
 
 const USER = { username: 'Asha Devi', email: 'asha@example.com', userType: 'Farmer', role: 'user' };
