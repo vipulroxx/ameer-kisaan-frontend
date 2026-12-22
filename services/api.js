@@ -99,6 +99,9 @@ async function request(path, { method = 'GET', json, form, auth = true, retry = 
 
 // --- Auth -------------------------------------------------------------------
 export const authApi = {
+  // Which extra ways to sign in are switched on, e.g. { google: true }.
+  providers: () => request('/auth/providers', { auth: false }),
+  googleUrl: (next) => `${BASE}/auth/google${next ? `?next=${encodeURIComponent(next)}` : ''}`,
   async register(user) {
     return request('/auth/register', { method: 'POST', json: user, auth: false });
   },
@@ -201,6 +204,8 @@ export const assistantApi = {
     `/assistant/history${conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ''}`,
   ),
   conversations: () => request('/assistant/conversations'),
+  // One saved question and answer in another language; the API keeps the result.
+  translate: (messageId, language) => request('/assistant/translate', { method: 'POST', json: { messageId, language } }),
   // Delete one chat (or, without an id, all of them).
   clear: (conversationId = null) => request(
     `/assistant/history${conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ''}`,

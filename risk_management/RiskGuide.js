@@ -43,7 +43,7 @@ export const HelplineList = ({ keys, lang }) => (
       <Box key={h.key} display="flex" alignItems="center" gap={1.5}>
         <PhoneInTalkOutlinedIcon color="primary" fontSize="small" />
         <Link href={`tel:${h.number.replace(/-/g, '')}`} sx={{ fontWeight: 700, minWidth: 110 }}>{h.number}</Link>
-        <Typography variant="body2" color="text.secondary">{h[lang]}</Typography>
+        <Typography variant="body2" color="text.secondary">{pick(h, lang)}</Typography>
       </Box>
     ))}
   </Stack>
@@ -68,7 +68,7 @@ const RiskGuide = ({ onReport, onAsk }) => {
                 <CardActionArea onClick={() => setOpen(r.key)} sx={{ height: '100%', alignItems: 'flex-start' }}>
                   <CardContent sx={{ p: 1.75 }}>
                     <Box aria-hidden sx={{ width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 20, color: '#fff', bgcolor: TONES[r.key] || TONES.other, mb: 1 }}><I /></Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1.25 }}>{r[lang]}</Typography>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1.25 }}>{pick(r, lang)}</Typography>
                     <Typography variant="caption" color="text.secondary">{pick(r.sum, lang)}</Typography>
                   </CardContent>
                 </CardActionArea>
@@ -87,8 +87,8 @@ const RiskGuide = ({ onReport, onAsk }) => {
           <>
             <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Box aria-hidden sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', color: '#fff', bgcolor: TONES[risk.key] || TONES.other }}><Icon /></Box>
-              <Box component="span" sx={{ flexGrow: 1 }}>{risk[lang]}</Box>
-              <ReadAloud text={[risk[lang], pick(risk.sum, lang), t('steps'), ...pick(risk.steps, lang).map((x, i) => `${i + 1}. ${x}`)]} />
+              <Box component="span" sx={{ flexGrow: 1 }}>{pick(risk, lang)}</Box>
+              <ReadAloud text={[pick(risk, lang), pick(risk.sum, lang), t('steps'), ...pick(risk.steps, lang).map((x, i) => `${i + 1}. ${x}`)]} />
             </DialogTitle>
             <DialogContent dividers>
               <Typography variant="body2" color="text.secondary" gutterBottom>{pick(risk.sum, lang)}</Typography>

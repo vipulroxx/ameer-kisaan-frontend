@@ -5,8 +5,8 @@ import {
 } from 'react-icons/fa';
 import { fetchWeather, farmAdvisories, codeText, WEATHER_COPY, weatherSay } from './WeatherCard';
 import ReadAloud from '../ui/ReadAloud';
-import { getPreferences } from '../services/preferences';
-import { useCopy, districtName } from '../i18n';
+import { placeName, savedPlace } from '../services/places';
+import { useCopy } from '../i18n';
 import { adminApi } from '../services/api';
 
 const COPY = {
@@ -61,15 +61,15 @@ function greeting(t, now = new Date()) {
 function WeatherSummary({ onOpen }) {
   const { t, lang } = useCopy(WEATHER_COPY);
   const today = useCopy(COPY).t;
-  const district = getPreferences().district || 'Ranchi';
+  const [where] = useState(savedPlace);
   const [w, setW] = useState(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
-    fetchWeather(district).then((d) => live && setW(d)).catch(() => live && setFailed(true));
+    fetchWeather(where).then((d) => live && setW(d)).catch(() => live && setFailed(true));
     return () => { live = false; };
-  }, [district]);
+  }, [where]);
 
   const advice = useMemo(() => (w ? farmAdvisories(w, t, lang)[0] : null), [w, t, lang]);
   if (failed) return null;
@@ -77,11 +77,11 @@ function WeatherSummary({ onOpen }) {
 
   return (
     <Card sx={{ border: 0, color: '#fff', background: sky(w.current.weather_code, w.current.is_day), borderRadius: 2, position: 'relative' }}>
-      <ReadAloud compact text={[weatherSay(w, t, lang, district), advice?.text]}
+      <ReadAloud compact text={[weatherSay(w, t, lang, where), advice?.text]}
         sx={{ position: 'absolute', top: 12, right: 12, zIndex: 1, bgcolor: 'rgba(255,255,255,0.22)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.32)' } }} />
-      <CardActionArea onClick={onOpen} sx={{ p: { xs: 2.25, sm: 3 } }} aria-label={`${today('weatherCta')}: ${districtName(district, lang)}`}>
+      <CardActionArea onClick={onOpen} sx={{ p: { xs: 2.25, sm: 3 } }} aria-label={`${today('weatherCta')}: ${placeName(where, lang)}`}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 600 }}>{districtName(district, lang)}</Typography>
+          <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 600 }}>{placeName(where, lang)}</Typography>
         </Box>
         <Box display="flex" alignItems="flex-end" justifyContent="space-between" gap={2}>
           <Box>

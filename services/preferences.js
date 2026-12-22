@@ -9,6 +9,7 @@ const KEY = 'ak-preferences';
 export const DEFAULT_PREFERENCES = {
   startTab: 'today',
   district: '',
+  place: null, // a weather place outside the district list: { name, sub, lat, lon }
   textSize: 'normal', // normal | large | larger (see appearance.js)
 };
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useLang } from '../i18n';
+import { baseLang, translate, useLang } from '../i18n';
+import LanguageButton from '../i18n/LanguageButton';
 import { Link as RouterLink } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -18,16 +19,14 @@ import harvestImage from './images/harvest-rice.jpg';
 // every feature listed here exists in the app.
 const COPY = {
   en: {
-    langToggle: 'हिंदी',
-    langToggleLabel: 'हिंदी में देखें',
     login: 'Log in',
     getStarted: 'Get started',
     openApp: 'Open dashboard',
     kicker: 'Made for the farmers of Jharkhand',
     slogan: 'Smart Kheti, Ameer Kisaan',
-    heroLine: 'You can be a farmer too, and a prosperous one.',
+    heroLine: "Today's weather and farming advice, free.",
     heroSub: 'Plan smarter, harvest faster and grow your income with weather, crop advice and an AI assistant in one free app.',
-    getStartedFree: 'Get started free',
+    tryIt: 'Try it without an account',
     demoTitle: 'See how it works',
     demoSub: 'A short tour of the app on a phone. No sound, so you can watch it anywhere.',
     demoLabel: 'Video: a tour of the Ameer Kisaan app',
@@ -88,16 +87,14 @@ const COPY = {
     close: 'OK',
   },
   hi: {
-    langToggle: 'English',
-    langToggleLabel: 'View in English',
     login: 'लॉग इन',
     getStarted: 'शुरू करें',
     openApp: 'डैशबोर्ड खोलें',
     kicker: 'झारखंड के किसानों के लिए',
     slogan: 'स्मार्ट खेती, अमीर किसान',
-    heroLine: 'आप भी किसान बन सकते हैं, और एक समृद्ध किसान।',
+    heroLine: 'आज का मौसम और खेती की सलाह, मुफ़्त।',
     heroSub: 'मौसम, फसल सलाह और AI सहायक, सब एक मुफ़्त ऐप में। बेहतर योजना बनाएं, तेज़ी से फसल काटें और अपनी आमदनी बढ़ाएं।',
-    getStartedFree: 'मुफ़्त में शुरू करें',
+    tryIt: 'बिना खाते के देखें',
     demoTitle: 'देखें, ऐप कैसे काम करता है',
     demoSub: 'फ़ोन पर ऐप की एक छोटी झलक। इसमें आवाज़ नहीं है, इसलिए कहीं भी देख सकते हैं।',
     demoLabel: 'वीडियो: अमीर किसान ऐप की झलक',
@@ -199,8 +196,8 @@ function useInstallPrompt() {
 }
 
 const HomePage = ({ isAuthenticated }) => {
-  const { lang, setLang } = useLang();
-  const t = COPY[lang];
+  const { lang } = useLang();
+  const t = translate(COPY.en, COPY.hi, lang);
 
   const { promptEvent, setPromptEvent, installed } = useInstallPrompt();
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
@@ -215,10 +212,10 @@ const HomePage = ({ isAuthenticated }) => {
   const appUrl = `${window.location.origin}${process.env.PUBLIC_URL || ''}/`;
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${t.shareText} ${appUrl}`)}`;
 
-  // Logged-in users see "Open dashboard" instead of the sign-up/log-in pair.
+  // Visitors can look around first; an account is only needed to save things.
   const primaryCta = isAuthenticated
     ? { to: '/app', label: t.openApp }
-    : { to: '/register', label: t.getStartedFree };
+    : { to: '/app/today', label: t.tryIt };
 
   return (
     <Box lang={lang} sx={{ bgcolor: 'background.default', overflowX: 'hidden' }}>
@@ -227,9 +224,7 @@ const HomePage = ({ isAuthenticated }) => {
           <Typography variant="h6" component="span" sx={{ color: 'secondary.main', fontWeight: 800, letterSpacing: '0.06em', flexGrow: 1, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
             AMEER KISAAN
           </Typography>
-          <Button color="inherit" onClick={() => setLang(lang === 'en' ? 'hi' : 'en')} aria-label={t.langToggleLabel} sx={{ px: 1.5, color: 'secondary.light' }}>
-            {t.langToggle}
-          </Button>
+          <LanguageButton color="inherit" sx={{ px: 1.5, color: 'secondary.light' }} />
           {isAuthenticated ? (
             <Button component={RouterLink} to="/app" variant="contained" color="secondary">{t.openApp}</Button>
           ) : (
@@ -345,8 +340,8 @@ const HomePage = ({ isAuthenticated }) => {
           <Box
             component="video"
             key={lang}
-            src={`${process.env.PUBLIC_URL}/videos/demo-${lang}.mp4`}
-            poster={`${process.env.PUBLIC_URL}/videos/demo-${lang}.jpg`}
+            src={`${process.env.PUBLIC_URL}/videos/demo-${baseLang(lang)}.mp4`}
+            poster={`${process.env.PUBLIC_URL}/videos/demo-${baseLang(lang)}.jpg`}
             aria-label={t.demoLabel}
             controls
             muted

@@ -24,7 +24,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PersonIcon from '@mui/icons-material/Person';
 import ReplyIcon from '@mui/icons-material/Reply';
 import { forumApi, getCurrentUser, onSessionChange } from '../services/api';
-import { useCopy } from '../i18n';
+import { useCopy, localeOf } from '../i18n';
 import ScreenHeader from '../ui/ScreenHeader';
 import EmptyState from '../ui/EmptyState';
 import { Conversation } from '../ui/Illustrations';
@@ -182,7 +182,7 @@ const Forum = () => {
               <ListItemText
                 sx={{ flex: '1 1 0', minWidth: 0, overflowWrap: 'anywhere' }}
                 primary={`${post.authorName}: ${post.text}`}
-                secondary={`${new Date(post.createdAt).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN')}${post.editedAt ? ` (${t('edited')})` : ''}`}
+                secondary={`${new Date(post.createdAt).toLocaleString(localeOf(lang))}${post.editedAt ? ` (${t('edited')})` : ''}`}
               />
               {/* On phones the actions drop to their own row under the post. */}
               <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, width: { xs: '100%', sm: 'auto' }, justifyContent: { xs: 'flex-end', sm: 'flex-start' } }}>

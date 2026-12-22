@@ -157,7 +157,7 @@ function NewCycleDialog({ open, onClose, onCreated, crops, initialCrop, t, lang 
             <Typography sx={{ fontWeight: 700, mb: 1 }}>{t('howBig')}</Typography>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1.5 }}>
               {['0.5', '1', '2', '5'].map((a) => (
-                <Chip key={a} clickable aria-pressed={form.areaAcres === a} label={`${a} ${lang === 'hi' ? 'एकड़' : 'acre'}`}
+                <Chip key={a} clickable aria-pressed={form.areaAcres === a} label={`${a} ${pick({ en: 'acre', hi: 'एकड़' }, lang)}`}
                   color={form.areaAcres === a ? 'primary' : 'default'} variant={form.areaAcres === a ? 'filled' : 'outlined'}
                   onClick={() => setForm({ ...form, areaAcres: a })} sx={{ minHeight: 40, fontSize: '0.95rem' }} />
               ))}
@@ -168,7 +168,7 @@ function NewCycleDialog({ open, onClose, onCreated, crops, initialCrop, t, lang 
           <Grid item xs={12} sm={6}>
             <TextField select fullWidth label={`${t('district')} (${t('optional')})`} value={form.district} onChange={set('district')}>
               <MenuItem value="">—</MenuItem>
-              {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{d[lang]}</MenuItem>)}
+              {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{districtName(d.value, lang)}</MenuItem>)}
             </TextField>
           </Grid>
           <Grid item xs={12} sm={6}>
@@ -378,7 +378,7 @@ function CycleCard({ cycle, crop, onChange, onDelete, t, lang }) {
             <Box minWidth={0}>
               <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.2 }}>{name}{cycle.variety ? ` · ${cycle.variety}` : ''}</Typography>
               <Typography variant="body2" color="text.secondary">
-                {cycle.areaAcres} {lang === 'hi' ? 'एकड़' : 'acres'}{cycle.district ? ` · ${districtName(cycle.district, lang)}` : ''}
+                {cycle.areaAcres} {pick({ en: 'acres', hi: 'एकड़' }, lang)}{cycle.district ? ` · ${districtName(cycle.district, lang)}` : ''}
               </Typography>
             </Box>
           </Box>
@@ -394,7 +394,7 @@ function CycleCard({ cycle, crop, onChange, onDelete, t, lang }) {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1.5 }}>
           <Box sx={{ textAlign: 'center', px: 1.5, py: 0.75, borderRadius: 2, bgcolor: 'tint.main', minWidth: 64 }}>
             <Typography sx={{ fontWeight: 800, fontSize: '1.6rem', lineHeight: 1, color: 'primary.main' }}>{cycle.dayAfterSowing}</Typography>
-            <Typography variant="caption" color="text.secondary">{lang === 'hi' ? 'दिन' : 'days'}</Typography>
+            <Typography variant="caption" color="text.secondary">{t('days')}</Typography>
           </Box>
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             <LinearProgress variant="determinate" value={(cycle.recorded / cycle.total) * 100} sx={{ height: 10, borderRadius: 2 }}
@@ -441,7 +441,7 @@ function CycleCard({ cycle, crop, onChange, onDelete, t, lang }) {
             return (
               <TimelineRow key={row.stage} last={i === cycle.stages.length - 1} done={!!row.observedOn}
                 art={<StageThumb kind={kindOf(row.stage)} row={row} />}
-                title={<>{pick(row.name, lang)} <Chip size="small" label={st[lang]} color={st.color} variant={row.observedOn ? 'filled' : 'outlined'} sx={{ ml: 0.5 }} /></>}
+                title={<>{pick(row.name, lang)} <Chip size="small" label={pick(st, lang)} color={st.color} variant={row.observedOn ? 'filled' : 'outlined'} sx={{ ml: 0.5 }} /></>}
                 sub={row.observedOn
                   ? t('seenOn', { date: fmtDate(row.observedOn, lang), n: row.day })
                   : t('usual', { a: row.start, b: row.end, from: fmtDate(addDays(cycle.sownOn, row.start), lang), to: fmtDate(addDays(cycle.sownOn, row.end), lang) })}

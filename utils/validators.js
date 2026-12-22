@@ -4,7 +4,8 @@
 
 // Each rule returns an error key (looked up in the screen's copy) or '' when fine.
 export const RULES = {
-  username: (v) => (/^[\w .'-]{3,40}$/.test((v || '').trim()) ? '' : 'username'),
+  // Letters of any script. \p{M} and the two joiners are part of how Hindi and Santali words are written.
+  username: (v) => (/^[\p{L}\p{M}\p{N}_\u200c\u200d .'-]{3,40}$/u.test((v || '').trim()) ? '' : 'username'),
   // Optional: empty is fine.
   phoneNumber: (v) => (!(v || '').trim() || /^(\+91[- ]?)?[6-9]\d{9}$/.test((v || '').trim()) ? '' : 'phone'),
   // AgriStack Farmer ID: 11 digits. Older farm IDs (up to 4 letters + 6-12 digits) stay valid.

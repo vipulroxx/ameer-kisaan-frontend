@@ -10,7 +10,7 @@ import { Fact, FactGrid, MonthStrip, Level } from '../ui/Visuals';
 import ReadAloud from '../ui/ReadAloud';
 import { SUITABILITY } from './CropRecommendation';
 import { cropsApi } from '../services/api';
-import { useCopy, pick } from '../i18n';
+import { useCopy, pick, localeOf } from '../i18n';
 import CropTracker from './CropTracker';
 import { GROUPS, SOW_MONTHS, harvestMonths, fieldDays } from './cropCopy';
 
@@ -66,7 +66,7 @@ function GuideCard({ c, onTrack, t, lang }) {
   const water = waterNeed(fit);
   const sow = SOW_MONTHS[c.key] || [];
   const harvest = harvestMonths(c);
-  const monthName = (m) => new Date(2026, m - 1, 1).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'long' });
+  const monthName = (m) => new Date(2026, m - 1, 1).toLocaleDateString(localeOf(lang), { month: 'long' });
   const say = [
     pick(c.name, lang),
     `${t('sowing')}: ${sow.map(monthName).join(', ')}`,

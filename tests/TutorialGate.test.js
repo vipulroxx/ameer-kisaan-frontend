@@ -17,6 +17,7 @@ const gate = (props = {}) => render(
 );
 const video = () => screen.getByLabelText('Video guide: Weather');
 const go = () => screen.getByRole('button', { name: 'Start using this page' });
+const skip = () => screen.getByRole('button', { name: 'Skip video' });
 let play;
 
 beforeEach(() => {
@@ -26,41 +27,43 @@ beforeEach(() => {
 });
 afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); });
 
-it('covers every farmer screen, with a video and poster in both languages', () => {
+it('covers every farmer screen, with a video and poster in every recorded language', () => {
   [...GROUPS.flatMap((g) => g.views), 'profile', 'settings'].forEach((v) => expect(hasTutorial(v)).toBe(true));
   expect(hasTutorial('admin')).toBe(false);
   const dir = path.join(process.cwd(), 'public/videos/tutorials');
-  TUTORIALS.forEach((v) => ['hi', 'en'].forEach((l) => ['mp4', 'jpg'].forEach((x) => {
+  TUTORIALS.forEach((v) => ['hi', 'en', 'bn'].forEach((l) => ['mp4', 'jpg'].forEach((x) => {
     expect([`${v}-${l}.${x}`, fs.existsSync(path.join(dir, `${v}-${l}.${x}`))]).toEqual([`${v}-${l}.${x}`, true]);
   })));
 });
 
-it('a first visit must be watched to the end, then never repeats for that person', () => {
+it('a first visit can be skipped at once, then never repeats for that person', () => {
   const first = gate({ userId: 'must' });
   expect(video()).toHaveAttribute('src', '/videos/tutorials/weather-en.mp4');
   expect(play).toHaveBeenCalled();
-  expect(go()).toBeDisabled();
-  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-  expect(tutorialSeen('must', 'weather')).toBe(false);
-  fireEvent.ended(video());
-  fireEvent.click(go());
+  fireEvent.click(skip());
   expect(screen.queryByRole('dialog')).toBeNull();
   first.unmount();
   const again = gate({ userId: 'must' });
   expect(screen.queryByRole('dialog')).toBeNull();
   again.unmount();
   gate({ userId: 'someone-else' }); // shared phone
-  expect(go()).toBeDisabled();
+  expect(skip()).toBeEnabled();
 });
 
-it('cannot be dragged past the part already watched on the first visit', () => {
-  gate({ userId: 'seek' });
-  const v = video();
-  v.currentTime = 5;
-  fireEvent.timeUpdate(v);
-  v.currentTime = 50;
-  fireEvent.seeking(v);
-  expect(v.currentTime).toBe(5);
+it('offers to start using the page once the video ends', () => {
+  gate({ userId: 'ends' });
+  fireEvent.ended(video());
+  fireEvent.click(go());
+  expect(tutorialSeen('ends', 'weather')).toBe(true);
+});
+
+it('guests see a guide only when they ask for it', () => {
+  const guest = gate({ userId: undefined });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  guest.unmount();
+  gate({ userId: undefined, replay: true });
+  expect(video()).toBeInTheDocument();
+  expect(go()).toBeEnabled();
 });
 
 it('switches the video language from inside the guide', () => {
