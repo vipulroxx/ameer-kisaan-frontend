@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, IconButton, Tooltip } from '@mui/material';
 import VolumeUpRoundedIcon from '@mui/icons-material/VolumeUpRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
@@ -19,37 +19,57 @@ const voiceFor = (lang) => synth()?.getVoices?.().find((v) => v.lang?.toLowerCas
 export const canSpeakLang = (lang) => canSpeak() && (!languageOf(lang).fallback || !!voiceFor(lang));
 
 let current = null;
-export function speak(text, lang, onEnd) {
+// Speaks line by line, so a change of language can carry on from the same line.
+export function speak(lines, lang, { from = 0, onLine, onEnd } = {}) {
   const s = synth();
   if (!s || !canSpeak()) return;
   s.cancel();
-  const u = new window.SpeechSynthesisUtterance(baseLang(lang) === 'hi' ? clean(text) : clean(text).replace(/ से (\d)/g, ' to $1'));
-  u.lang = localeOf(lang);
-  const voice = voiceFor(lang);
-  if (voice) u.voice = voice;
-  u.rate = 0.92;
-  u.onend = () => { if (current === u) current = null; onEnd?.(); };
-  u.onerror = u.onend;
-  current = u;
-  s.speak(u);
+  const run = {};
+  current = run;
+  const next = (i) => {
+    if (current !== run) return;
+    if (i >= lines.length) { current = null; onEnd?.(); return; }
+    onLine?.(i);
+    const text = clean(lines[i]);
+    const u = new window.SpeechSynthesisUtterance(baseLang(lang) === 'hi' ? text : text.replace(/ से (\d)/g, ' to $1'));
+    u.lang = localeOf(lang);
+    const voice = voiceFor(lang);
+    if (voice) u.voice = voice;
+    u.rate = 0.92;
+    u.onend = () => next(i + 1);
+    u.onerror = () => { if (current === run) { current = null; onEnd?.(); } };
+    s.speak(u);
+  };
+  next(Math.min(from, lines.length - 1));
 }
 export const stopSpeaking = () => { current = null; synth()?.cancel(); };
+
+// Play/stop for some lines. If they change while playing (another language), it goes on from the same line.
+export function useSpeech(lines, lang) {
+  const [on, setOn] = useState(false);
+  const at = useRef(0);
+  const key = `${lang}\n${lines.join('\n')}`;
+  const start = (from) => speak(lines, lang, { from, onLine: (i) => { at.current = i; }, onEnd: () => setOn(false) });
+  useEffect(() => {
+    if (!on) return undefined;
+    start(at.current);
+    return stopSpeaking;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, key]);
+  return [on, () => { at.current = 0; setOn(!on); }];
+}
 
 const LABEL = { en: { listen: 'Listen', stop: 'Stop' }, hi: { listen: 'सुनें', stop: 'रोकें' } };
 
 // `text` may be a string or an array of sentences. `compact` shows only the icon.
 export default function ReadAloud({ text, compact = false, size = 'small', sx }) {
   const { lang } = useLang();
-  const [on, setOn] = useState(false);
-  useEffect(() => () => { if (on) stopSpeaking(); }, [on]);
+  const [on, play] = useSpeech([].concat(text).filter(Boolean), lang);
   if (!canSpeakLang(lang)) return null;
-  const words = Array.isArray(text) ? text.filter(Boolean).join('। ') : text;
   const l = pick(LABEL, lang);
   const toggle = (e) => {
     e.stopPropagation();
-    if (on) { stopSpeaking(); setOn(false); return; }
-    setOn(true);
-    speak(words, lang, () => setOn(false));
+    play();
   };
   const Icon = on ? StopRoundedIcon : VolumeUpRoundedIcon;
   if (compact) {

@@ -25,6 +25,8 @@ import { Helper } from '../ui/Illustrations';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import ActionCard from './ActionCard';
+import { languageOfText, useChatLanguage } from './chatLanguage';
+import { canSpeak, useSpeech } from '../ui/ReadAloud';
 import { SCHEMES, LOOK } from '../ecommerce/GovernmentSchemes';
 
 const COPY = {
@@ -45,6 +47,8 @@ const COPY = {
     speak: 'Speak your question',
     stop: 'Stop',
     listen: 'Read aloud',
+    translated: 'Translated automatically.', seeOriginal: 'See original', seeTranslation: 'See translation', translating: 'Translating…',
+    notTranslated: 'Shown as written: it could not be translated safely.',
     copy: 'Copy answer',
     copied: 'Copied',
     send: 'Send',
@@ -78,6 +82,8 @@ const COPY = {
     speak: 'बोलकर पूछें',
     stop: 'रोकें',
     listen: 'सुनें',
+    translated: 'अपने आप किया गया अनुवाद।', seeOriginal: 'मूल देखें', seeTranslation: 'अनुवाद देखें', translating: 'अनुवाद हो रहा है…',
+    notTranslated: 'जैसा लिखा था वैसा ही दिखाया गया: इसका भरोसेमंद अनुवाद नहीं हो सका।',
     copy: 'जवाब कॉपी करें',
     copied: 'कॉपी हो गया',
     send: 'भेजें',
@@ -150,15 +156,10 @@ function speechRecognition() {
   return typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
-function AnswerActions({ text, lang, t }) {
+function AnswerActions({ text, t }) {
   const [copied, setCopied] = useState(false);
-  const speak = () => {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const u = new window.SpeechSynthesisUtterance(text.replace(/\[\d+\]|\*\*/g, ''));
-    u.lang = localeOf(baseLang(lang));
-    window.speechSynthesis.speak(u);
-  };
+  // The voice follows the text shown, so switching language mid-way carries on from the same line.
+  const [speaking, play] = useSpeech((text || '').split('\n').filter((x) => x.trim()), languageOfText(text));
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -170,8 +171,8 @@ function AnswerActions({ text, lang, t }) {
   };
   return (
     <Stack direction="row" spacing={0.5} sx={{ mt: 0.5, color: 'text.secondary' }}>
-      {typeof window !== 'undefined' && window.speechSynthesis && (
-        <Tooltip title={t('listen')}><IconButton size="small" onClick={speak} aria-label={t('listen')}><VolumeUpOutlinedIcon fontSize="small" /></IconButton></Tooltip>
+      {canSpeak() && (
+        <Tooltip title={t(speaking ? 'stop' : 'listen')}><IconButton size="small" onClick={play} aria-label={t(speaking ? 'stop' : 'listen')} aria-pressed={speaking}>{speaking ? <StopRoundedIcon fontSize="small" /> : <VolumeUpOutlinedIcon fontSize="small" />}</IconButton></Tooltip>
       )}
       <Tooltip title={copied ? t('copied') : t('copy')}><IconButton size="small" onClick={copy} aria-label={t('copy')}><ContentCopyOutlinedIcon fontSize="small" /></IconButton></Tooltip>
     </Stack>
@@ -193,6 +194,19 @@ function FollowUps({ items, onPick, t }) {
         ))}
       </Stack>
     </Box>
+  );
+}
+
+function TranslationNote({ state, onToggle, t }) {
+  if (state === 'same') return null;
+  const text = { waiting: t('translating'), refused: t('notTranslated'), translated: t('translated') }[state];
+  return (
+    <Typography variant="caption" color="text.secondary" component="div" role="status">
+      {text}{' '}
+      {['translated', 'original'].includes(state) && (
+        <Link component="button" type="button" variant="caption" onClick={onToggle}>{t(state === 'original' ? 'seeTranslation' : 'seeOriginal')}</Link>
+      )}
+    </Typography>
   );
 }
 
@@ -292,15 +306,21 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
   const [chats, setChats] = useState(null);
 
   // Open a saved chat (without an id: the latest one) and continue it.
-  const openChat = (id = null) => assistantApi.history(id)
-    .then(({ items, conversationId: cid }) => {
+  // A slow reply must not replace a chat the farmer has opened, started or asked in meanwhile.
+  const chatNow = useRef(0);
+  const openChat = (id = null) => {
+    chatNow.current += 1;
+    const mine = chatNow.current;
+    return assistantApi.history(id).then(({ items, conversationId: cid }) => {
+      if (mine !== chatNow.current) return;
       setConversationId(cid || null);
       setMessages(items.slice().reverse().flatMap((i) => [
-        { role: 'user', text: i.question },
-        { role: 'assistant', text: i.answer, grounded: i.grounded, steps: i.steps || [], followUps: i.followUps || [],
+        { role: 'user', id: i.id, translations: i.translations, text: i.question },
+        { role: 'assistant', id: i.id, translations: i.translations, text: i.answer, grounded: i.grounded, steps: i.steps || [], followUps: i.followUps || [],
           sources: (i.sources || []).map((s) => (typeof s === 'string' ? { title: s, kind: 'guide' } : s)) },
       ]));
     });
+  };
 
   useEffect(() => {
     openChat().catch(() => {});
@@ -341,6 +361,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
   const ask = async (q) => {
     const text = (q ?? question).trim();
     if (!text || busy) return;
+    chatNow.current += 1;
     setMessages((m) => [...m, { role: 'user', text }]);
     setQuestion('');
     setBusy(true);
@@ -348,7 +369,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
     try {
       const res = await assistantApi.ask(text, baseLang(lang), district || null, conversationId);
       if (res.conversationId) setConversationId(res.conversationId);
-      setMessages((m) => [...m, { role: 'assistant', text: res.answer, grounded: res.grounded, sources: res.sources, steps: res.steps, followUps: res.followUps || [], actions: res.actions || [], schemes: res.schemes || [] }]);
+      setMessages((m) => [...m.slice(0, -1), { ...m[m.length - 1], id: res.messageId }, { role: 'assistant', id: res.messageId, text: res.answer, grounded: res.grounded, sources: res.sources, steps: res.steps, followUps: res.followUps || [], actions: res.actions || [], schemes: res.schemes || [] }]);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -366,6 +387,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
 
   // Starts a fresh chat; the old one stays under "Past chats".
   const newChat = () => {
+    chatNow.current += 1;
     setMessages([]);
     setConversationId(null);
     setError('');
@@ -387,6 +409,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
   };
 
   const empty = messages.length === 0;
+  const chat = useChatLanguage(messages, baseLang(lang), busy);
 
   return (
     <Paper elevation={0} sx={{
@@ -440,7 +463,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
             </Box>
           )}
 
-          {messages.map((m, i) => (m.role === 'user' ? (
+          {messages.map((m) => ({ ...m, ...chat.view(m) })).map((m, i) => (m.role === 'user' ? (
             <Box key={i} sx={{ display: 'flex', justifyContent: 'flex-end', my: 1.5 }}>
               <Box sx={{ maxWidth: '85%', px: 2, py: 1.25, borderRadius: '18px 18px 4px 18px', bgcolor: 'primary.main', color: 'primary.contrastText', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                 <Typography variant="body1">{m.text}</Typography>
@@ -452,10 +475,11 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
               <Box sx={{ minWidth: 0, flexGrow: 1, overflowWrap: 'anywhere' }}>
                 <Steps steps={m.steps} t={t} />
                 <RichText text={m.text} sources={m.sources} />
+                <TranslationNote state={m.state} onToggle={() => chat.toggleOriginal(m.id)} t={t} />
                 <Sources sources={m.sources} t={t} />
                 {(m.actions || []).map((a, k) => <ActionCard key={k} action={a} onOpen={onOpen} />)}
                 <SchemeLinks keys={m.schemes} onOpen={onOpenScheme} t={t} lang={lang} />
-                <AnswerActions text={m.text} lang={lang} t={t} />
+                <AnswerActions text={m.text} t={t} />
                 {i === messages.length - 1 && !busy && <FollowUps items={m.followUps} onPick={ask} t={t} />}
               </Box>
             </Box>
@@ -468,6 +492,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
       {/* Composer */}
       <Box sx={{ px: { xs: 1.25, sm: 3 }, pb: 1.5, pt: 1, bgcolor: 'background.paper' }}>
         <Box sx={{ maxWidth: 760, mx: 'auto' }}>
+          {chat.problem && <Alert severity="info" sx={{ mb: 1 }} action={<Button size="small" onClick={chat.retry}>{t('retry')}</Button>}>{chat.problem}</Alert>}
           {error && <Alert severity="error" sx={{ mb: 1 }} onClose={() => setError('')}>{error}</Alert>}
           <Paper component="form" elevation={0} onSubmit={(e) => { e.preventDefault(); ask(); }}
             sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.5, pl: 2, pr: 0.75, py: 0.75, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper',
@@ -508,7 +533,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
             )}>
               <ListItemButton selected={c.id === conversationId} onClick={() => pickChat(c.id)}>
                 <ListItemText
-                  primary={c.id === 'earlier' ? t('earlier') : c.title}
+                  primary={c.id === 'earlier' ? t('earlier') : c.titles?.[baseLang(lang)] || c.title}
                   primaryTypographyProps={{ noWrap: true }}
                   secondary={[c.updatedAt ? new Date(c.updatedAt * 1000).toLocaleDateString(localeOf(lang)) : null,
                     t('messages', { n: c.count })].filter(Boolean).join(' · ')}

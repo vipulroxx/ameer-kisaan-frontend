@@ -204,6 +204,8 @@ export const assistantApi = {
     `/assistant/history${conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ''}`,
   ),
   conversations: () => request('/assistant/conversations'),
+  // One saved question and answer in another language; the API keeps the result.
+  translate: (messageId, language) => request('/assistant/translate', { method: 'POST', json: { messageId, language } }),
   // Delete one chat (or, without an id, all of them).
   clear: (conversationId = null) => request(
     `/assistant/history${conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ''}`,
