@@ -9,7 +9,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import { inventoryApi } from '../services/api';
-import { useCopy, pick } from '../i18n';
+import { useCopy, pick, localeOf } from '../i18n';
 import { todayIso } from '../dashboard/cropCopy';
 import ScreenHeader from '../ui/ScreenHeader';
 import EmptyState from '../ui/EmptyState';
@@ -52,7 +52,7 @@ const COPY = {
 };
 
 const blank = { productName: '', category: 'produce', unit: 'quintal', variety: '', quantity: '', price: '', harvestDate: '', qualityGrade: '', packagingType: '' };
-const money = (n, lang) => Number(n || 0).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { maximumFractionDigits: 0 });
+const money = (n, lang) => Number(n || 0).toLocaleString(localeOf(lang), { maximumFractionDigits: 0 });
 
 export function validateItem(f) {
   const e = {};

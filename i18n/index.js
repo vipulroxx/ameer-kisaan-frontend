@@ -1,17 +1,34 @@
-// App-wide language (English / हिन्दी).
+// App-wide language. Hindi and English live in the code; other languages are packs (see languages.js).
 //
 // One choice, saved on this device, drives the home page, every tab and Kisaan AI.
 // Each screen keeps its own `COPY = { en: {...}, hi: {...} }` next to its code and reads
 // it with useCopy(COPY); shared words live in COMMON below. A Hindi string that is
 // missing falls back to English, never to a blank.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { LANGUAGES, baseLang, languageOf } from './languages';
+import { pairId } from './pairId';
+
+export { LANGUAGES, baseLang, languageOf, localeOf } from './languages';
 
 export const LANG_KEY = 'ak-lang';
 const LEGACY_KEY = 'ak-home-lang'; // the home page's own setting before the whole app was translated
-export const LANGUAGES = [
-  { code: 'hi', label: 'हिन्दी' },
-  { code: 'en', label: 'English' },
-];
+
+// Approved translations by language: { bn: { <pairId>: 'text' } }.
+const packs = {};
+export const addPack = (code, strings) => { packs[code] = strings; };
+
+// One value in the wanted language, from its English and Hindi versions (text, list or object).
+export function translate(en, hi, lang) {
+  if (lang === 'en' || (en === undefined && hi === undefined)) return en;
+  if (hi === undefined || en === undefined) return hi ?? en;
+  if (lang === 'hi') return hi;
+  if (typeof en === 'string') return packs[lang]?.[pairId(en, hi)] ?? (baseLang(lang) === 'hi' ? hi : en);
+  if (Array.isArray(en)) return en.map((x, i) => translate(x, hi[i], lang));
+  if (en && Object.getPrototypeOf(en) === Object.prototype && !en.$$typeof) {
+    return Object.fromEntries(Object.keys({ ...en, ...hi }).map((k) => [k, translate(en[k], hi[k], lang)]));
+  }
+  return en; // icons, numbers
+}
 
 export const COMMON = {
   en: {
@@ -50,12 +67,12 @@ export const DISTRICTS = [
   ['West Singhbhum', 'पश्चिमी सिंहभूम'],
 ].map(([value, hi]) => ({ value, en: value, hi }));
 
-export const districtName = (value, lang) => DISTRICTS.find((d) => d.value === value)?.[lang] || value || '';
+export const districtName = (value, lang) => DISTRICTS.find((d) => d.value === value)?.[baseLang(lang)] || value || '';
 
 export function savedLanguage() {
   try {
     const v = window.localStorage.getItem(LANG_KEY) || window.localStorage.getItem(LEGACY_KEY);
-    return v === 'en' || v === 'hi' ? v : 'hi';
+    return LANGUAGES.some((l) => l.code === v) ? v : 'hi';
   } catch {
     return 'hi';
   }
@@ -68,9 +85,8 @@ function lookup(table, path) {
 // t('key.path', { n: 3 }) with "{n}" placeholders.
 export function makeT(copy, lang) {
   return (key, vars) => {
-    let s = lookup(copy[lang], key);
-    if (s === undefined) s = lookup(copy.en, key);
-    if (s === undefined) s = lookup(COMMON[lang], key) ?? lookup(COMMON.en, key);
+    let s = translate(lookup(copy.en, key), lookup(copy.hi, key), lang);
+    if (s === undefined) s = translate(lookup(COMMON.en, key), lookup(COMMON.hi, key), lang);
     if (s === undefined) return key;
     if (typeof s !== 'string' || !vars) return s;
     return s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
@@ -78,7 +94,7 @@ export function makeT(copy, lang) {
 }
 
 // Pick the right language from an API object like { en: 'Rice', hi: 'धान' }.
-export const pick = (obj, lang) => (obj && typeof obj === 'object' ? obj[lang] || obj.en || '' : obj || '');
+export const pick = (obj, lang) => (obj && typeof obj === 'object' ? translate(obj.en, obj.hi || undefined, lang) || obj.en || '' : obj || '');
 
 const LanguageContext = createContext({ lang: 'en', setLang: () => {} });
 
@@ -93,8 +109,19 @@ export function LanguageProvider({ children, initial }) {
       // private mode: the choice lasts for this visit only
     }
   }, []);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  const value = useMemo(() => ({ lang, setLang }), [lang, setLang]);
+  const [loaded, setLoaded] = useState(0); // a new value redraws every screen once a pack arrives
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = languageOf(lang).dir || 'ltr';
+    if (!languageOf(lang).fallback || packs[lang]) return undefined;
+    let live = true;
+    fetch(`${process.env.PUBLIC_URL}/lang/${lang}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+      .then((p) => { addPack(lang, p.strings); if (live) setLoaded((n) => n + 1); })
+      .catch(() => {}); // offline: the fallback language shows until next time
+    return () => { live = false; };
+  }, [lang]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const value = useMemo(() => ({ lang, setLang, loaded }), [lang, setLang, loaded]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
@@ -104,7 +131,8 @@ export function useLang() {
 
 // const { t, lang } = useCopy(COPY)
 export function useCopy(copy = { en: {}, hi: {} }) {
-  const { lang, setLang } = useLang();
-  const t = useMemo(() => makeT(copy, lang), [copy, lang]);
+  const { lang, setLang, loaded } = useLang();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const t = useMemo(() => makeT(copy, lang), [copy, lang, loaded]);
   return { t, lang, setLang };
 }

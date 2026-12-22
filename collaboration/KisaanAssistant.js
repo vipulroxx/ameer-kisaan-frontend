@@ -19,7 +19,8 @@ import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import { assistantApi } from '../services/api';
 import { getPreferences, savePreferences } from '../services/preferences';
-import { useCopy, DISTRICTS, pick } from '../i18n';
+import { useCopy, DISTRICTS, pick, localeOf, districtName, baseLang } from '../i18n';
+import LanguageButton from '../i18n/LanguageButton';
 import { Helper } from '../ui/Illustrations';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
@@ -155,7 +156,7 @@ function AnswerActions({ text, lang, t }) {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const u = new window.SpeechSynthesisUtterance(text.replace(/\[\d+\]|\*\*/g, ''));
-    u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    u.lang = localeOf(baseLang(lang));
     window.speechSynthesis.speak(u);
   };
   const copy = async () => {
@@ -275,7 +276,7 @@ function Thinking({ t }) {
 
 // `initialQuestion` (from "Ask Kisaan AI" buttons elsewhere in the app) is asked once on open.
 const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
-  const { t, lang, setLang } = useCopy(COPY);
+  const { t, lang } = useCopy(COPY);
   const [messages, setMessages] = useState([]);
   const [question, setQuestion] = useState('');
   const [district, setDistrict] = useState(() => getPreferences().district || '');
@@ -345,7 +346,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
     setBusy(true);
     setError('');
     try {
-      const res = await assistantApi.ask(text, lang, district || null, conversationId);
+      const res = await assistantApi.ask(text, baseLang(lang), district || null, conversationId);
       if (res.conversationId) setConversationId(res.conversationId);
       setMessages((m) => [...m, { role: 'assistant', text: res.answer, grounded: res.grounded, sources: res.sources, steps: res.steps, followUps: res.followUps || [], actions: res.actions || [], schemes: res.schemes || [] }]);
     } catch (e) {
@@ -375,7 +376,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
     if (!SR) { setError(t('micUnsupported')); return; }
     if (listening) { recognizer.current?.stop(); return; }
     const r = new SR();
-    r.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    r.lang = localeOf(baseLang(lang));
     r.interimResults = true;
     r.onresult = (e) => setQuestion(Array.from(e.results).map((x) => x[0].transcript).join(' '));
     r.onend = () => setListening(false);
@@ -402,12 +403,10 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
         <Select size="small" value={district} displayEmpty onChange={(e) => chooseDistrict(e.target.value)}
           inputProps={{ 'aria-label': t('district') }} sx={{ fontSize: '0.8rem', maxWidth: { xs: 120, sm: 170 }, '& .MuiSelect-select': { py: 0.75 } }}>
           <MenuItem value="">{t('allDistricts')}</MenuItem>
-          {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{d[lang]}</MenuItem>)}
+          {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{districtName(d.value, lang)}</MenuItem>)}
         </Select>
         {/* The top bar already switches language on phones. */}
-        <Tooltip title={lang === 'hi' ? 'Switch to English' : 'हिंदी में बदलें'}>
-          <Chip size="small" label={lang === 'hi' ? 'EN' : 'हिं'} onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} sx={{ fontWeight: 700, display: { xs: 'none', sm: 'inline-flex' } }} />
-        </Tooltip>
+        <LanguageButton compact size="small" sx={{ fontWeight: 700, minWidth: 0, display: { xs: 'none', sm: 'inline-flex' } }} />
         <Tooltip title={t('pastChats')}>
           <IconButton size="small" onClick={showPastChats} disabled={busy} aria-label={t('pastChats')}><HistoryRoundedIcon fontSize="small" /></IconButton>
         </Tooltip>
@@ -511,7 +510,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
                 <ListItemText
                   primary={c.id === 'earlier' ? t('earlier') : c.title}
                   primaryTypographyProps={{ noWrap: true }}
-                  secondary={[c.updatedAt ? new Date(c.updatedAt * 1000).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN') : null,
+                  secondary={[c.updatedAt ? new Date(c.updatedAt * 1000).toLocaleDateString(localeOf(lang)) : null,
                     t('messages', { n: c.count })].filter(Boolean).join(' · ')}
                 />
               </ListItemButton>

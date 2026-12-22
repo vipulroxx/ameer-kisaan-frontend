@@ -18,7 +18,7 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { authApi, inventoryApi, reportsApi, assistantApi } from '../services/api';
 import { CROP_OPTIONS, initials } from './userDisplay';
 import { RULES } from '../utils/validators';
-import { useCopy } from '../i18n';
+import { useCopy, localeOf } from '../i18n';
 import { ID_COPY, FarmerIdHelp } from './Registration';
 
 const COPY = {
@@ -52,11 +52,10 @@ const COPY = {
   },
 };
 
-const locale = (lang) => (lang === 'hi' ? 'hi-IN' : 'en-IN');
-const rupees = (n, lang) => `₹${Math.round(n).toLocaleString(locale(lang))}`;
+const rupees = (n, lang) => `₹${Math.round(n).toLocaleString(localeOf(lang))}`;
 const sinceDate = (createdAt, lang) => {
   const d = createdAt ? new Date(createdAt) : null;
-  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString(locale(lang), { month: 'long', year: 'numeric' }) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString(localeOf(lang), { month: 'long', year: 'numeric' }) : null;
 };
 
 function SectionCard({ title, icon, children, action }) {

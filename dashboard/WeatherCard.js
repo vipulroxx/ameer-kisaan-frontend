@@ -13,7 +13,7 @@ import { useAppearance } from '../services/appearance';
 import ScreenHeader from '../ui/ScreenHeader';
 import ReadAloud from '../ui/ReadAloud';
 import { Sky } from '../ui/Illustrations';
-import { useCopy } from '../i18n';
+import { useCopy, localeOf } from '../i18n';
 
 // Chart colours for each scheme (chart.js needs concrete colours, not CSS variables).
 const CHART = {
@@ -67,9 +67,8 @@ export const WEATHER_COPY = {
   },
 };
 
-const locale = (lang) => (lang === 'hi' ? 'hi-IN' : 'en-IN');
-const weekday = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale(lang), { weekday: 'short' });
-const dayNum = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale(lang), { day: 'numeric', month: 'short' });
+const weekday = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(localeOf(lang), { weekday: 'short' });
+const dayNum = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(localeOf(lang), { day: 'numeric', month: 'short' });
 // Icon and colour for a WMO weather code.
 const codeIcon = (code) => {
   if (code >= 51) return [FaCloudRain, '#1e88e5'];
@@ -77,8 +76,8 @@ const codeIcon = (code) => {
   if (code >= 2) return [FaCloudSun, '#f2a33a'];
   return [FaSun, '#f2a33a'];
 };
-const dayName = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric', month: 'short' });
-const hourName = (iso, lang) => new Date(iso).toLocaleTimeString(locale(lang), { hour: 'numeric' });
+const dayName = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(localeOf(lang), { weekday: 'short', day: 'numeric', month: 'short' });
+const hourName = (iso, lang) => new Date(iso).toLocaleTimeString(localeOf(lang), { hour: 'numeric' });
 
 // The clock at the forecast's place, as a Date that reads the same as the forecast's own local times.
 export const nowAt = (w, now = new Date()) => (Number.isFinite(w?.utc_offset_seconds)
@@ -235,8 +234,8 @@ const WeatherDashboard = () => {
                   <Grid item xs={6}><Stat icon={<FaWind />} label={t('wind')} value={`${Math.round(w.current.wind_speed_10m)} km/h`} /></Grid>
                   <Grid item xs={6}><Stat icon={<FaCloudRain />} label={t('rain')} value={`${w.daily.precipitation_probability_max[0] ?? 0}% · ${w.daily.precipitation_sum[0]} mm`} /></Grid>
                   <Grid item xs={6}><Stat icon={<FaThermometerHalf />} label={`${t('min')} / ${t('max')}`} value={`${Math.round(w.daily.temperature_2m_min[0])}° / ${Math.round(w.daily.temperature_2m_max[0])}°`} /></Grid>
-                  <Grid item xs={6}><Stat icon={<FaSun />} label={t('sunrise')} value={new Date(w.daily.sunrise[0]).toLocaleTimeString(locale(lang), { hour: 'numeric', minute: '2-digit' })} /></Grid>
-                  <Grid item xs={6}><Stat icon={<FaMoon />} label={t('sunset')} value={new Date(w.daily.sunset[0]).toLocaleTimeString(locale(lang), { hour: 'numeric', minute: '2-digit' })} /></Grid>
+                  <Grid item xs={6}><Stat icon={<FaSun />} label={t('sunrise')} value={new Date(w.daily.sunrise[0]).toLocaleTimeString(localeOf(lang), { hour: 'numeric', minute: '2-digit' })} /></Grid>
+                  <Grid item xs={6}><Stat icon={<FaMoon />} label={t('sunset')} value={new Date(w.daily.sunset[0]).toLocaleTimeString(localeOf(lang), { hour: 'numeric', minute: '2-digit' })} /></Grid>
                 </Grid>
               </CardContent>
             </Card>

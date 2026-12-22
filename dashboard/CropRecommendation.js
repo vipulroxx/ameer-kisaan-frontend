@@ -5,7 +5,7 @@ import {
 import CheckIcon from '@mui/icons-material/Check';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { cropsApi } from '../services/api';
-import { useCopy, pick } from '../i18n';
+import { useCopy, pick, localeOf } from '../i18n';
 import ScreenHeader from '../ui/ScreenHeader';
 import { FieldScene, CropArt } from '../ui/Illustrations';
 import { Fact, Level } from '../ui/Visuals';
@@ -15,7 +15,7 @@ import { SOW_MONTHS, fieldDays } from './cropCopy';
 import { panelSx } from '../ui/Layout';
 
 const fitKey = (pct) => (pct >= 70 ? 'good' : pct >= 55 ? 'ok' : 'risky');
-const monthName = (m, lang) => new Date(2026, m - 1, 1).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'long' });
+const monthName = (m, lang) => new Date(2026, m - 1, 1).toLocaleDateString(localeOf(lang), { month: 'long' });
 
 const COPY = {
   en: {

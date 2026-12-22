@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Autocomplete, Box, IconButton, TextField, Tooltip, Typography } from '@mui/material';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
-import { DISTRICTS, useCopy } from '../i18n';
+import { DISTRICTS, useCopy, districtName } from '../i18n';
 import { gpsPlace, searchPlaces } from '../services/places';
 
 const COPY = {
@@ -25,7 +25,7 @@ export default function PlacePicker({ label, onChange }) {
   const [found, setFound] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const districts = useMemo(() => DISTRICTS.map((d) => ({ key: d.value, name: d[lang], alt: d.value, group: 'home', pick: { district: d.value } })), [lang]);
+  const districts = useMemo(() => DISTRICTS.map((d) => ({ key: d.value, name: districtName(d.value, lang), alt: d.value, group: 'home', pick: { district: d.value } })), [lang]);
 
   // Wait until typing pauses, so one search is one request on the free service.
   useEffect(() => {

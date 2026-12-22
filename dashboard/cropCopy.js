@@ -1,3 +1,4 @@
+import { localeOf } from '../i18n';
 // Words shared by the crop guide, tracker and recommendations.
 export const STATUS = {
   upcoming: { color: 'default', en: 'Upcoming', hi: 'आगे आएगा' },
@@ -28,7 +29,7 @@ export const isoDate = (d) => {
 export const todayIso = () => isoDate(new Date());
 
 export const fmtDate = (d, lang) => (typeof d === 'string' ? new Date(`${d}T00:00:00`) : d)
-  .toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  .toLocaleDateString(localeOf(lang), { day: 'numeric', month: 'short', year: 'numeric' });
 
 export const daysBetween = (fromIso, toIso) => Math.round((new Date(`${toIso}T00:00:00`) - new Date(`${fromIso}T00:00:00`)) / 86400000);
 

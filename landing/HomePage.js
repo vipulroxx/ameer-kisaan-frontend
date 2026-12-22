@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useLang } from '../i18n';
+import { baseLang, translate, useLang } from '../i18n';
+import LanguageButton from '../i18n/LanguageButton';
 import { Link as RouterLink } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -18,8 +19,6 @@ import harvestImage from './images/harvest-rice.jpg';
 // every feature listed here exists in the app.
 const COPY = {
   en: {
-    langToggle: 'हिंदी',
-    langToggleLabel: 'हिंदी में देखें',
     login: 'Log in',
     getStarted: 'Get started',
     openApp: 'Open dashboard',
@@ -88,8 +87,6 @@ const COPY = {
     close: 'OK',
   },
   hi: {
-    langToggle: 'English',
-    langToggleLabel: 'View in English',
     login: 'लॉग इन',
     getStarted: 'शुरू करें',
     openApp: 'डैशबोर्ड खोलें',
@@ -199,8 +196,8 @@ function useInstallPrompt() {
 }
 
 const HomePage = ({ isAuthenticated }) => {
-  const { lang, setLang } = useLang();
-  const t = COPY[lang];
+  const { lang } = useLang();
+  const t = translate(COPY.en, COPY.hi, lang);
 
   const { promptEvent, setPromptEvent, installed } = useInstallPrompt();
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
@@ -227,9 +224,7 @@ const HomePage = ({ isAuthenticated }) => {
           <Typography variant="h6" component="span" sx={{ color: 'secondary.main', fontWeight: 800, letterSpacing: '0.06em', flexGrow: 1, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
             AMEER KISAAN
           </Typography>
-          <Button color="inherit" onClick={() => setLang(lang === 'en' ? 'hi' : 'en')} aria-label={t.langToggleLabel} sx={{ px: 1.5, color: 'secondary.light' }}>
-            {t.langToggle}
-          </Button>
+          <LanguageButton color="inherit" sx={{ px: 1.5, color: 'secondary.light' }} />
           {isAuthenticated ? (
             <Button component={RouterLink} to="/app" variant="contained" color="secondary">{t.openApp}</Button>
           ) : (
@@ -345,8 +340,8 @@ const HomePage = ({ isAuthenticated }) => {
           <Box
             component="video"
             key={lang}
-            src={`${process.env.PUBLIC_URL}/videos/demo-${lang}.mp4`}
-            poster={`${process.env.PUBLIC_URL}/videos/demo-${lang}.jpg`}
+            src={`${process.env.PUBLIC_URL}/videos/demo-${baseLang(lang)}.mp4`}
+            poster={`${process.env.PUBLIC_URL}/videos/demo-${baseLang(lang)}.jpg`}
             aria-label={t.demoLabel}
             controls
             muted

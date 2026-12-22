@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { localeOf, pick, baseLang } from '../i18n';
 
 // Picture-first building blocks: a big icon and a big number say more than a sentence.
 
@@ -29,7 +30,7 @@ const MONTHS = {
   en: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
   hi: ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'],
 };
-const MONTH_NAMES = (lang) => Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'long' }));
+const MONTH_NAMES = (lang) => Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1).toLocaleDateString(localeOf(lang), { month: 'long' }));
 
 // Twelve boxes for the year: green = sow, gold = harvest, outlined = this month.
 export function MonthStrip({ sow = [], harvest = [], lang, labels }) {
@@ -40,13 +41,13 @@ export function MonthStrip({ sow = [], harvest = [], lang, labels }) {
     <Box>
       <Box role="img" aria-label={`${labels.sow}: ${sow.map((m) => names[m - 1]).join(', ')}. ${labels.harvest}: ${harvest.map((m) => names[m - 1]).join(', ')}`}
         sx={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '3px' }}>
-        {MONTHS[lang === 'hi' ? 'hi' : 'en'].map((m, i) => {
+        {pick(MONTHS, lang).map((m, i) => {
           const n = i + 1;
           const isSow = sow.includes(n);
           const isHarvest = harvest.includes(n);
           return (
             <Box key={n} title={describe(n)} sx={{
-              height: 34, borderRadius: 1, display: 'grid', placeItems: 'center', fontSize: lang === 'hi' ? '0.58rem' : '0.72rem', fontWeight: 700,
+              height: 34, borderRadius: 1, display: 'grid', placeItems: 'center', fontSize: baseLang(lang) === 'hi' ? '0.58rem' : '0.72rem', fontWeight: 700,
               bgcolor: isSow ? 'primary.main' : isHarvest ? 'secondary.main' : 'action.hover',
               color: isSow ? 'primary.contrastText' : isHarvest ? 'secondary.contrastText' : 'text.secondary',
               outline: n === now ? '2px solid' : 'none', outlineColor: 'text.primary', outlineOffset: 1,

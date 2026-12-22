@@ -7,7 +7,8 @@ import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import { useCopy, LANGUAGES } from '../i18n';
+import { useCopy } from '../i18n';
+import LanguageButton from '../i18n/LanguageButton';
 import AuthBanner from '../ui/AuthBanner';
 import GoogleButton from './GoogleButton';
 
@@ -27,7 +28,7 @@ const COPY = {
 };
 
 const Login = ({ onLogin, error, toggleForm }) => {
-  const { t, lang, setLang } = useCopy(COPY);
+  const { t } = useCopy(COPY);
   const [credentials, setCredentials] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [show, setShow] = useState(false);
@@ -49,7 +50,7 @@ const Login = ({ onLogin, error, toggleForm }) => {
             <Typography variant="h5" sx={{ fontWeight: 700 }}>{t('title')}</Typography>
             <Typography variant="body2" color="text.secondary">{t('subtitle')}</Typography>
           </Box>
-          <Button size="small" onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}>{LANGUAGES.find((l) => l.code !== lang).label}</Button>
+          <LanguageButton size="small" />
         </Box>
         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
         <GoogleButton />

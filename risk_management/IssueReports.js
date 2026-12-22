@@ -6,7 +6,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined';
 import { reportsApi, cropsApi } from '../services/api';
 import { getPreferences } from '../services/preferences';
-import { useCopy, pick, DISTRICTS, districtName } from '../i18n';
+import { useCopy, pick, DISTRICTS, districtName, localeOf } from '../i18n';
 import { RISKS } from './riskData';
 import { ICONS, TONES } from './RiskGuide';
 import { FaQuestion } from 'react-icons/fa';
@@ -207,7 +207,7 @@ const IssueReports = ({ prefill }) => {
           <Grid item xs={12} sm={4}>
             <TextField select label={`${t('district')} (${t('optional')})`} value={form.district} onChange={set('district')} fullWidth>
               <MenuItem value="">—</MenuItem>
-              {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{d[lang]}</MenuItem>)}
+              {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{districtName(d.value, lang)}</MenuItem>)}
             </TextField>
           </Grid>
           {photos.length > 0 && (
@@ -244,7 +244,7 @@ const IssueReports = ({ prefill }) => {
                     <Typography variant="subtitle1">
                       <b>{r.crop}</b> · {pick(CATEGORY_LABELS[r.category], lang) || r.category} · {pick(SEVERITY_LABELS[r.severity], lang) || r.severity}
                     </Typography>
-                    <Chip size="small" label={st[lang]} color={st.color} />
+                    <Chip size="small" label={pick(st, lang)} color={st.color} />
                   </Box>
                   <Typography variant="body2" sx={{ my: 1, whiteSpace: 'pre-line' }}>{r.description}</Typography>
                   {r.adminNote && <Alert severity="info" sx={{ my: 1 }}>{t('officer')}: {r.adminNote}</Alert>}
@@ -255,7 +255,7 @@ const IssueReports = ({ prefill }) => {
                     ))}
                   </Box>
                   <Typography variant="caption" color="text.secondary">
-                    {new Date(r.createdAt).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN')}{r.district ? ` · ${districtName(r.district, lang)}` : ''}
+                    {new Date(r.createdAt).toLocaleString(localeOf(lang))}{r.district ? ` · ${districtName(r.district, lang)}` : ''}
                   </Typography>
                 </CardContent>
               </Card>

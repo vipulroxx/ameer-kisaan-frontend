@@ -20,7 +20,7 @@ import { authApi } from '../services/api';
 import { getPreferences, savePreferences, resetPreferences } from '../services/preferences';
 import { TEXT_SIZES, setTextSize, applyTextSize, useAppearance } from '../services/appearance';
 import { passwordChecks as baseChecks } from '../utils/validators';
-import { useCopy, DISTRICTS } from '../i18n';
+import { useCopy, DISTRICTS, districtName, LANGUAGES } from '../i18n';
 import ScreenHeader from '../ui/ScreenHeader';
 
 const COPY = {
@@ -248,10 +248,9 @@ function PreferencesSection({ tabs, t, lang, setLang }) {
     <Section id="preferences" title={t('prefs.title')} icon={<TuneOutlinedIcon />} subtitle={t('prefs.subtitle')}>
       <Box display="flex" flexDirection="column" gap={3}>
         <Row title={t('prefs.lang')} help={t('prefs.langHelp')}>
-          <ToggleButtonGroup exclusive size="small" value={lang} aria-label={t('prefs.lang')}
+          <ToggleButtonGroup exclusive size="small" sx={{ flexWrap: 'wrap' }} value={lang} aria-label={t('prefs.lang')}
             onChange={(e, v) => { if (v) { setLang(v); setToast(t('prefs.saved')); } }}>
-            <ToggleButton value="hi">हिन्दी</ToggleButton>
-            <ToggleButton value="en">English</ToggleButton>
+            {LANGUAGES.map((l) => <ToggleButton key={l.code} value={l.code} lang={l.code}>{l.label}</ToggleButton>)}
           </ToggleButtonGroup>
         </Row>
         <Divider />
@@ -284,7 +283,7 @@ function PreferencesSection({ tabs, t, lang, setLang }) {
           <TextField select size="small" value={prefs.district || ''} onChange={(e) => update({ district: e.target.value, place: null })}
             sx={{ minWidth: 220 }} inputProps={{ 'aria-label': t('prefs.district') }}>
             <MenuItem value="">{t('prefs.none')}</MenuItem>
-            {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{d[lang]}</MenuItem>)}
+            {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{districtName(d.value, lang)}</MenuItem>)}
           </TextField>
         </Row>
         <Box>

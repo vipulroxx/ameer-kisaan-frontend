@@ -1,6 +1,6 @@
 // Where the weather is for: a Jharkhand district, or any place in the world.
 // Search is Open-Meteo's free geocoder (no key). Kept on this device only (see preferences.js).
-import { districtName } from '../i18n';
+import { districtName, pick } from '../i18n';
 import { getPreferences } from './preferences';
 
 const SEARCH = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -16,7 +16,7 @@ export function savedPlace() {
 }
 
 const MINE = { en: 'My location', hi: 'मेरी जगह' };
-export const placeName = (where, lang) => (where.place ? where.place.name || MINE[lang] || MINE.en : districtName(where.district, lang));
+export const placeName = (where, lang) => (where.place ? where.place.name || pick(MINE, lang) : districtName(where.district, lang));
 
 export async function searchPlaces(text, lang) {
   const res = await fetch(`${SEARCH}?name=${encodeURIComponent(text)}&count=8&language=${encodeURIComponent(lang)}`);

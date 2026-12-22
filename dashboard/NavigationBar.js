@@ -14,18 +14,19 @@ import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import TranslateIcon from '@mui/icons-material/Translate';
 import OndemandVideoRoundedIcon from '@mui/icons-material/OndemandVideoRounded';
 import { initials } from '../auth/userDisplay';
-import { useCopy, LANGUAGES } from '../i18n';
+import { useCopy } from '../i18n';
+import LanguageButton from '../i18n/LanguageButton';
 
 const COPY = {
   en: {
     home: 'Home', login: 'Log in', open: 'Open account menu', farmer: 'Farmer', gardener: 'Home gardener', admin: 'Admin', quick: 'Quick actions', signOut: 'Sign out',
-    switchLang: 'Switch language', guide: 'Watch the video guide for this page',
+    guide: 'Watch the video guide for this page',
     items: { Profile: ['My profile', 'Farm details and activity'], Settings: ['Settings', 'Password, language, start screen'], admin: ['Admin panel', 'Reports and users'] },
     shortcuts: { assistant: 'Ask Kisaan AI', issues: 'Report a crop issue', crops: 'Record crop progress' },
   },
   hi: {
     home: 'होम', login: 'लॉग इन', open: 'खाता मेन्यू खोलें', farmer: 'किसान', gardener: 'घर का बागवान', admin: 'एडमिन', quick: 'जल्दी के काम', signOut: 'लॉग आउट',
-    switchLang: 'भाषा बदलें', guide: 'इस पेज का वीडियो गाइड देखें',
+    guide: 'इस पेज का वीडियो गाइड देखें',
     items: { Profile: ['मेरी प्रोफ़ाइल', 'खेत का विवरण और गतिविधि'], Settings: ['सेटिंग्स', 'पासवर्ड, भाषा, शुरुआती स्क्रीन'], admin: ['एडमिन पैनल', 'रिपोर्ट और उपयोगकर्ता'] },
     shortcuts: { assistant: 'किसान AI से पूछें', issues: 'फसल की समस्या बताएँ', crops: 'फसल की प्रगति दर्ज करें' },
   },
@@ -44,8 +45,7 @@ const SHORTCUTS = [
 
 // `onGuide` (screens with a video guide only) shows the video button; `onLogin` (guests) the log-in button.
 const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, onGuide, onLogin, user }) => {
-  const { t, lang, setLang } = useCopy(COPY);
-  const other = LANGUAGES.find((l) => l.code !== lang);
+  const { t } = useCopy(COPY);
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
   const isAdmin = user?.role === 'admin';
@@ -79,13 +79,8 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, on
                 <IconButton onClick={onGuide} aria-label={t('guide')} sx={{ color: 'secondary.main' }}><OndemandVideoRoundedIcon /></IconButton>
               </Tooltip>
             )}
-            <Tooltip title={t('switchLang')}>
-              <Button onClick={() => setLang(other.code)} aria-label={`${t('switchLang')}: ${other.label}`} size="small"
-                startIcon={<TranslateIcon sx={{ display: { xs: 'none', sm: 'block' } }} />}
-                sx={{ color: 'brand.contrastText', minWidth: 0, px: 1, fontWeight: 700, whiteSpace: 'nowrap' }}>
-                {other.code === 'hi' ? 'हिं' : 'EN'}
-              </Button>
-            </Tooltip>
+            <LanguageButton compact size="small" startIcon={<TranslateIcon sx={{ display: { xs: 'none', sm: 'block' } }} />}
+              sx={{ color: 'brand.contrastText', minWidth: 0, px: 1, fontWeight: 700, whiteSpace: 'nowrap' }} />
             {!isAuthenticated && onLogin && (
               <Button onClick={onLogin} variant="contained" color="secondary" size="small" sx={{ whiteSpace: 'nowrap', px: 1.5 }}>{t('login')}</Button>
             )}

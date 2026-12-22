@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, IconButton, Tooltip } from '@mui/material';
 import VolumeUpRoundedIcon from '@mui/icons-material/VolumeUpRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
-import { useLang } from '../i18n';
+import { baseLang, useLang, localeOf, pick, languageOf } from '../i18n';
 
 // Read text aloud with the phone's own voice (free, works offline on most Android phones).
 // Many farmers read little or no Hindi text, so every information card gets a "सुनें" button.
@@ -14,14 +14,18 @@ const clean = (s) => String(s || '')
   .replace(/(\d)\s*[–-]\s*(\d)/g, '$1 से $2') // "4–10" reads better as "4 से 10" in Hindi
   .replace(/₹\s?/g, '₹ ');
 
+const voiceFor = (lang) => synth()?.getVoices?.().find((v) => v.lang?.toLowerCase().startsWith(lang === 'en' ? 'en-in' : lang));
+// Another language's voice would read the words wrongly, so a pack language needs a voice of its own.
+export const canSpeakLang = (lang) => canSpeak() && (!languageOf(lang).fallback || !!voiceFor(lang));
+
 let current = null;
 export function speak(text, lang, onEnd) {
   const s = synth();
   if (!s || !canSpeak()) return;
   s.cancel();
-  const u = new window.SpeechSynthesisUtterance(lang === 'hi' ? clean(text) : clean(text).replace(/ से (\d)/g, ' to $1'));
-  u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
-  const voice = s.getVoices?.().find((v) => v.lang?.toLowerCase().startsWith(lang === 'hi' ? 'hi' : 'en-in'));
+  const u = new window.SpeechSynthesisUtterance(baseLang(lang) === 'hi' ? clean(text) : clean(text).replace(/ से (\d)/g, ' to $1'));
+  u.lang = localeOf(lang);
+  const voice = voiceFor(lang);
   if (voice) u.voice = voice;
   u.rate = 0.92;
   u.onend = () => { if (current === u) current = null; onEnd?.(); };
@@ -38,9 +42,9 @@ export default function ReadAloud({ text, compact = false, size = 'small', sx })
   const { lang } = useLang();
   const [on, setOn] = useState(false);
   useEffect(() => () => { if (on) stopSpeaking(); }, [on]);
-  if (!canSpeak()) return null;
+  if (!canSpeakLang(lang)) return null;
   const words = Array.isArray(text) ? text.filter(Boolean).join('। ') : text;
-  const l = LABEL[lang] || LABEL.en;
+  const l = pick(LABEL, lang);
   const toggle = (e) => {
     e.stopPropagation();
     if (on) { stopSpeaking(); setOn(false); return; }

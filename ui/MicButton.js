@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@mui/material';
 import MicNoneRoundedIcon from '@mui/icons-material/MicNoneRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
-import { useLang } from '../i18n';
+import { useLang, localeOf, pick } from '../i18n';
 
 const SR = () => (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)) || null;
 const LABEL = { en: { speak: 'Speak instead of typing', stop: 'Stop' }, hi: { speak: 'लिखने की जगह बोलें', stop: 'रोकें' } };
@@ -15,12 +15,12 @@ export default function MicButton({ value, onChange, sx }) {
   useEffect(() => () => rec.current?.stop(), []);
   const Recognition = SR();
   if (!Recognition) return null;
-  const l = LABEL[lang] || LABEL.en;
+  const l = pick(LABEL, lang);
   const toggle = () => {
     if (on) { rec.current?.stop(); return; }
     const base = value ? `${value.trim()} ` : '';
     const r = new Recognition();
-    r.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    r.lang = localeOf(lang);
     r.interimResults = true;
     r.onresult = (e) => onChange(base + Array.from(e.results).map((x) => x[0].transcript).join(' '));
     r.onend = () => setOn(false);

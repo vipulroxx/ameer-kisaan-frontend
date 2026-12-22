@@ -4,7 +4,7 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
-import { LANGUAGES, useCopy } from '../i18n';
+import { baseLang, LANGUAGES, useCopy } from '../i18n';
 import { hasTutorial, markTutorialSeen, tutorialSeen } from './tutorials';
 
 const COPY = {
@@ -24,6 +24,7 @@ const COPY = {
   },
 };
 
+const VIDEO_LANGUAGES = LANGUAGES.filter((l) => !l.fallback); // only these are recorded
 const STUCK_MS = 12000;
 
 // The guide for one screen. It opens by itself once and can always be skipped. A video that fails
@@ -36,7 +37,7 @@ function TutorialDialog({ view, required, onDone, onLater }) {
   const [stuck, setStuck] = useState(false);
   const [finished, setFinished] = useState(false);
   const screen = ['profile', 'settings'].includes(view) ? t(view) : t(`tabs.${view}`);
-  const src = `${process.env.PUBLIC_URL}/videos/tutorials/${view}-${lang}`;
+  const src = `${process.env.PUBLIC_URL}/videos/tutorials/${view}-${baseLang(lang)}`;
 
   const play = useCallback(() => {
     setStatus('loading');
@@ -60,8 +61,8 @@ function TutorialDialog({ view, required, onDone, onLater }) {
     <Dialog open fullScreen={phone} maxWidth="xs" fullWidth onClose={canPutOff ? onLater : onDone} aria-labelledby="tutorial-title">
       <DialogTitle id="tutorial-title" component="h2" sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1.25, px: 2, fontSize: '1.1rem', fontWeight: 700 }}>
         <Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>{t('title', { screen })}</Box>
-        <ToggleButtonGroup exclusive size="small" value={lang} aria-label={t('language')} onChange={(e, v) => v && setLang(v)}>
-          {LANGUAGES.map((l) => <ToggleButton key={l.code} value={l.code} sx={{ px: 1.25, py: 0.5, textTransform: 'none' }}>{l.label}</ToggleButton>)}
+        <ToggleButtonGroup exclusive size="small" value={baseLang(lang)} aria-label={t('language')} onChange={(e, v) => v && setLang(v)}>
+          {VIDEO_LANGUAGES.map((l) => <ToggleButton key={l.code} value={l.code} sx={{ px: 1.25, py: 0.5, textTransform: 'none' }}>{l.label}</ToggleButton>)}
         </ToggleButtonGroup>
       </DialogTitle>
       <DialogContent sx={{ p: 0, bgcolor: '#0d2114', display: 'grid', placeItems: 'center', position: 'relative', overflow: 'hidden', minHeight: 200 }}>

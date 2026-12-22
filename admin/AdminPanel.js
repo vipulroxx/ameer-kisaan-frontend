@@ -4,7 +4,7 @@ import {
   CircularProgress, Link, Table, TableHead, TableBody, TableRow, TableCell, TableContainer,
 } from '@mui/material';
 import { adminApi, getCurrentUser } from '../services/api';
-import { useCopy, pick, districtName } from '../i18n';
+import { useCopy, pick, districtName, localeOf } from '../i18n';
 import { CATEGORY_LABELS, SEVERITY_LABELS, STATUS_LABELS } from '../risk_management/IssueReports';
 import { panelSx } from '../ui/Layout';
 import InsightsReport from './InsightsReport';
@@ -87,7 +87,7 @@ function ReportCard({ report, onSaved }) {
           </Box>
         )}
         <Typography variant="caption" color="text.secondary" display="block" mb={1.5}>
-          {t('reported', { d: new Date(report.createdAt).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN') })}
+          {t('reported', { d: new Date(report.createdAt).toLocaleString(localeOf(lang)) })}
         </Typography>
         {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
         <Grid container spacing={1}>
