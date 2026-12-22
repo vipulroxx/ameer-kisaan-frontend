@@ -8,7 +8,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { LANGUAGES, baseLang, languageOf } from './languages';
 import { pairId } from './pairId';
 
-export { LANGUAGES, baseLang, languageOf, localeOf } from './languages';
+export { LANGUAGES, aiLang, baseLang, languageOf, localeOf, videoLang } from './languages';
 
 export const LANG_KEY = 'ak-lang';
 const LEGACY_KEY = 'ak-home-lang'; // the home page's own setting before the whole app was translated
@@ -22,6 +22,7 @@ export function translate(en, hi, lang) {
   if (lang === 'en' || (en === undefined && hi === undefined)) return en;
   if (hi === undefined || en === undefined) return hi ?? en;
   if (lang === 'hi') return hi;
+  if (en === hi) return en; // a key, file name or number, not words
   if (typeof en === 'string') return packs[lang]?.[pairId(en, hi)] ?? (baseLang(lang) === 'hi' ? hi : en);
   if (Array.isArray(en)) return en.map((x, i) => translate(x, hi[i], lang));
   if (en && Object.getPrototypeOf(en) === Object.prototype && !en.$$typeof) {
@@ -67,7 +68,10 @@ export const DISTRICTS = [
   ['West Singhbhum', 'पश्चिमी सिंहभूम'],
 ].map(([value, hi]) => ({ value, en: value, hi }));
 
-export const districtName = (value, lang) => DISTRICTS.find((d) => d.value === value)?.[baseLang(lang)] || value || '';
+export const districtName = (value, lang) => {
+  const d = DISTRICTS.find((x) => x.value === value);
+  return d ? translate(d.en, d.hi, lang) : value || '';
+};
 
 export function savedLanguage() {
   try {

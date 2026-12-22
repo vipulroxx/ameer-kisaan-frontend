@@ -19,7 +19,8 @@ it('opens in Hindi by default', () => {
 
 it('switches to English and remembers it', () => {
   renderHome();
-  fireEvent.click(screen.getAllByRole('button', { name: /English/ })[0]);
+  fireEvent.click(screen.getAllByRole('button', { name: /भाषा बदलें/ })[0]);
+  fireEvent.click(screen.getByRole('menuitem', { name: 'English' }));
   expect(window.localStorage.getItem('ak-lang')).toBe('en');
   expect(screen.queryByText('स्मार्ट खेती, अमीर किसान')).toBeNull();
 });
@@ -59,7 +60,8 @@ it('shows the demo video in the chosen language and downloads it only on play', 
   const video = screen.getByLabelText('वीडियो: अमीर किसान ऐप की झलक');
   expect(video).toHaveAttribute('src', expect.stringContaining('/videos/demo-hi.mp4'));
   expect(video).toHaveAttribute('preload', 'none');
-  fireEvent.click(screen.getAllByRole('button', { name: /English/ })[0]);
+  fireEvent.click(screen.getAllByRole('button', { name: /भाषा बदलें/ })[0]);
+  fireEvent.click(screen.getByRole('menuitem', { name: 'English' }));
   expect(screen.getByLabelText('Video: a tour of the Ameer Kisaan app')).toHaveAttribute('src', expect.stringContaining('/videos/demo-en.mp4'));
 });
 

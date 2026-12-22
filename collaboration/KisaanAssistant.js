@@ -19,14 +19,14 @@ import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import { assistantApi } from '../services/api';
 import { getPreferences, savePreferences } from '../services/preferences';
-import { useCopy, DISTRICTS, pick, localeOf, districtName, baseLang } from '../i18n';
+import { useCopy, DISTRICTS, pick, localeOf, districtName, aiLang } from '../i18n';
 import LanguageButton from '../i18n/LanguageButton';
 import { Helper } from '../ui/Illustrations';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import ActionCard from './ActionCard';
 import { languageOfText, useChatLanguage } from './chatLanguage';
-import { canSpeak, useSpeech } from '../ui/ReadAloud';
+import { canSpeakLang, useSpeech } from '../ui/ReadAloud';
 import { SCHEMES, LOOK } from '../ecommerce/GovernmentSchemes';
 
 const COPY = {
@@ -171,7 +171,7 @@ function AnswerActions({ text, t }) {
   };
   return (
     <Stack direction="row" spacing={0.5} sx={{ mt: 0.5, color: 'text.secondary' }}>
-      {canSpeak() && (
+      {canSpeakLang(languageOfText(text)) && (
         <Tooltip title={t(speaking ? 'stop' : 'listen')}><IconButton size="small" onClick={play} aria-label={t(speaking ? 'stop' : 'listen')} aria-pressed={speaking}>{speaking ? <StopRoundedIcon fontSize="small" /> : <VolumeUpOutlinedIcon fontSize="small" />}</IconButton></Tooltip>
       )}
       <Tooltip title={copied ? t('copied') : t('copy')}><IconButton size="small" onClick={copy} aria-label={t('copy')}><ContentCopyOutlinedIcon fontSize="small" /></IconButton></Tooltip>
@@ -367,7 +367,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
     setBusy(true);
     setError('');
     try {
-      const res = await assistantApi.ask(text, baseLang(lang), district || null, conversationId);
+      const res = await assistantApi.ask(text, aiLang(lang), district || null, conversationId);
       if (res.conversationId) setConversationId(res.conversationId);
       setMessages((m) => [...m.slice(0, -1), { ...m[m.length - 1], id: res.messageId }, { role: 'assistant', id: res.messageId, text: res.answer, grounded: res.grounded, sources: res.sources, steps: res.steps, followUps: res.followUps || [], actions: res.actions || [], schemes: res.schemes || [] }]);
     } catch (e) {
@@ -398,7 +398,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
     if (!SR) { setError(t('micUnsupported')); return; }
     if (listening) { recognizer.current?.stop(); return; }
     const r = new SR();
-    r.lang = localeOf(baseLang(lang));
+    r.lang = localeOf(aiLang(lang));
     r.interimResults = true;
     r.onresult = (e) => setQuestion(Array.from(e.results).map((x) => x[0].transcript).join(' '));
     r.onend = () => setListening(false);
@@ -409,7 +409,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
   };
 
   const empty = messages.length === 0;
-  const chat = useChatLanguage(messages, baseLang(lang), busy);
+  const chat = useChatLanguage(messages, aiLang(lang), busy);
 
   return (
     <Paper elevation={0} sx={{
@@ -533,7 +533,7 @@ const KisaanAssistant = ({ initialQuestion, onOpenScheme, onOpen }) => {
             )}>
               <ListItemButton selected={c.id === conversationId} onClick={() => pickChat(c.id)}>
                 <ListItemText
-                  primary={c.id === 'earlier' ? t('earlier') : c.titles?.[baseLang(lang)] || c.title}
+                  primary={c.id === 'earlier' ? t('earlier') : c.titles?.[aiLang(lang)] || c.title}
                   primaryTypographyProps={{ noWrap: true }}
                   secondary={[c.updatedAt ? new Date(c.updatedAt * 1000).toLocaleDateString(localeOf(lang)) : null,
                     t('messages', { n: c.count })].filter(Boolean).join(' · ')}

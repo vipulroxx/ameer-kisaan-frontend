@@ -4,7 +4,7 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
-import { baseLang, LANGUAGES, useCopy } from '../i18n';
+import { videoLang, LANGUAGES, useCopy } from '../i18n';
 import { sameSentence } from './sync';
 import { hasTutorial, markTutorialSeen, tutorialSeen } from './tutorials';
 
@@ -25,7 +25,7 @@ const COPY = {
   },
 };
 
-const VIDEO_LANGUAGES = LANGUAGES.filter((l) => !l.fallback); // only these are recorded
+const VIDEO_LANGUAGES = LANGUAGES.filter((l) => l.video); // only these are recorded
 const STUCK_MS = 12000;
 
 // The guide for one screen. It opens by itself once and can always be skipped. A video that fails
@@ -38,7 +38,7 @@ function TutorialDialog({ view, required, onDone, onLater }) {
   const [stuck, setStuck] = useState(false);
   const [finished, setFinished] = useState(false);
   const screen = ['profile', 'settings'].includes(view) ? t(view) : t(`tabs.${view}`);
-  const src = `${process.env.PUBLIC_URL}/videos/tutorials/${view}-${baseLang(lang)}`;
+  const src = `${process.env.PUBLIC_URL}/videos/tutorials/${view}-${videoLang(lang)}`;
 
   const play = useCallback(() => {
     setStatus('loading');
@@ -46,9 +46,9 @@ function TutorialDialog({ view, required, onDone, onLater }) {
     video?.play?.()?.catch((e) => { if (e?.name === 'NotAllowedError') setStatus('blocked'); });
   }, [video]);
   // Another language: carry on from the start of the sentence that was playing (paused stays paused).
-  const at = useRef({ lang: baseLang(lang), time: 0 }); // where the person is, in which recording
+  const at = useRef({ lang: videoLang(lang), time: 0 }); // where the person is, in which recording
   const resume = () => {
-    const to = baseLang(lang);
+    const to = videoLang(lang);
     const time = sameSentence(view, at.current.lang, to, at.current.time);
     at.current = { lang: to, time };
     if (video && time > 0) video.currentTime = time;
@@ -72,7 +72,7 @@ function TutorialDialog({ view, required, onDone, onLater }) {
     <Dialog open fullScreen={phone} maxWidth="xs" fullWidth onClose={canPutOff ? onLater : onDone} aria-labelledby="tutorial-title">
       <DialogTitle id="tutorial-title" component="h2" sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1.25, px: 2, fontSize: '1.1rem', fontWeight: 700 }}>
         <Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>{t('title', { screen })}</Box>
-        <ToggleButtonGroup exclusive size="small" value={baseLang(lang)} aria-label={t('language')} onChange={(e, v) => v && setLang(v)}>
+        <ToggleButtonGroup exclusive size="small" value={videoLang(lang)} aria-label={t('language')} onChange={(e, v) => v && setLang(v)}>
           {VIDEO_LANGUAGES.map((l) => <ToggleButton key={l.code} value={l.code} sx={{ px: 1.25, py: 0.5, textTransform: 'none' }}>{l.label}</ToggleButton>)}
         </ToggleButtonGroup>
       </DialogTitle>
@@ -81,7 +81,7 @@ function TutorialDialog({ view, required, onDone, onLater }) {
           component="video" ref={setVideo} src={`${src}.mp4`} poster={`${src}.jpg`} aria-label={t('video', { screen })}
           controls controlsList="nodownload" playsInline preload="auto"
           onLoadedMetadata={resume}
-          onTimeUpdate={(e) => { if (at.current.lang === baseLang(lang)) at.current.time = e.currentTarget.currentTime; }}
+          onTimeUpdate={(e) => { if (at.current.lang === videoLang(lang)) at.current.time = e.currentTarget.currentTime; }}
           onPlaying={() => { setStatus('playing'); setStuck(false); }}
           onWaiting={() => setStatus('loading')}
           onPause={() => setStatus((s) => (s === 'playing' ? 'paused' : s))}

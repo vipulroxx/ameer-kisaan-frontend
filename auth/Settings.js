@@ -20,7 +20,7 @@ import { authApi } from '../services/api';
 import { getPreferences, savePreferences, resetPreferences } from '../services/preferences';
 import { TEXT_SIZES, setTextSize, applyTextSize, useAppearance } from '../services/appearance';
 import { passwordChecks as baseChecks } from '../utils/validators';
-import { useCopy, DISTRICTS, districtName, LANGUAGES } from '../i18n';
+import { useCopy, DISTRICTS, districtName, languageOf, LANGUAGES } from '../i18n';
 import ScreenHeader from '../ui/ScreenHeader';
 
 const COPY = {
@@ -38,6 +38,7 @@ const COPY = {
     prefs: {
       title: 'Language & preferences', subtitle: 'Saved on this device only, so a shared phone can be set up differently for each person.',
       lang: 'App language', langHelp: 'Every screen and Kisaan AI answers use this language.',
+      aiChecked: 'AI translated this language and no speaker has checked it yet. If a dose or step looks wrong, check it in Hindi or English.',
       start: 'Start screen', startHelp: 'The screen you land on after signing in.',
       district: 'Your district', districtHelp: 'Used for the weather forecast and local answers from Kisaan AI.', none: 'Not set',
       reset: 'Reset to defaults', saved: 'Preference saved on this device', wasReset: 'Preferences reset',
@@ -86,6 +87,7 @@ const COPY = {
     prefs: {
       title: 'भाषा और पसंद', subtitle: 'सिर्फ़ इसी डिवाइस पर सहेजा जाता है, ताकि साझा फ़ोन पर हर व्यक्ति अलग सेट कर सके।',
       lang: 'ऐप की भाषा', langHelp: 'हर स्क्रीन और किसान AI के जवाब इसी भाषा में होंगे।',
+      aiChecked: 'इस भाषा का अनुवाद AI ने किया है और अभी किसी बोलने वाले ने इसे जाँचा नहीं है। कोई मात्रा या तरीका गलत लगे तो हिंदी या अंग्रेज़ी में देख लें।',
       start: 'शुरुआती स्क्रीन', startHelp: 'लॉग इन के बाद यही स्क्रीन खुलेगी।',
       district: 'आपका ज़िला', districtHelp: 'मौसम पूर्वानुमान और किसान AI के स्थानीय जवाबों के लिए।', none: 'नहीं चुना',
       reset: 'पहले जैसा करें', saved: 'पसंद इस डिवाइस पर सहेजी गई', wasReset: 'पसंद पहले जैसी कर दी गई',
@@ -247,7 +249,7 @@ function PreferencesSection({ tabs, t, lang, setLang }) {
   return (
     <Section id="preferences" title={t('prefs.title')} icon={<TuneOutlinedIcon />} subtitle={t('prefs.subtitle')}>
       <Box display="flex" flexDirection="column" gap={3}>
-        <Row title={t('prefs.lang')} help={t('prefs.langHelp')}>
+        <Row title={t('prefs.lang')} help={languageOf(lang).checkedBy === 'ai' ? `${t('prefs.langHelp')} ${t('prefs.aiChecked')}` : t('prefs.langHelp')}>
           <ToggleButtonGroup exclusive size="small" sx={{ flexWrap: 'wrap' }} value={lang} aria-label={t('prefs.lang')}
             onChange={(e, v) => { if (v) { setLang(v); setToast(t('prefs.saved')); } }}>
             {LANGUAGES.map((l) => <ToggleButton key={l.code} value={l.code} lang={l.code}>{l.label}</ToggleButton>)}

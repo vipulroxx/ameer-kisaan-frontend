@@ -7,7 +7,7 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { adminApi } from '../services/api';
-import { useCopy, pick, localeOf, baseLang } from '../i18n';
+import { useCopy, pick, localeOf, translate } from '../i18n';
 import { CATEGORY_LABELS, SEVERITY_LABELS, STATUS_LABELS } from '../risk_management/IssueReports';
 
 // The admin's daily report: aggregates only (no names, emails or phones). A copy of each day's
@@ -208,7 +208,7 @@ export default function InsightsReport() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const tf = (group) => (k) => t(`${group}.${k}`) === `${group}.${k}` ? k : t(`${group}.${k}`);
-  const crop = (k) => (CROPS[k] ? CROPS[k][baseLang(lang) === 'hi' ? 1 : 0] : k);
+  const crop = (k) => (CROPS[k] ? translate(...CROPS[k], lang) : k);
 
   const load = useCallback(() => {
     setLoading(true); setError('');

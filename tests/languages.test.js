@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { addPack, LANGUAGES, LanguageProvider, makeT, pick, translate, useCopy } from '../i18n';
-import { ALL_LANGUAGES, baseLang } from '../i18n/languages';
+import { addPack, districtName, LANGUAGES, LanguageProvider, makeT, pick, translate, useCopy } from '../i18n';
+import { aiLang, ALL_LANGUAGES, baseLang, videoLang } from '../i18n/languages';
 import { pairId } from '../i18n/pairId';
 import LanguageButton from '../i18n/LanguageButton';
 import { check } from '../../../scripts/i18n/check';
@@ -52,11 +52,14 @@ it('the reviewer sheet survives a round trip and drops lines whose source change
 });
 
 it('uses the approved text and otherwise falls back to Hindi, telling same-English words apart', () => {
-  addPack('bn', { [pairId('Open', 'खोलें')]: 'খুলুন' });
+  addPack('bn', { [pairId('Open', 'खोलें')]: 'খুলুন', [pairId('Ranchi', 'रांची')]: 'রাঁচি', [pairId('pest', 'pest')]: 'পোকা' });
+  expect(districtName('Ranchi', 'bn')).toBe('রাঁচি');
   expect(translate('Open', 'खोलें', 'bn')).toBe('খুলুন');
   expect(pick({ en: 'Open', hi: 'खुली' }, 'bn')).toBe('खुली');
   expect(translate(['Open', { a: 'Open' }], ['खोलें', { a: 'खोलें' }], 'bn')).toEqual(['খুলুন', { a: 'খুলুন' }]);
+  expect(translate([['pest', 'Open']], [['pest', 'खोलें']], 'bn')).toEqual([['pest', 'খুলুন']]);
   expect(makeT({ en: { a: 'Open' }, hi: { a: 'खोलें' } }, 'bn')('a')).toBe('খুলুন');
+  expect([aiLang('bn'), aiLang('sat'), aiLang('en'), videoLang('sat')]).toEqual(['bn', 'hi', 'en', 'hi']);
   expect([baseLang('bn'), baseLang('en'), baseLang('hi')]).toEqual(['hi', 'en', 'hi']);
 });
 

@@ -62,7 +62,7 @@ it('home button calls onHomeClick', () => {
   expect(onHomeClick).toHaveBeenCalled();
 });
 
-it('language button switches the app between Hindi and English', () => {
+it('language button switches the app between Hindi and English', async () => {
   const { LanguageProvider } = require('../i18n');
   render(
     <LanguageProvider>
@@ -73,6 +73,7 @@ it('language button switches the app between Hindi and English', () => {
   );
   expect(screen.getByLabelText('खाता मेन्यू खोलें')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /भाषा बदलें/ }));
-  expect(screen.getByLabelText('Open account menu')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'English' }));
+  expect(await screen.findByLabelText('Open account menu')).toBeInTheDocument();
   expect(window.localStorage.getItem('ak-lang')).toBe('en');
 });

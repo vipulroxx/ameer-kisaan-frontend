@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { assistantApi } from '../services/api';
 
-// 'hi' or 'en', whichever script has more words (same rule as the API's translate.language_of).
+const LETTERS = { hi: '\\u0900-\\u0963\\u0966-\\u097f', bn: '\\u0980-\\u09ff' };
+const words = (s, letters) => (s.match(new RegExp(`[${letters}]{2,}`, 'g')) || []).length;
+
+// The language of a text, by script (same rule as the API's languages.language_of).
 export function languageOfText(text) {
   const s = String(text || '').replace(/\[[^\]]*\]/g, ' ');
-  const deva = (s.match(/[\u0900-\u097f]{2,}/g) || []).length;
-  return deva && deva * 2 >= (s.match(/[A-Za-z]{2,}/g) || []).length ? 'hi' : 'en';
+  const [code, n] = Object.keys(LETTERS).map((c) => [c, words(s, LETTERS[c])]).sort((a, b) => b[1] - a[1])[0];
+  return n && n * 2 >= words(s, 'A-Za-z') ? code : 'en';
 }
 
 // Keeps an open chat in `lang`, newest message first, one request at a time.

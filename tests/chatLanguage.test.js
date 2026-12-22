@@ -104,5 +104,5 @@ it('reading aloud carries on from the same sentence in the new language', async 
 });
 
 it('tells Hindi from English even with product names in the other script', () => {
-  expect(['गेहूँ में DAP डालें', 'Sow धान in June', '', '[phone removed] हाँ जी'].map(languageOfText)).toEqual(['hi', 'en', 'en', 'hi']);
+  expect(['गेहूँ में DAP डालें', 'Sow धान in June', '', '[phone removed] हाँ जी', 'গমে DAP দিন।'].map(languageOfText)).toEqual(['hi', 'en', 'en', 'hi', 'bn']);
 });
