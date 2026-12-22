@@ -67,3 +67,10 @@ it('offers a menu, in each language’s own script, once there are more than two
   fireEvent.click(screen.getByRole('menuitem', { name: 'हिन्दी' }));
   expect(screen.getByText('now:hi')).toBeInTheDocument();
 });
+
+it('keeps the spaces around joining words when a language is built', () => {
+  const pairs = [{ id: 'a', en: ' and ', hi: ' और ', where: ['x'] }];
+  const { strings, errors } = require('../../../scripts/i18n/pack').build(pairs, [{ id: 'a', translation: 'এবং', approved_by: 'Speaker' }]);
+  expect(errors).toEqual([]);
+  expect(strings.a).toBe(' এবং ');
+});
