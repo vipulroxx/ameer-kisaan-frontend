@@ -1,12 +1,13 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import Registration from '../auth/Registration';
+import { MemoryRouter } from 'react-router-dom';
 import { LanguageProvider } from '../i18n';
 
 beforeEach(() => window.localStorage.setItem('ak-lang', 'en'));
 
 const renderForm = (onRegister = jest.fn()) => {
-  render(<LanguageProvider><Registration onRegister={onRegister} toggleForm={jest.fn()} /></LanguageProvider>);
+  render(<LanguageProvider><MemoryRouter><Registration onRegister={onRegister} toggleForm={jest.fn()} /></MemoryRouter></LanguageProvider>);
   return onRegister;
 };
 const fill = (name, value) => fireEvent.change(document.querySelector(`input[name=${name}]`), { target: { name, value } });

@@ -12,6 +12,7 @@ import { CROP_OPTIONS } from './userDisplay';
 import { RULES, passwordChecks } from '../utils/validators';
 import { useCopy, LANGUAGES } from '../i18n';
 import AuthBanner from '../ui/AuthBanner';
+import GoogleButton from './GoogleButton';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 export const ID_COPY = {
@@ -155,6 +156,7 @@ const Registration = ({ onRegister, error, toggleForm }) => {
           <Button size="small" onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}>{LANGUAGES.find((l) => l.code !== lang).label}</Button>
         </Box>
         {(error || formError) && <Alert severity="error" sx={{ mt: 2 }}>{error || formError}</Alert>}
+        <GoogleButton />
         <Box component="form" onSubmit={submit} noValidate sx={{ mt: 2 }}>
           <Grid container spacing={2}>
             <Grid item xs={12}>

@@ -9,6 +9,7 @@ import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { useCopy, LANGUAGES } from '../i18n';
 import AuthBanner from '../ui/AuthBanner';
+import GoogleButton from './GoogleButton';
 
 const COPY = {
   en: {
@@ -51,6 +52,7 @@ const Login = ({ onLogin, error, toggleForm }) => {
           <Button size="small" onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}>{LANGUAGES.find((l) => l.code !== lang).label}</Button>
         </Box>
         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
+        <GoogleButton />
         <Box component="form" onSubmit={submit} sx={{ mt: 2, display: 'grid', gap: 2 }}>
           <TextField name="email" type="email" label={t('email')} autoComplete="username" fullWidth required value={credentials.email} onChange={change}
             InputProps={{ startAdornment: <InputAdornment position="start"><EmailOutlinedIcon /></InputAdornment> }} />

@@ -31,6 +31,7 @@ const COPY = {
       title: 'Change password', subtitle: "Use a password you don't use on any other site. Changing it signs you out everywhere except here.",
       current: 'Current password', next: 'New password', confirm: 'Confirm new password', saving: 'Saving…', change: 'Change password',
       done: 'Password changed. Every other device has been signed out.', yours: 'Your new password', show: 'Show password', hide: 'Hide password',
+      google: 'You sign in with Google, so there is no password to remember here.',
       common: 'Very common passwords such as “password123” are also refused.',
       checks: { length: 'At least 10 characters', lettersNumbers: 'Has letters and numbers', notEmail: 'Does not contain your email name', match: 'Both new passwords match' },
     },
@@ -63,6 +64,7 @@ const COPY = {
     account: {
       title: 'Delete my account', body: 'Permanently removes your account, inventory, crop tracker records, issue reports, Kisaan AI history and the photos attached to them. Forum posts stay and show as "Former member". This cannot be undone.',
       button: 'Delete my account', dialogTitle: 'Delete your account?', dialogBody: 'Enter your password to confirm. This cannot be undone.',
+      dialogEmail: 'Type your email to confirm. This cannot be undone.', email: 'Your email', wrongEmail: 'That is not the email of this account.',
       password: 'Password', confirm: 'Delete permanently', cancel: 'Cancel', wrong: 'Password is incorrect.', failed: 'Could not delete the account. Please try again.',
     },
     about: {
@@ -77,6 +79,7 @@ const COPY = {
       title: 'पासवर्ड बदलें', subtitle: 'ऐसा पासवर्ड रखें जो किसी और साइट पर न हो। बदलने पर इस डिवाइस को छोड़कर बाकी सब जगह से लॉग आउट हो जाएगा।',
       current: 'मौजूदा पासवर्ड', next: 'नया पासवर्ड', confirm: 'नया पासवर्ड दोबारा', saving: 'सहेजा जा रहा है…', change: 'पासवर्ड बदलें',
       done: 'पासवर्ड बदल गया। बाकी सभी डिवाइस से लॉग आउट कर दिया गया है।', yours: 'आपका नया पासवर्ड', show: 'पासवर्ड दिखाएँ', hide: 'पासवर्ड छिपाएँ',
+      google: 'आप Google से लॉग इन करते हैं, इसलिए यहाँ कोई पासवर्ड याद रखने की ज़रूरत नहीं।',
       common: '“password123” जैसे बहुत आम पासवर्ड भी नहीं चलेंगे।',
       checks: { length: 'कम से कम 10 अक्षर', lettersNumbers: 'अक्षर और अंक दोनों', notEmail: 'ईमेल का नाम शामिल न हो', match: 'दोनों नए पासवर्ड एक जैसे' },
     },
@@ -109,6 +112,7 @@ const COPY = {
     account: {
       title: 'मेरा खाता हटाएँ', body: 'आपका खाता, भंडार, फसल ट्रैकर का रिकॉर्ड, समस्या रिपोर्ट, किसान AI का इतिहास और इनसे जुड़ी फ़ोटो स्थायी रूप से हट जाएँगी। चौपाल की पोस्ट रहेंगी और "पूर्व सदस्य" दिखेंगी। यह वापस नहीं हो सकता।',
       button: 'मेरा खाता हटाएँ', dialogTitle: 'क्या आप अपना खाता हटाना चाहते हैं?', dialogBody: 'पुष्टि के लिए पासवर्ड लिखें। यह वापस नहीं हो सकता।',
+      dialogEmail: 'पक्का करने के लिए अपना ईमेल लिखें। इसे वापस नहीं लाया जा सकता।', email: 'आपका ईमेल', wrongEmail: 'यह इस खाते का ईमेल नहीं है।',
       password: 'पासवर्ड', confirm: 'स्थायी रूप से हटाएँ', cancel: 'रद्द करें', wrong: 'पासवर्ड गलत है।', failed: 'खाता नहीं हटाया जा सका। फिर से कोशिश करें।',
     },
     about: {
@@ -277,7 +281,7 @@ function PreferencesSection({ tabs, t, lang, setLang }) {
         </Row>
         <Divider />
         <Row title={t('prefs.district')} help={t('prefs.districtHelp')}>
-          <TextField select size="small" value={prefs.district || ''} onChange={(e) => update({ district: e.target.value })}
+          <TextField select size="small" value={prefs.district || ''} onChange={(e) => update({ district: e.target.value, place: null })}
             sx={{ minWidth: 220 }} inputProps={{ 'aria-label': t('prefs.district') }}>
             <MenuItem value="">{t('prefs.none')}</MenuItem>
             {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{d[lang]}</MenuItem>)}
@@ -318,7 +322,7 @@ function PrivacySection({ t }) {
   );
 }
 
-function DeleteAccountSection({ onDeleted, t }) {
+function DeleteAccountSection({ onDeleted, hasPassword, t }) {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -331,7 +335,7 @@ function DeleteAccountSection({ onDeleted, t }) {
       await authApi.deleteAccount(password);
       onDeleted();
     } catch (e) {
-      setError(e?.status === 400 ? t('account.wrong') : t('account.failed'));
+      setError(e?.status === 400 ? t(hasPassword ? 'account.wrong' : 'account.wrongEmail') : t('account.failed'));
     } finally {
       setBusy(false);
     }
@@ -343,8 +347,8 @@ function DeleteAccountSection({ onDeleted, t }) {
       <Dialog open={open} onClose={close} maxWidth="xs" fullWidth>
         <DialogTitle>{t('account.dialogTitle')}</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" sx={{ mb: 2 }}>{t('account.dialogBody')}</Typography>
-          <TextField type="password" label={t('account.password')} fullWidth autoComplete="current-password" value={password}
+          <Typography variant="body2" sx={{ mb: 2 }}>{t(hasPassword ? 'account.dialogBody' : 'account.dialogEmail')}</Typography>
+          <TextField type={hasPassword ? 'password' : 'email'} label={t(hasPassword ? 'account.password' : 'account.email')} fullWidth autoComplete={hasPassword ? 'current-password' : 'off'} value={password}
             onChange={(e) => setPassword(e.target.value)} error={!!error} helperText={error || ' '} />
         </DialogContent>
         <DialogActions>
@@ -372,6 +376,7 @@ function AboutSection({ t }) {
 
 const Settings = ({ user, tabs = [], onLogout }) => {
   const { t, lang, setLang } = useCopy(COPY);
+  const hasPassword = user?.hasPassword !== false; // Google accounts have none
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
@@ -391,11 +396,13 @@ const Settings = ({ user, tabs = [], onLogout }) => {
           </Card>
         </Grid>
         <Grid item xs={12} md={9} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <PasswordSection email={user?.email} t={t} />
+          {hasPassword
+            ? <PasswordSection email={user?.email} t={t} />
+            : <Section id="security" title={t('pw.title')} icon={<LockOutlinedIcon />}><Typography variant="body2">{t('pw.google')}</Typography></Section>}
           <PreferencesSection tabs={tabs} t={t} lang={lang} setLang={setLang} />
           <SessionsSection onLogout={onLogout} t={t} />
           <PrivacySection t={t} />
-          <DeleteAccountSection onDeleted={onLogout} t={t} />
+          <DeleteAccountSection onDeleted={onLogout} hasPassword={hasPassword} t={t} />
           <AboutSection t={t} />
         </Grid>
       </Grid>

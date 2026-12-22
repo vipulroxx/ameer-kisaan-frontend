@@ -18,13 +18,13 @@ import { useCopy, LANGUAGES } from '../i18n';
 
 const COPY = {
   en: {
-    home: 'Home', open: 'Open account menu', farmer: 'Farmer', gardener: 'Home gardener', admin: 'Admin', quick: 'Quick actions', signOut: 'Sign out',
+    home: 'Home', login: 'Log in', open: 'Open account menu', farmer: 'Farmer', gardener: 'Home gardener', admin: 'Admin', quick: 'Quick actions', signOut: 'Sign out',
     switchLang: 'Switch language', guide: 'Watch the video guide for this page',
     items: { Profile: ['My profile', 'Farm details and activity'], Settings: ['Settings', 'Password, language, start screen'], admin: ['Admin panel', 'Reports and users'] },
     shortcuts: { assistant: 'Ask Kisaan AI', issues: 'Report a crop issue', crops: 'Record crop progress' },
   },
   hi: {
-    home: 'होम', open: 'खाता मेन्यू खोलें', farmer: 'किसान', gardener: 'घर का बागवान', admin: 'एडमिन', quick: 'जल्दी के काम', signOut: 'लॉग आउट',
+    home: 'होम', login: 'लॉग इन', open: 'खाता मेन्यू खोलें', farmer: 'किसान', gardener: 'घर का बागवान', admin: 'एडमिन', quick: 'जल्दी के काम', signOut: 'लॉग आउट',
     switchLang: 'भाषा बदलें', guide: 'इस पेज का वीडियो गाइड देखें',
     items: { Profile: ['मेरी प्रोफ़ाइल', 'खेत का विवरण और गतिविधि'], Settings: ['सेटिंग्स', 'पासवर्ड, भाषा, शुरुआती स्क्रीन'], admin: ['एडमिन पैनल', 'रिपोर्ट और उपयोगकर्ता'] },
     shortcuts: { assistant: 'किसान AI से पूछें', issues: 'फसल की समस्या बताएँ', crops: 'फसल की प्रगति दर्ज करें' },
@@ -42,8 +42,8 @@ const SHORTCUTS = [
   { key: 'issues', icon: <ReportProblemOutlinedIcon fontSize="small" /> },
 ];
 
-// `onGuide` (screens with a video guide only) shows the video button.
-const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, onGuide, user }) => {
+// `onGuide` (screens with a video guide only) shows the video button; `onLogin` (guests) the log-in button.
+const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, onGuide, onLogin, user }) => {
   const { t, lang, setLang } = useCopy(COPY);
   const other = LANGUAGES.find((l) => l.code !== lang);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -86,6 +86,9 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, on
                 {other.code === 'hi' ? 'हिं' : 'EN'}
               </Button>
             </Tooltip>
+            {!isAuthenticated && onLogin && (
+              <Button onClick={onLogin} variant="contained" color="secondary" size="small" sx={{ whiteSpace: 'nowrap', px: 1.5 }}>{t('login')}</Button>
+            )}
             {isAuthenticated && (
               <>
                 <Button

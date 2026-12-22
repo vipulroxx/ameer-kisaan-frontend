@@ -62,3 +62,8 @@ it('shows the demo video in the chosen language and downloads it only on play', 
   fireEvent.click(screen.getAllByRole('button', { name: /English/ })[0]);
   expect(screen.getByLabelText('Video: a tour of the Ameer Kisaan app')).toHaveAttribute('src', expect.stringContaining('/videos/demo-en.mp4'));
 });
+
+it('lets a visitor in without an account', () => {
+  renderHome();
+  screen.getAllByRole('link', { name: 'बिना खाते के देखें' }).forEach((a) => expect(a).toHaveAttribute('href', '/app/today'));
+});

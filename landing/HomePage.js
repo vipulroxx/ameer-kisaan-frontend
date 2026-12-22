@@ -25,9 +25,9 @@ const COPY = {
     openApp: 'Open dashboard',
     kicker: 'Made for the farmers of Jharkhand',
     slogan: 'Smart Kheti, Ameer Kisaan',
-    heroLine: 'You can be a farmer too, and a prosperous one.',
+    heroLine: "Today's weather and farming advice, free.",
     heroSub: 'Plan smarter, harvest faster and grow your income with weather, crop advice and an AI assistant in one free app.',
-    getStartedFree: 'Get started free',
+    tryIt: 'Try it without an account',
     demoTitle: 'See how it works',
     demoSub: 'A short tour of the app on a phone. No sound, so you can watch it anywhere.',
     demoLabel: 'Video: a tour of the Ameer Kisaan app',
@@ -95,9 +95,9 @@ const COPY = {
     openApp: 'डैशबोर्ड खोलें',
     kicker: 'झारखंड के किसानों के लिए',
     slogan: 'स्मार्ट खेती, अमीर किसान',
-    heroLine: 'आप भी किसान बन सकते हैं, और एक समृद्ध किसान।',
+    heroLine: 'आज का मौसम और खेती की सलाह, मुफ़्त।',
     heroSub: 'मौसम, फसल सलाह और AI सहायक, सब एक मुफ़्त ऐप में। बेहतर योजना बनाएं, तेज़ी से फसल काटें और अपनी आमदनी बढ़ाएं।',
-    getStartedFree: 'मुफ़्त में शुरू करें',
+    tryIt: 'बिना खाते के देखें',
     demoTitle: 'देखें, ऐप कैसे काम करता है',
     demoSub: 'फ़ोन पर ऐप की एक छोटी झलक। इसमें आवाज़ नहीं है, इसलिए कहीं भी देख सकते हैं।',
     demoLabel: 'वीडियो: अमीर किसान ऐप की झलक',
@@ -215,10 +215,10 @@ const HomePage = ({ isAuthenticated }) => {
   const appUrl = `${window.location.origin}${process.env.PUBLIC_URL || ''}/`;
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${t.shareText} ${appUrl}`)}`;
 
-  // Logged-in users see "Open dashboard" instead of the sign-up/log-in pair.
+  // Visitors can look around first; an account is only needed to save things.
   const primaryCta = isAuthenticated
     ? { to: '/app', label: t.openApp }
-    : { to: '/register', label: t.getStartedFree };
+    : { to: '/app/today', label: t.tryIt };
 
   return (
     <Box lang={lang} sx={{ bgcolor: 'background.default', overflowX: 'hidden' }}>

@@ -99,6 +99,9 @@ async function request(path, { method = 'GET', json, form, auth = true, retry = 
 
 // --- Auth -------------------------------------------------------------------
 export const authApi = {
+  // Which extra ways to sign in are switched on, e.g. { google: true }.
+  providers: () => request('/auth/providers', { auth: false }),
+  googleUrl: (next) => `${BASE}/auth/google${next ? `?next=${encodeURIComponent(next)}` : ''}`,
   async register(user) {
     return request('/auth/register', { method: 'POST', json: user, auth: false });
   },

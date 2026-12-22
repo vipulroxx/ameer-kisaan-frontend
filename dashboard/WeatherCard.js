@@ -1,17 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Box, Card, CardContent, Grid, Typography, MenuItem, TextField, Alert, Skeleton, Stack, useMediaQuery,
+  Box, Card, CardContent, Grid, Typography, Alert, Skeleton, Stack, useMediaQuery,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { Bar, Line } from 'react-chartjs-2';
 import '../../chartSetup';
 import { FaThermometerHalf, FaWind, FaTint, FaCloudRain, FaSun, FaMoon, FaCloud, FaCloudSun } from 'react-icons/fa';
-import { getPreferences, savePreferences } from '../services/preferences';
+import { savePreferences } from '../services/preferences';
+import { placeName, savedPlace } from '../services/places';
+import PlacePicker from './PlacePicker';
 import { useAppearance } from '../services/appearance';
 import ScreenHeader from '../ui/ScreenHeader';
 import ReadAloud from '../ui/ReadAloud';
 import { Sky } from '../ui/Illustrations';
-import { useCopy, DISTRICTS, districtName } from '../i18n';
+import { useCopy } from '../i18n';
 
 // Chart colours for each scheme (chart.js needs concrete colours, not CSS variables).
 const CHART = {
@@ -33,7 +35,7 @@ export const WEATHER_COPY = {
     title: 'Weather for farming', now: 'Right now', feels: 'Feels like {n}°C', humidity: 'Humidity', wind: 'Wind', rain: 'Rain',
     sunrise: 'Sunrise', sunset: 'Sunset', week: 'Next 7 days', hourly: 'Next 48 hours', advice: 'What this means for your farm',
     max: 'Max °C', min: 'Min °C', rainMm: 'Rain (mm)', temp: 'Temperature °C', hum: 'Humidity %', rainChance: 'Rain chance %',
-    error: 'Could not load the weather. Check your internet and try again.', source: 'Forecast: Open-Meteo (free, updated hourly) for the district headquarters.',
+    error: 'Could not load the weather. Check your internet and try again.', source: 'Forecast: Open-Meteo (free, updated hourly). Times are local to the place; a district means its headquarters.',
     adv: {
       spray: 'Good time to spray or apply fertiliser: {when} (low wind, no rain expected).',
       noSpray: 'No good spraying window in the next 24 hours (wind or rain). Wait, or the chemical will be wasted.',
@@ -50,7 +52,7 @@ export const WEATHER_COPY = {
     title: 'खेती के लिए मौसम', now: 'अभी', feels: 'महसूस {n}°C', humidity: 'नमी', wind: 'हवा', rain: 'बारिश',
     sunrise: 'सूर्योदय', sunset: 'सूर्यास्त', week: 'अगले 7 दिन', hourly: 'अगले 48 घंटे', advice: 'आपके खेत के लिए इसका मतलब',
     max: 'अधिकतम °C', min: 'न्यूनतम °C', rainMm: 'बारिश (मिमी)', temp: 'तापमान °C', hum: 'नमी %', rainChance: 'बारिश की संभावना %',
-    error: 'मौसम लोड नहीं हो सका। इंटरनेट जाँचकर फिर कोशिश करें।', source: 'पूर्वानुमान: Open-Meteo (निःशुल्क, हर घंटे अपडेट), ज़िला मुख्यालय के लिए।',
+    error: 'मौसम लोड नहीं हो सका। इंटरनेट जाँचकर फिर कोशिश करें।', source: 'पूर्वानुमान: Open-Meteo (निःशुल्क, हर घंटे अपडेट)। समय उसी जगह का है; ज़िले का मतलब ज़िला मुख्यालय।',
     adv: {
       spray: 'छिड़काव या खाद डालने का अच्छा समय: {when} (हवा कम, बारिश नहीं)।',
       noSpray: 'अगले 24 घंटे में छिड़काव का अच्छा समय नहीं (हवा या बारिश)। रुकें, वरना दवा बेकार जाएगी।',
@@ -78,8 +80,12 @@ const codeIcon = (code) => {
 const dayName = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric', month: 'short' });
 const hourName = (iso, lang) => new Date(iso).toLocaleTimeString(locale(lang), { hour: 'numeric' });
 
+// The clock at the forecast's place, as a Date that reads the same as the forecast's own local times.
+export const nowAt = (w, now = new Date()) => (Number.isFinite(w?.utc_offset_seconds)
+  ? new Date(now.getTime() + (w.utc_offset_seconds + now.getTimezoneOffset() * 60) * 1000) : now);
+
 // Turn the forecast into farm advice. Pure function: tested in tests/WeatherCard.test.js.
-export function farmAdvisories(w, t, lang, now = new Date()) {
+export function farmAdvisories(w, t, lang, now = nowAt(w)) {
   const out = [];
   const h = w.hourly;
   const start = h.time.findIndex((x) => new Date(x) >= now);
@@ -129,15 +135,15 @@ export function AdviceRow({ a, dense }) {
 }
 
 // Today's weather as one spoken sentence.
-export function weatherSay(w, t, lang, district) {
+export function weatherSay(w, t, lang, where) {
   const c = w.current;
-  return [districtName(district, lang), `${Math.round(c.temperature_2m)}°`, codeText(c.weather_code, t),
+  return [placeName(where, lang), `${Math.round(c.temperature_2m)}°`, codeText(c.weather_code, t),
     `${t('rain')} ${w.daily.precipitation_probability_max[0] ?? 0}%`, `${t('humidity')} ${c.relative_humidity_2m}%`].join(', ');
 }
 
-export async function fetchWeather(district) {
-  const [lat, lon] = COORDS[district] || COORDS.Ranchi;
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=Asia%2FKolkata&forecast_days=7`
+export async function fetchWeather({ place, district }) {
+  const [lat, lon] = place ? [place.lat, place.lon] : COORDS[district] || COORDS.Ranchi;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&forecast_days=7`
     + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,weather_code,is_day'
     + '&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,wind_speed_10m'
     + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset';
@@ -167,7 +173,7 @@ const WeatherDashboard = () => {
   const theme = useTheme();
   const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
   const c = CHART[useAppearance().isDark ? 'dark' : 'light'];
-  const [district, setDistrict] = useState(() => getPreferences().district || 'Ranchi');
+  const [where, setWhere] = useState(savedPlace);
   const [w, setW] = useState(null);
   const [error, setError] = useState('');
 
@@ -175,11 +181,12 @@ const WeatherDashboard = () => {
     let live = true;
     setW(null);
     setError('');
-    fetchWeather(district).then((data) => live && setW(data)).catch(() => live && setError(t('error')));
+    fetchWeather(where).then((data) => live && setW(data)).catch(() => live && setError(t('error')));
     return () => { live = false; };
-  }, [district, t]);
+  }, [where, t]);
 
-  const choose = (v) => { setDistrict(v); savePreferences({ district: v }); };
+  // A world place leaves the district alone: crop records and Kisaan AI still use it.
+  const choose = (next) => { setWhere(next); savePreferences({ place: null, ...next }); };
   const advice = useMemo(() => (w ? farmAdvisories(w, t, lang) : []), [w, t, lang]);
 
   const week = w && {
@@ -190,7 +197,7 @@ const WeatherDashboard = () => {
       { type: 'line', label: t('min'), data: w.daily.temperature_2m_min, borderColor: c.cold, backgroundColor: c.cold, tension: 0.3, yAxisID: 'temp' },
     ],
   };
-  const start = w ? Math.max(0, w.hourly.time.findIndex((x) => new Date(x) >= new Date())) : 0;
+  const start = w ? Math.max(0, w.hourly.time.findIndex((x) => new Date(x) >= nowAt(w))) : 0;
   const slice = (arr) => arr.slice(start, start + 48);
   const hours = w && {
     labels: slice(w.hourly.time).map((x) => hourName(x, lang)),
@@ -207,12 +214,7 @@ const WeatherDashboard = () => {
 
   return (
     <Box>
-      <ScreenHeader title={t('title')} art={<Sky />} action={(
-        <TextField select size="small" label={t('district')} value={district} onChange={(e) => choose(e.target.value)}
-          sx={{ minWidth: 200, bgcolor: 'background.paper', borderRadius: 1.5 }}>
-          {DISTRICTS.map((d) => <MenuItem key={d.value} value={d.value}>{d[lang]}</MenuItem>)}
-        </TextField>
-      )} />
+      <ScreenHeader title={t('title')} art={<Sky />} action={<PlacePicker label={placeName(where, lang)} onChange={choose} />} />
       {error && <Alert severity="error">{error}</Alert>}
       {!w && !error && <Skeleton variant="rounded" height={260} />}
       {w && (
@@ -220,7 +222,7 @@ const WeatherDashboard = () => {
           <Grid item xs={12} md={5}>
             <Card variant="outlined" sx={{ height: '100%', borderRadius: 2 }}>
               <CardContent>
-                <Typography variant="overline" color="text.secondary">{t('now')} · {districtName(district, lang)}</Typography>
+                <Typography variant="overline" color="text.secondary">{t('now')} · {placeName(where, lang)}</Typography>
                 <Box display="flex" alignItems="baseline" gap={1.5}>
                   <Typography sx={{ fontSize: { xs: '3rem', sm: '3.5rem' }, fontWeight: 700, lineHeight: 1 }}>{Math.round(w.current.temperature_2m)}°</Typography>
                   <Box>
@@ -243,7 +245,7 @@ const WeatherDashboard = () => {
             <Card variant="outlined" sx={{ height: '100%', borderRadius: 2 }}>
               <CardContent>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>{t('advice')}</Typography>
-                <Box display="flex" justifyContent="flex-end" mt={-4.5} mb={1}><ReadAloud text={[weatherSay(w, t, lang, district), ...advice.map((a) => a.text)]} /></Box>
+                <Box display="flex" justifyContent="flex-end" mt={-4.5} mb={1}><ReadAloud text={[weatherSay(w, t, lang, where), ...advice.map((a) => a.text)]} /></Box>
                 <Stack spacing={1}>
                   {advice.map((a) => <AdviceRow key={a.text} a={a} />)}
                 </Stack>
