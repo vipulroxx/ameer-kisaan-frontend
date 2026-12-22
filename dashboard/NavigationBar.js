@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   AppBar, Toolbar, Box, Typography, Menu, MenuItem, Avatar, Divider, ListItemIcon,
-  ListItemText, Chip, Tooltip, Button, ButtonBase,
+  ListItemText, Chip, Tooltip, Button, ButtonBase, IconButton,
 } from '@mui/material';
 import { GiWheat } from 'react-icons/gi';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
@@ -12,19 +12,20 @@ import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined
 import LogoutIcon from '@mui/icons-material/Logout';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import TranslateIcon from '@mui/icons-material/Translate';
+import OndemandVideoRoundedIcon from '@mui/icons-material/OndemandVideoRounded';
 import { initials } from '../auth/userDisplay';
 import { useCopy, LANGUAGES } from '../i18n';
 
 const COPY = {
   en: {
     home: 'Home', open: 'Open account menu', farmer: 'Farmer', gardener: 'Home gardener', admin: 'Admin', quick: 'Quick actions', signOut: 'Sign out',
-    switchLang: 'Switch language',
+    switchLang: 'Switch language', guide: 'Watch the video guide for this page',
     items: { Profile: ['My profile', 'Farm details and activity'], Settings: ['Settings', 'Password, language, start screen'], admin: ['Admin panel', 'Reports and users'] },
     shortcuts: { assistant: 'Ask Kisaan AI', issues: 'Report a crop issue', crops: 'Record crop progress' },
   },
   hi: {
     home: 'होम', open: 'खाता मेन्यू खोलें', farmer: 'किसान', gardener: 'घर का बागवान', admin: 'एडमिन', quick: 'जल्दी के काम', signOut: 'लॉग आउट',
-    switchLang: 'भाषा बदलें',
+    switchLang: 'भाषा बदलें', guide: 'इस पेज का वीडियो गाइड देखें',
     items: { Profile: ['मेरी प्रोफ़ाइल', 'खेत का विवरण और गतिविधि'], Settings: ['सेटिंग्स', 'पासवर्ड, भाषा, शुरुआती स्क्रीन'], admin: ['एडमिन पैनल', 'रिपोर्ट और उपयोगकर्ता'] },
     shortcuts: { assistant: 'किसान AI से पूछें', issues: 'फसल की समस्या बताएँ', crops: 'फसल की प्रगति दर्ज करें' },
   },
@@ -41,7 +42,8 @@ const SHORTCUTS = [
   { key: 'issues', icon: <ReportProblemOutlinedIcon fontSize="small" /> },
 ];
 
-const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, user }) => {
+// `onGuide` (screens with a video guide only) shows the video button.
+const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, onGuide, user }) => {
   const { t, lang, setLang } = useCopy(COPY);
   const other = LANGUAGES.find((l) => l.code !== lang);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -72,6 +74,11 @@ const NavigationBar = ({ appName, onMenuSelect, isAuthenticated, onHomeClick, us
 
           {/* Keep the title centred when signed out by reserving the same width. */}
           <Box sx={{ minWidth: 48, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: { xs: 0, sm: 0.5 } }}>
+            {onGuide && (
+              <Tooltip title={t('guide')}>
+                <IconButton onClick={onGuide} aria-label={t('guide')} sx={{ color: 'secondary.main' }}><OndemandVideoRoundedIcon /></IconButton>
+              </Tooltip>
+            )}
             <Tooltip title={t('switchLang')}>
               <Button onClick={() => setLang(other.code)} aria-label={`${t('switchLang')}: ${other.label}`} size="small"
                 startIcon={<TranslateIcon sx={{ display: { xs: 'none', sm: 'block' } }} />}
