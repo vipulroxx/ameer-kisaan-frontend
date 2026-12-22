@@ -28,6 +28,15 @@ const COPY = {
     heroLine: 'You can be a farmer too, and a prosperous one.',
     heroSub: 'Plan smarter, harvest faster and grow your income with weather, crop advice and an AI assistant in one free app.',
     getStartedFree: 'Get started free',
+    demoTitle: 'See how it works',
+    demoSub: 'A short tour of the app on a phone. No sound, so you can watch it anywhere.',
+    demoLabel: 'Video: a tour of the Ameer Kisaan app',
+    demoPoints: [
+      'Check the weather and farm advice for your district',
+      'Find out which crop suits your land and water',
+      'Ask Kisaan AI a question and see where the answer came from',
+      'Report a crop problem and look up government schemes',
+    ],
     postersTitle: 'Ameer Kisaan at a glance',
     postersSub: 'Weather, crop advice, government schemes and Kisaan AI in one free app.',
     posters: [
@@ -89,6 +98,15 @@ const COPY = {
     heroLine: 'आप भी किसान बन सकते हैं, और एक समृद्ध किसान।',
     heroSub: 'मौसम, फसल सलाह और AI सहायक, सब एक मुफ़्त ऐप में। बेहतर योजना बनाएं, तेज़ी से फसल काटें और अपनी आमदनी बढ़ाएं।',
     getStartedFree: 'मुफ़्त में शुरू करें',
+    demoTitle: 'देखें, ऐप कैसे काम करता है',
+    demoSub: 'फ़ोन पर ऐप की एक छोटी झलक। इसमें आवाज़ नहीं है, इसलिए कहीं भी देख सकते हैं।',
+    demoLabel: 'वीडियो: अमीर किसान ऐप की झलक',
+    demoPoints: [
+      'अपने ज़िले का मौसम और खेती की सलाह देखें',
+      'जानें कि आपकी ज़मीन और पानी के लिए कौन सी फसल सही है',
+      'किसान AI से सवाल पूछें और देखें कि जवाब कहाँ से आया',
+      'फसल की समस्या बताएँ और सरकारी योजनाएँ देखें',
+    ],
     postersTitle: 'एक नज़र में अमीर किसान',
     postersSub: 'मौसम, फसल सलाह, सरकारी योजनाएं और किसान AI, एक मुफ़्त ऐप में।',
     posters: [
@@ -308,7 +326,40 @@ const HomePage = ({ isAuthenticated }) => {
         </DialogActions>
       </Dialog>
 
-      {/* Posters (images instead of videos: ~150 KB instead of ~24 MB on Render's free bandwidth) */}
+      {/* Demo video. preload="none": the file is only downloaded when someone presses play,
+          which keeps page views cheap on Render's free bandwidth. Keep each file under ~2 MB. */}
+      <Container component="section" aria-labelledby="demo-title" maxWidth="lg" sx={{ py: { xs: 6, md: 8 } }}>
+        <Box sx={{ display: 'grid', gap: { xs: 3, md: 6 }, alignItems: 'center', gridTemplateColumns: { xs: '1fr', md: '1fr 360px' } }}>
+          <Box>
+            <Typography id="demo-title" variant="h2" sx={{ ...sectionTitle, textAlign: { xs: 'center', md: 'left' }, mb: 1.5 }}>{t.demoTitle}</Typography>
+            <Typography color="text.secondary" sx={{ textAlign: { xs: 'center', md: 'left' }, fontSize: '1.05rem' }}>{t.demoSub}</Typography>
+            <Stack component="ul" spacing={2} sx={{ listStyle: 'none', p: 0, mt: 3, mb: 0 }}>
+              {t.demoPoints.map((p) => (
+                <Box component="li" key={p} sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', fontWeight: 500 }}>
+                  <Box component="span" aria-hidden sx={{ color: 'primary.light', mt: '3px', flexShrink: 0 }}><FaCheckCircle /></Box>
+                  {p}
+                </Box>
+              ))}
+            </Stack>
+          </Box>
+          <Box
+            component="video"
+            key={lang}
+            src={`${process.env.PUBLIC_URL}/videos/demo-${lang}.mp4`}
+            poster={`${process.env.PUBLIC_URL}/videos/demo-${lang}.jpg`}
+            aria-label={t.demoLabel}
+            controls
+            muted
+            playsInline
+            preload="none"
+            width={720}
+            height={1280}
+            sx={{ width: '100%', maxWidth: 360, height: 'auto', aspectRatio: '9 / 16', mx: 'auto', display: 'block', borderRadius: '20px', bgcolor: 'brand.main', boxShadow: '0 16px 40px -16px rgba(16,40,22,0.5)' }}
+          />
+        </Box>
+      </Container>
+
+      {/* Posters */}
       <Box component="section" aria-labelledby="posters-title" sx={{ bgcolor: 'surface.main', py: { xs: 6, md: 8 } }}>
         <Container maxWidth="lg">
           <Typography id="posters-title" variant="h2" sx={{ ...sectionTitle, mb: 1.5 }}>{t.postersTitle}</Typography>
