@@ -26,7 +26,7 @@ import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import ActionCard from './ActionCard';
 import { languageOfText, useChatLanguage } from './chatLanguage';
-import { canSpeakLang, useSpeech } from '../ui/ReadAloud';
+import { useCanSpeak, useSpeech } from '../ui/ReadAloud';
 import { SCHEMES, LOOK } from '../ecommerce/GovernmentSchemes';
 
 const COPY = {
@@ -159,6 +159,7 @@ function speechRecognition() {
 function AnswerActions({ text, t }) {
   const [copied, setCopied] = useState(false);
   // The voice follows the text shown, so switching language mid-way carries on from the same line.
+  const able = useCanSpeak(languageOfText(text));
   const [speaking, play] = useSpeech((text || '').split('\n').filter((x) => x.trim()), languageOfText(text));
   const copy = async () => {
     try {
@@ -171,7 +172,7 @@ function AnswerActions({ text, t }) {
   };
   return (
     <Stack direction="row" spacing={0.5} sx={{ mt: 0.5, color: 'text.secondary' }}>
-      {canSpeakLang(languageOfText(text)) && (
+      {able && (
         <Tooltip title={t(speaking ? 'stop' : 'listen')}><IconButton size="small" onClick={play} aria-label={t(speaking ? 'stop' : 'listen')} aria-pressed={speaking}>{speaking ? <StopRoundedIcon fontSize="small" /> : <VolumeUpOutlinedIcon fontSize="small" />}</IconButton></Tooltip>
       )}
       <Tooltip title={copied ? t('copied') : t('copy')}><IconButton size="small" onClick={copy} aria-label={t('copy')}><ContentCopyOutlinedIcon fontSize="small" /></IconButton></Tooltip>

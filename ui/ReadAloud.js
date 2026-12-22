@@ -18,6 +18,18 @@ const voiceFor = (lang) => synth()?.getVoices?.().find((v) => v.lang?.toLowerCas
 // Another language's voice would read the words wrongly, so a pack language needs a voice of its own.
 export const canSpeakLang = (lang) => canSpeak() && (!languageOf(lang).fallback || !!voiceFor(lang));
 
+// The same, for a component: phones load their voices a moment after the page opens.
+export function useCanSpeak(lang) {
+  const [, again] = useState(0);
+  useEffect(() => {
+    const s = synth();
+    const heard = () => again((n) => n + 1);
+    s?.addEventListener?.('voiceschanged', heard);
+    return () => s?.removeEventListener?.('voiceschanged', heard);
+  }, []);
+  return canSpeakLang(lang);
+}
+
 let current = null;
 // Speaks line by line, so a change of language can carry on from the same line.
 export function speak(lines, lang, { from = 0, onLine, onEnd } = {}) {
@@ -64,8 +76,9 @@ const LABEL = { en: { listen: 'Listen', stop: 'Stop' }, hi: { listen: 'सुन
 // `text` may be a string or an array of sentences. `compact` shows only the icon.
 export default function ReadAloud({ text, compact = false, size = 'small', sx }) {
   const { lang } = useLang();
+  const able = useCanSpeak(lang);
   const [on, play] = useSpeech([].concat(text).filter(Boolean), lang);
-  if (!canSpeakLang(lang)) return null;
+  if (!able) return null;
   const l = pick(LABEL, lang);
   const toggle = (e) => {
     e.stopPropagation();

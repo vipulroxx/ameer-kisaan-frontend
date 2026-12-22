@@ -106,3 +106,17 @@ it('reading aloud carries on from the same sentence in the new language', async 
 it('tells Hindi from English even with product names in the other script', () => {
   expect(['गेहूँ में DAP डालें', 'Sow धान in June', '', '[phone removed] हाँ जी', 'গমে DAP দিন।'].map(languageOfText)).toEqual(['hi', 'en', 'en', 'hi', 'bn']);
 });
+
+it('shows the listen button once a late voice for the language has loaded', async () => {
+  const on = {};
+  let voices = [];
+  window.SpeechSynthesisUtterance = function Utterance(text) { this.text = text; };
+  window.speechSynthesis = { speak: jest.fn(), cancel: jest.fn(), getVoices: () => voices, addEventListener: (e, f) => { on[e] = f; }, removeEventListener: jest.fn() };
+  window.localStorage.setItem('ak-lang', 'bn');
+  global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+  render(<LanguageProvider><ReadAloud text="এক" /></LanguageProvider>);
+  expect(screen.queryByRole('button')).toBeNull();
+  voices = [{ lang: 'bn-IN' }];
+  act(() => on.voiceschanged());
+  expect(await screen.findByRole('button')).toBeInTheDocument();
+});

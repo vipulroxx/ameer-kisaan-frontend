@@ -14,7 +14,7 @@ export const ALL_LANGUAGES = [
   { code: 'unr', label: 'मुण्डारी', english: 'Mundari', locale: 'unr-IN', fallback: hi },
   { code: 'hoc', label: 'हो', english: 'Ho', locale: 'hoc-IN', fallback: hi },
   { code: 'kru', label: 'कुँड़ुख़', english: 'Kurukh', locale: 'kru-IN', fallback: hi },
-  { code: 'bn', label: 'বাংলা', short: 'বাং', english: 'Bengali', locale: 'bn-IN', fallback: hi, live: true, ai: true, checkedBy: 'ai' },
+  { code: 'bn', label: 'বাংলা', short: 'বাং', english: 'Bengali', locale: 'bn-IN', fallback: hi, live: true, ai: true, video: true, checkedBy: 'ai' },
   { code: 'or', label: 'ଓଡ଼ିଆ', english: 'Odia', locale: 'or-IN', fallback: hi },
   { code: 'ur', label: 'اردو', english: 'Urdu', locale: 'ur-IN', fallback: hi, dir: 'rtl' },
 ];

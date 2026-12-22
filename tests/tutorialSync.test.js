@@ -4,7 +4,7 @@ import TutorialGate from '../tutorial/TutorialGate';
 import STARTS from '../tutorial/timings.json';
 import { sameSentence } from '../tutorial/sync';
 import { TUTORIALS } from '../tutorial/tutorials';
-import { LanguageProvider } from '../i18n';
+import { LANGUAGES, LanguageProvider } from '../i18n';
 
 let play;
 beforeEach(() => {
@@ -14,11 +14,11 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-it('every video has the same sentences, in order, in both languages', () => {
+it('every video has the same sentences, in order, in every recorded language', () => {
   TUTORIALS.forEach((v) => {
-    const { hi, en } = STARTS[v];
-    expect(hi).toHaveLength(en.length);
-    [hi, en].forEach((x) => expect(x).toEqual([...x].sort((a, b) => a - b)));
+    const all = LANGUAGES.filter((l) => l.video).map((l) => STARTS[v][l.code]);
+    all.forEach((x) => expect(x).toHaveLength(STARTS[v].en.length));
+    all.forEach((x) => expect(x).toEqual([...x].sort((a, b) => a - b)));
   });
 });
 
@@ -29,6 +29,7 @@ it('finds the start of the same sentence', () => {
   expect(sameSentence('weather', 'en', 'hi', 999)).toBe(hi[hi.length - 1]);
   expect(sameSentence('weather', 'en', 'hi', 1)).toBe(0);
   expect(sameSentence('weather', 'en', 'en', 12.3)).toBe(12.3);
+  expect(sameSentence('weather', 'hi', 'bn', hi[3] + 1)).toBe(STARTS.weather.bn[3]);
   expect(sameSentence('unknown', 'en', 'hi', 7)).toBe(7);
 });
 

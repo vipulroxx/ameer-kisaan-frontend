@@ -27,11 +27,11 @@ beforeEach(() => {
 });
 afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); });
 
-it('covers every farmer screen, with a video and poster in both languages', () => {
+it('covers every farmer screen, with a video and poster in every recorded language', () => {
   [...GROUPS.flatMap((g) => g.views), 'profile', 'settings'].forEach((v) => expect(hasTutorial(v)).toBe(true));
   expect(hasTutorial('admin')).toBe(false);
   const dir = path.join(process.cwd(), 'public/videos/tutorials');
-  TUTORIALS.forEach((v) => ['hi', 'en'].forEach((l) => ['mp4', 'jpg'].forEach((x) => {
+  TUTORIALS.forEach((v) => ['hi', 'en', 'bn'].forEach((l) => ['mp4', 'jpg'].forEach((x) => {
     expect([`${v}-${l}.${x}`, fs.existsSync(path.join(dir, `${v}-${l}.${x}`))]).toEqual([`${v}-${l}.${x}`, true]);
   })));
 });
